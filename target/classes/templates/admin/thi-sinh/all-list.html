@@ -1,0 +1,206 @@
+﻿<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head><title>Quản lý Tất cả Thí sinh</title></head>
+<body>
+<div layout:fragment="content">
+<div class="flex flex-col w-full gap-space-lg">
+
+    <!-- Breadcrumb banner -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+        <div class="flex flex-col gap-space-2xs">
+            <h1 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">Quản lý Tất cả Thí sinh</h1>
+            <p class="font-body-md text-outline">Danh sách tổng hợp toàn bộ thí sinh trong hệ thống</p>
+        </div>
+        <div class="flex items-center gap-space-sm">
+            <button onclick="document.getElementById('importModal').classList.remove('hidden')" class="flex items-center gap-2 bg-surface-container-high text-on-surface-variant px-space-md py-2 rounded-lg font-label-md font-semibold hover:bg-surface-container-highest transition-colors border border-outline-variant/30">
+                <span class="material-symbols-outlined text-[20px]">upload_file</span>
+                Nhập từ Excel
+            </button>
+            <form th:action="@{/admin/thi-sinh/auto-assign}" method="post" onsubmit="return confirm('Hệ thống sẽ tự động xếp phòng cho TẤT CẢ các sinh viên chưa có phòng (phân bổ ngẫu nhiên theo tên Alphabet vào các phòng còn trống của từng Ca thi). Bạn có chắc chắn muốn thực hiện?');">
+                <button type="submit" class="flex items-center gap-2 bg-primary text-on-primary px-space-md py-2 rounded-lg font-label-md font-semibold hover:opacity-90 transition-opacity">
+                    <span class="material-symbols-outlined text-[20px]">magic_button</span>
+                    Xếp phòng tự động
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Alert Messages -->
+    <div th:if="${successMessage}" class="bg-primary-container text-on-primary-container p-space-md rounded-lg font-body-md flex items-center gap-2 shadow-sm">
+        <span class="material-symbols-outlined">check_circle</span>
+        <span th:text="${successMessage}"></span>
+    </div>
+    <div th:if="${errorMessage}" class="bg-error-container text-on-error-container p-space-md rounded-lg font-body-md flex items-center gap-2 shadow-sm">
+        <span class="material-symbols-outlined">error</span>
+        <span th:text="${errorMessage}"></span>
+    </div>
+
+    <!-- Main Content -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+        <div class="overflow-x-auto w-full">
+            <table class="w-full text-left font-body-md whitespace-nowrap">
+                <thead>
+                <tr class="bg-surface-container-low text-outline font-label-sm uppercase tracking-wider">
+                    <th class="py-space-xs px-space-sm rounded-l-lg">Mã SV</th>
+                    <th class="py-space-xs px-space-sm">Họ Tên</th>
+                    <th class="py-space-xs px-space-sm">Môn Thi</th>
+                    <th class="py-space-xs px-space-sm">Ca Thi</th>
+                    <th class="py-space-xs px-space-sm text-center">Trạng Thái Xếp Phòng</th>
+                    <th class="py-space-xs px-space-sm text-right rounded-r-lg">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant/30">
+                <tr th:if="${#lists.isEmpty(thiSinhPage.content)}">
+                    <td colspan="6" class="text-center py-space-xl text-outline font-body-md">Không có thí sinh nào trong hệ thống.</td>
+                </tr>
+                <tr th:each="ts : ${thiSinhPage.content}" class="hover:bg-surface-container-low/50 transition-colors">
+                    <td class="py-space-sm px-space-sm font-data-tabular font-semibold text-on-surface" th:text="${ts.maSv}">SV001</td>
+                    <td class="py-space-sm px-space-sm font-semibold text-primary" th:text="${ts.hoTen}">Nguyễn Văn A</td>
+                    <td class="py-space-sm px-space-sm text-on-surface">
+                        <div class="flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[16px] text-outline">menu_book</span>
+                            <span th:text="${ts.caThi.kyThiMonThi.monThi.tenMon}">Kiểm thử phần mềm</span>
+                        </div>
+                    </td>
+                    <td class="py-space-sm px-space-sm text-on-surface font-data-tabular">
+                        <div class="flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[16px] text-outline">schedule</span>
+                            <span th:text="${ts.caThi.kyThiMonThi.ngayThi != null ? #temporals.format(ts.caThi.kyThiMonThi.ngayThi, 'dd/MM') : 'Chưa xếp'} + ' ' + ${ts.caThi.gioBatDau} + '-' + ${ts.caThi.gioKetThuc}">15/10 07:30-09:00</span>
+                        </div>
+                    </td>
+                    <td class="py-space-sm px-space-sm text-center">
+                        <span th:if="${ts.phongThi != null}" class="inline-flex items-center gap-1 bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full font-label-sm">
+                            <span class="material-symbols-outlined text-[14px]">meeting_room</span>
+                            <span th:text="${ts.phongThi.tenPhong}">A201</span>
+                        </span>
+                        <span th:if="${ts.phongThi == null}" class="inline-flex items-center gap-1 bg-surface-container-high text-on-surface-variant px-2 py-0.5 rounded-full font-label-sm">
+                            <span class="material-symbols-outlined text-[14px]">help</span>
+                            Chưa xếp
+                        </span>
+                    </td>
+                    <td class="py-space-sm px-space-sm text-right">
+                        <a th:href="@{'/admin/ca-thi/' + ${ts.caThi.id} + '/thi-sinh?editId=' + ${ts.id}}" 
+                           class="inline-flex p-1 text-on-surface-variant hover:text-primary rounded hover:bg-surface-container transition-colors" 
+                           title="Sửa phòng thi (Chuyển đến màn quản lý Ca thi)">
+                            <span class="material-symbols-outlined text-[18px]">edit</span>
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div th:if="${thiSinhPage.totalPages > 1}" class="flex items-center justify-between mt-space-md border-t border-outline-variant/30 pt-space-md">
+            <span class="font-body-sm text-outline" th:text="'Trang ' + (${currentPage + 1}) + ' / ' + ${thiSinhPage.totalPages}"></span>
+            <div class="flex gap-1">
+                <a th:if="${currentPage > 0}"
+                   th:href="@{/admin/thi-sinh(page=${currentPage - 1})}"
+                   class="px-3 py-1 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm transition-colors">
+                    Trước
+                </a>
+                <span th:unless="${currentPage > 0}"
+                      class="px-3 py-1 rounded bg-surface-container/50 text-outline/50 font-label-sm cursor-not-allowed">
+                    Trước
+                </span>
+                
+                <a th:if="${currentPage < thiSinhPage.totalPages - 1}"
+                   th:href="@{/admin/thi-sinh(page=${currentPage + 1})}"
+                   class="px-3 py-1 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm transition-colors">
+                    Sau
+                </a>
+                <span th:unless="${currentPage < thiSinhPage.totalPages - 1}"
+                      class="px-3 py-1 rounded bg-surface-container/50 text-outline/50 font-label-sm cursor-not-allowed">
+                    Sau
+                </span>
+            </div>
+        </div>
+    </div>
+    <!-- Modal Import Excel -->
+    <div id="importModal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <!-- Background overlay -->
+            <div class="fixed inset-0 bg-surface-variant/80 backdrop-blur-sm transition-opacity" aria-hidden="true" onclick="document.getElementById('importModal').classList.add('hidden')"></div>
+
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+            <div class="inline-block align-bottom bg-surface-container-lowest rounded-2xl text-left overflow-hidden shadow-lg transform transition-all sm:my-8 sm:align-middle sm:max-w-lg w-full p-space-lg border border-outline-variant/30">
+                <div class="flex justify-between items-center mb-space-md">
+                    <h3 class="text-title-lg font-bold text-on-surface flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">upload_file</span>
+                        Nhập Thí sinh từ Excel
+                    </h3>
+                    <button type="button" onclick="document.getElementById('importModal').classList.add('hidden')" class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-full p-1 transition-colors">
+                        <span class="material-symbols-outlined">close</span>
+                    </button>
+                </div>
+                
+                <form id="importForm" method="post" enctype="multipart/form-data" class="flex flex-col gap-space-md">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                    <div>
+                        <label class="block text-label-md font-medium text-on-surface mb-2">Chọn Ca thi đích <span class="text-error">*</span></label>
+                        <select id="caThiSelect" required class="w-full bg-surface-container-lowest border border-outline px-space-sm py-2 rounded-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all">
+                            <option value="">-- Vui lòng chọn Ca thi --</option>
+                            <option th:each="ct : ${caThiList}" 
+                                    th:value="${ct.id}" 
+                                    th:text="${ct.kyThiMonThi.kyThi.tenKyThi} + ' - ' + ${ct.kyThiMonThi.monThi.tenMon} + ' | Ca ' + ${ct.gioBatDau} + ' (Ngày ' + ${#temporals.format(ct.kyThiMonThi.ngayThi, 'dd/MM/yyyy')} + ')'">
+                            </option>
+                        </select>
+                        <p class="mt-1 text-body-sm text-outline">Thí sinh trong file Excel sẽ được gán vào Ca thi này.</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-label-md font-medium text-on-surface mb-2">File Excel (.xlsx) <span class="text-error">*</span></label>
+                        <input type="file" name="file" accept=".xlsx,.xls" required class="w-full text-body-md text-on-surface file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-label-md file:font-semibold file:bg-primary-container file:text-on-primary-container hover:file:bg-primary-container/80 transition-all border border-outline rounded-lg bg-surface-container-lowest">
+                    </div>
+                    
+                    <div class="mt-space-sm text-body-sm text-outline bg-surface-container p-3 rounded-lg flex items-start gap-2">
+                        <span class="material-symbols-outlined text-[18px]">info</span>
+                        <div>
+                            <span>Bạn cần sử dụng đúng biểu mẫu Excel của hệ thống.</span>
+                            <a th:href="@{/admin/import/mau-excel}" class="text-primary hover:underline font-medium ml-1">Tải file mẫu tại đây</a>
+                        </div>
+                    </div>
+
+                    <div class="mt-space-lg flex gap-space-sm justify-end">
+                        <button type="button" onclick="document.getElementById('importModal').classList.add('hidden')" class="px-space-md py-2 text-label-md font-medium text-on-surface-variant bg-surface-container-high hover:bg-surface-container-highest rounded-lg transition-colors">
+                            Hủy
+                        </button>
+                        <button type="button" onclick="submitImportForm()" class="px-space-md py-2 text-label-md font-medium text-on-primary bg-primary hover:opacity-90 rounded-lg transition-opacity flex items-center gap-2 shadow-sm">
+                            <span class="material-symbols-outlined text-[18px]">check_circle</span>
+                            Tiếp tục Preview
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function submitImportForm() {
+            const form = document.getElementById('importForm');
+            const select = document.getElementById('caThiSelect');
+            const fileInput = form.querySelector('input[type="file"]');
+            
+            if (!select.value) {
+                alert('Vui lòng chọn Ca thi!');
+                return;
+            }
+            if (!fileInput.files.length) {
+                alert('Vui lòng chọn file Excel!');
+                return;
+            }
+            
+            form.action = '/admin/ca-thi/' + select.value + '/import/preview';
+            form.submit();
+        }
+    </script>
+</div>
+</div>
+</body>
+</html>
+
+

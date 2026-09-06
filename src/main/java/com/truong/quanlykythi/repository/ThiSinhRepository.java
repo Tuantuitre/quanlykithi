@@ -1,4 +1,4 @@
-package com.truong.quanlykythi.repository;
+﻿package com.truong.quanlykythi.repository;
 
 import com.truong.quanlykythi.entity.ThiSinh;
 import org.springframework.data.domain.Page;
@@ -26,4 +26,7 @@ public interface ThiSinhRepository extends JpaRepository<ThiSinh, Long> {
     long countByCaThiId(Long caThiId);
 
     long countByCaThi_KyThiMonThi_KyThi_Id(Long kyThiId);
+    List<ThiSinh> findByCaThiIdAndPhongThiIsNullOrderByHoTenAsc(Long caThiId);
+
+    long countByCaThiIdAndPhongThiId(Long caThiId, Long phongThiId);
 }

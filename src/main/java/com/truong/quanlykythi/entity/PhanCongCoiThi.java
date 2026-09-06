@@ -1,4 +1,4 @@
-package com.truong.quanlykythi.entity;
+﻿package com.truong.quanlykythi.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
@@ -26,7 +26,7 @@ public class PhanCongCoiThi {
     private PhongThi phongThi;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "vai_tro", nullable = false)
+    @Column(name = "vai_tro", nullable = false, columnDefinition = "VARCHAR(50)")
     private VaiTroGiamThi vaiTro = VaiTroGiamThi.GIAM_THI_1;
 
     @Column(name = "created_at", updatable = false)
@@ -43,3 +43,4 @@ public class PhanCongCoiThi {
         GIAM_SAT
     }
 }
+

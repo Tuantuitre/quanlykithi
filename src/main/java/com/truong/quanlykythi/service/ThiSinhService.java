@@ -1,4 +1,4 @@
-package com.truong.quanlykythi.service;
+﻿package com.truong.quanlykythi.service;
 
 import com.truong.quanlykythi.dto.ThiSinhDTO;
 import com.truong.quanlykythi.entity.CaThi;
@@ -147,5 +147,44 @@ public class ThiSinhService {
         }
 
         thiSinhRepository.delete(thiSinh);
+    }
+    @Transactional(readOnly = true)
+    public Page<ThiSinh> findAll(Pageable pageable) {
+        return thiSinhRepository.findAll(pageable);
+    }
+
+    public int autoAssignRooms() {
+        int assignedCount = 0;
+        java.util.List<CaThi> allCaThi = caThiRepository.findAll();
+        
+        for (CaThi caThi : allCaThi) {
+            java.util.List<ThiSinh> unassignedStudents = thiSinhRepository.findByCaThiIdAndPhongThiIsNullOrderByHoTenAsc(caThi.getId());
+            if (unassignedStudents.isEmpty()) continue;
+            
+            java.util.List<com.truong.quanlykythi.entity.CaThiPhongThi> roomsForCaThi = caThiPhongThiRepository.findByCaThiId(caThi.getId());
+            if (roomsForCaThi.isEmpty()) continue;
+            
+            int studentIdx = 0;
+            
+            for (com.truong.quanlykythi.entity.CaThiPhongThi ctpt : roomsForCaThi) {
+                if (studentIdx >= unassignedStudents.size()) break;
+                
+                PhongThi phong = ctpt.getPhongThi();
+                long currentAssigned = thiSinhRepository.countByCaThiIdAndPhongThiId(caThi.getId(), phong.getId());
+                long availableCapacity = phong.getSucChua() - currentAssigned;
+                
+                while (availableCapacity > 0 && studentIdx < unassignedStudents.size()) {
+                    ThiSinh student = unassignedStudents.get(studentIdx);
+                    student.setPhongThi(phong);
+                    thiSinhRepository.save(student);
+                    
+                    assignedCount++;
+                    studentIdx++;
+                    availableCapacity--;
+                }
+            }
+        }
+        
+        return assignedCount;
     }
 }

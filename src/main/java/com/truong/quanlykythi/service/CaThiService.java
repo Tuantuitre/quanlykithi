@@ -1,4 +1,4 @@
-package com.truong.quanlykythi.service;
+﻿package com.truong.quanlykythi.service;
 
 import com.truong.quanlykythi.entity.CaThi;
 import com.truong.quanlykythi.entity.CaThiPhongThi;
@@ -159,5 +159,9 @@ public class CaThiService {
         CaThiPhongThi ctpt = caThiPhongThiRepository.findById(caThiPhongThiId)
                 .orElseThrow(() -> new BusinessException("Bản ghi gán phòng không tồn tại."));
         caThiPhongThiRepository.delete(ctpt);
+    }
+    @Transactional(readOnly = true)
+    public List<CaThi> findAll() {
+        return caThiRepository.findAll(org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "kyThiMonThi.ngayThi"));
     }
 }

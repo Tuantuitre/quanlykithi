@@ -1,4 +1,4 @@
-package com.truong.quanlykythi.controller;
+﻿package com.truong.quanlykythi.controller;
 
 import com.truong.quanlykythi.dto.ThiSinhDTO;
 import com.truong.quanlykythi.entity.CaThi;
@@ -132,4 +132,34 @@ public class ThiSinhController {
         }
         return "redirect:/admin/ca-thi/" + caThiId + "/thi-sinh";
     }
+    // =====================================================================
+    // GET /admin/thi-sinh - Danh sách tất cả thí sinh (Global)
+    // =====================================================================
+    @GetMapping("/admin/thi-sinh")
+    public String listAllThiSinh(@RequestParam(defaultValue = "0") int page, Model model) {
+        Pageable pageable = PageRequest.of(page, 50, Sort.by("hoTen").ascending());
+        Page<ThiSinh> thiSinhPage = thiSinhService.findAll(pageable);
+        
+        model.addAttribute("thiSinhPage", thiSinhPage);
+        model.addAttribute("currentPage", page);
+        model.addAttribute("activeMenu", "thi-sinh");
+        model.addAttribute("caThiList", caThiService.findAll());
+        
+        return "admin/thi-sinh/all-list";
+    }
+
+    // =====================================================================
+    // POST /admin/thi-sinh/auto-assign - Tự động xếp phòng
+    // =====================================================================
+    @PostMapping("/admin/thi-sinh/auto-assign")
+    public String autoAssign(RedirectAttributes redirectAttributes) {
+        try {
+            int count = thiSinhService.autoAssignRooms();
+            redirectAttributes.addFlashAttribute("successMessage", "Đã tự động xếp phòng thành công cho " + count + " thí sinh!");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/admin/thi-sinh";
+    }
 }
+

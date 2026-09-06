@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
@@ -88,7 +88,7 @@
                     <span class="font-label-md text-label-md">Quản lý phòng thi</span>
                 </a>
                 
-                <a href="javascript:alert('Vui lòng chọn một Kỳ thi -> Ca thi cụ thể để quản lý thí sinh.')" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
+                <a th:href="@{/admin/thi-sinh}" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
                    th:classappend="${activeMenu == 'thi-sinh'} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
                     <span class="material-symbols-outlined text-[20px]">badge</span>
                     <span class="font-label-md text-label-md">Quản lý thí sinh</span>
