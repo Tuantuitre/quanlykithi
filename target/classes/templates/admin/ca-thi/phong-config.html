@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
@@ -45,10 +45,13 @@
 
         <!-- Danh sách phòng đã gán -->
         <div class="w-full xl:w-2/3 bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
-            <div class="flex items-center justify-between mb-space-md">
+                        <div class="flex items-center justify-between mb-space-md">
                 <h2 class="font-headline-md font-bold text-on-surface">Phòng thi đã gán</h2>
                 <span class="font-label-sm text-outline bg-surface-container px-2 py-1 rounded-full"
-                      th:text="'Tổng sức chứa: ' + ${daGan.stream().mapToInt(p -> p.phongThi.sucChua).sum()} + ' chỗ'">0 chỗ</span>
+                      th:text="'Tổng sức chứa: ' + (${#lists.isEmpty(daGan) ? 0 : #aggregates.sum(daGan.![phongThi.sucChua])}) + ' chỗ'"></span>
+
+
+
             </div>
 
             <div th:if="${#lists.isEmpty(daGan)}"
@@ -111,7 +114,7 @@
                         <option th:each="p : ${tatCaPhong}"
                                 th:value="${p.id}"
                                 th:text="${p.tenPhong + ' (' + p.sucChua + ' chỗ)'}"
-                                th:disabled="${daGan.stream().anyMatch(d -> d.phongThi.id == p.id)}">A201 (30 chỗ)</option>
+                                th:disabled="${#lists.contains(daGan.![phongThi.id], p.id)}"></option>
                     </select>
                 </div>
                 <button type="submit"
@@ -142,3 +145,6 @@
 </div>
 </body>
 </html>
+
+
+

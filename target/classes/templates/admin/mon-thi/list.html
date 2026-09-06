@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
@@ -56,7 +56,7 @@
                     <tr th:each="ktmt : ${ktmtPage.content}" class="hover:bg-surface-container-low/50 transition-colors">
                         <td class="py-space-sm px-space-sm font-data-tabular font-semibold" th:text="${ktmt.monThi.maMon}">CSDL</td>
                         <td class="py-space-sm px-space-sm font-semibold text-primary" th:text="${ktmt.monThi.tenMon}">Cơ sở dữ liệu</td>
-                        <td class="py-space-sm px-space-sm font-data-tabular" th:text="${#temporals.format(ktmt.ngayThi, 'dd/MM/yyyy')}">15/12/2026</td>
+                        <td class="py-space-sm px-space-sm font-data-tabular" th:text="${ktmt.ngayThi != null ? #temporals.format(ktmt.ngayThi, 'dd/MM/yyyy') : 'Chưa có'}">15/12/2026</td>
                         <td class="py-space-sm px-space-sm" th:text="${ktmt.monThi.thoiLuongPhut + ' phút'}">90 phút</td>
                         <td class="py-space-sm px-space-sm">
                             <div class="flex items-center gap-2">
@@ -187,3 +187,4 @@
 </div>
 </body>
 </html>
+

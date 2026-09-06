@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
@@ -81,7 +81,7 @@
                             </span>
                         </td>
                         <td class="py-space-sm px-space-sm font-semibold text-primary" th:text="${pc.giangVien.hoTen}">GV A</td>
-                        <td class="py-space-sm px-space-sm text-outline" th:text="${pc.giangVien.boMon}">HTTT</td>
+                        <td class="py-space-sm px-space-sm text-outline" th:text="${pc.giangVien.khoa}">HTTT</td>
                         <td class="py-space-sm px-space-sm">
                             <span th:if="${pc.vaiTro.name() == 'GIAM_THI_1'}"
                                   class="inline-flex px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm">Giám thị 1</span>
@@ -123,6 +123,7 @@
                                     th:value="${pt.phongThi.id}"
                                     th:text="${pt.phongThi.tenPhong + ' (' + pt.phongThi.sucChua + ' chỗ)'}">A201</option>
                         </select>
+                        <p class="font-body-sm text-error" th:if="${#lists.isEmpty(giangVienList)}">Hệ thống chưa có giảng viên. <a th:href="@{/admin/giang-vien}" class="underline font-bold">Thêm mới tại đây</a></p>
                         <p class="font-body-sm text-error" th:if="${#lists.isEmpty(danhSachPhong)}">Cần gán phòng thi trước.</p>
                     </div>
 
@@ -133,8 +134,9 @@
                             <option value="">-- Chọn giảng viên --</option>
                             <option th:each="gv : ${giangVienList}"
                                     th:value="${gv.id}"
-                                    th:text="${gv.hoTen + ' (' + gv.boMon + ')'}">GV A</option>
+                                    th:text="${gv.hoTen + ' (' + gv.khoa + ')'}">GV A</option>
                         </select>
+                        <p class="font-body-sm text-error" th:if="${#lists.isEmpty(giangVienList)}">Hệ thống chưa có giảng viên. <a th:href="@{/admin/giang-vien}" class="underline font-bold">Thêm mới tại đây</a></p>
                     </div>
 
                     <div class="flex flex-col gap-space-2xs">
@@ -145,6 +147,7 @@
                             <option value="GIAM_THI_2">Giám thị 2</option>
                             <option value="GIAM_SAT">Giám sát viên</option>
                         </select>
+                        <p class="font-body-sm text-error" th:if="${#lists.isEmpty(giangVienList)}">Hệ thống chưa có giảng viên. <a th:href="@{/admin/giang-vien}" class="underline font-bold">Thêm mới tại đây</a></p>
                     </div>
 
                     <button type="submit"
@@ -163,3 +166,6 @@
 </div>
 </body>
 </html>
+
+
+
