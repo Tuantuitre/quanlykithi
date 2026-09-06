@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"primary-fixed-dim":"#b6c4ff","surface-tint":"#4059aa","on-primary":"#ffffff","error-container":"#ffdad6","surface-container-low":"#eff4ff","inverse-on-surface":"#eaf1ff","tertiary-fixed":"#dbe1ff","on-secondary":"#ffffff","on-surface-variant":"#444651","surface-dim":"#cbdbf5","outline-variant":"#c5c5d3","on-tertiary":"#ffffff","tertiary-fixed-dim":"#b4c5ff","outline":"#757682","surface-container-high":"#dce9ff","on-secondary-fixed":"#00201d","surface-container-highest":"#d3e4fe","tertiary-container":"#00389a","surface-container-lowest":"#ffffff","background":"#f8f9ff","on-background":"#0b1c30","on-error":"#ffffff","on-secondary-fixed-variant":"#005049","secondary-fixed-dim":"#6bd8cb","surface-container":"#e5eeff","on-tertiary-fixed":"#00174b","secondary":"#006a61","primary-container":"#1e3a8a","inverse-primary":"#b6c4ff","on-primary-fixed-variant":"#264191","error":"#ba1a1a","on-secondary-container":"#006f66","on-surface":"#0b1c30","secondary-fixed":"#89f5e7","on-primary-container":"#90a8ff","inverse-surface":"#213145","on-error-container":"#93000a","on-tertiary-container":"#8da9ff","on-tertiary-fixed-variant":"#003ea8","secondary-container":"#86f2e4","primary-fixed":"#dce1ff","tertiary":"#00246b","surface-bright":"#f8f9ff","surface-variant":"#d3e4fe","surface":"#f8f9ff","primary":"#00236f","on-primary-fixed":"#00164e"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"space-xl":"2rem","sidebar-collapsed-width":"4.5rem","sidebar-width":"16.5rem","space-lg":"1.5rem","space-2xs":"0.25rem","space-2xl":"2.5rem","space-3xl":"3.5rem","space-md":"1rem","table-cell-padding-x":"0.875rem","space-xs":"0.5rem","space-sm":"0.75rem","table-cell-padding-y":"0.625rem"},"fontFamily":{"data-tabular":["Be Vietnam Pro"],"headline-sm":["Be Vietnam Pro"],"label-md":["Be Vietnam Pro"],"body-md":["Be Vietnam Pro"],"display-lg":["Be Vietnam Pro"],"headline-lg":["Be Vietnam Pro"],"body-lg":["Be Vietnam Pro"],"headline-md":["Be Vietnam Pro"],"label-sm":["Be Vietnam Pro"],"body-sm":["Be Vietnam Pro"]},"fontSize":{"data-tabular":["13px",{"lineHeight":"18px","fontWeight":"500"}],"headline-sm":["16px",{"lineHeight":"24px","fontWeight":"600"}],"label-md":["13px",{"lineHeight":"18px","fontWeight":"500"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"display-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"headline-md":["20px",{"lineHeight":"28px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}]}}}}</script></head><body class="bg-background font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-screen w-sidebar-width bg-surface-container-lowest z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col"><div class="h-16 px-space-md flex items-center gap-space-xs bg-surface-container-low"><div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-on-primary shrink-0 shadow-sm"><span class="material-symbols-outlined text-[22px]">account_balance</span></div><div class="flex flex-col min-w-0"><span class="font-label-sm text-label-sm uppercase tracking-wide text-primary font-bold truncate">ĐH CÔNG NGHỆ</span><span class="font-body-sm text-body-sm text-on-surface-variant truncate">Quản lý Kỳ thi Tập trung</span></div></div><nav class="px-space-xs py-space-sm space-y-space-2xs overflow-y-auto max-h-[calc(100vh-8.5rem)]" data-active-classes="bg-primary-container text-on-primary font-semibold shadow-sm"><div class="px-space-xs pt-space-xs pb-space-2xs"><span class="font-label-sm text-label-sm uppercase text-outline tracking-wider font-semibold">Tổng quan</span></div><a aria-current="page" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors bg-primary-container text-on-primary font-semibold shadow-sm" data-path="ban-lam-viec-tong-quan" href="#"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-label-md text-label-md">Bàn làm việc</span></a><a class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="lich-thi-tong-the" href="#"><span class="material-symbols-outlined text-[20px]">calendar_month</span><span class="font-label-md text-label-md">Lịch thi tổng thể</span></a><div class="px-space-xs pt-space-sm pb-space-2xs"><span class="font-label-sm text-label-sm uppercase text-outline tracking-wider font-semibold">Quản lý kỳ thi</span></div><a class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="danh-sach-ky-thi" href="#"><span class="material-symbols-outlined text-[20px]">assignment</span><span class="font-label-md text-label-md">Danh sách kỳ thi</span></a><a class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="mon-thi-va-ca-thi" href="#"><span class="material-symbols-outlined text-[20px]">schedule</span><span class="font-label-md text-label-md">Môn thi &amp; Ca thi</span></a><a class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="quan-ly-phong-thi" href="#"><span class="material-symbols-outlined text-[20px]">meeting_room</span><span class="font-label-md text-label-md">Quản lý phòng thi</span></a><a class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="quan-ly-thi-sinh" href="#"><span class="material-symbols-outlined text-[20px]">badge</span><span class="font-label-md text-label-md">Quản lý thí sinh</span></a><a class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="ho-so-giang-vien" href="#"><span class="material-symbols-outlined text-[20px]">school</span><span class="font-label-md text-label-md">Hồ sơ Giảng viên</span></a><div class="px-space-xs pt-space-sm pb-space-2xs"><span class="font-label-sm text-label-sm uppercase text-outline tracking-wider font-semibold">Xử lý nghiệp vụ</span></div><a class="flex items-center justify-between px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="import-excel-va-xep-phong" href="#"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[20px]">upload_file</span><span class="font-label-md text-label-md">Import &amp; Xếp phòng</span></div><span class="font-label-sm text-label-sm bg-secondary-container text-on-secondary-container px-space-xs py-0.5 rounded-full font-bold">Mới</span></a><a class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="phan-cong-giam-thi" href="#"><span class="material-symbols-outlined text-[20px]">how_to_reg</span><span class="font-label-md text-label-md">Phân công giám thị</span></a><a class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="tra-cuu-va-in-an" href="#"><span class="material-symbols-outlined text-[20px]">print</span><span class="font-label-md text-label-md">Tra cứu &amp; In ấn</span></a><div class="px-space-xs pt-space-sm pb-space-2xs"><span class="font-label-sm text-label-sm uppercase text-outline tracking-wider font-semibold">Hệ thống</span></div><a class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="thong-ke-va-bao-cao" href="#"><span class="material-symbols-outlined text-[20px]">bar_chart</span><span class="font-label-md text-label-md">Thống kê &amp; Báo cáo</span></a><a class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="phan-quyen-va-tai-khoan" href="#"><span class="material-symbols-outlined text-[20px]">admin_panel_settings</span><span class="font-label-md text-label-md">Phân quyền &amp; Tài khoản</span></a><a class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="cai-dat-he-thong" href="#"><span class="material-symbols-outlined text-[20px]">tune</span><span class="font-label-md text-label-md">Cài đặt</span></a></nav></div><div class="p-space-xs m-space-xs rounded-xl bg-surface-container-low flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-secondary text-[20px]">verified</span><span class="font-body-sm text-body-sm text-on-surface font-medium">ExamEngine v4.2</span></div><span class="font-label-sm text-label-sm text-outline">PROD</span></div></aside><div class="pl-sidebar-width"><header class="fixed top-0 left-sidebar-width right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-lg"><div class="flex items-center gap-space-md"><div class="flex flex-col"><span class="font-label-sm text-label-sm font-semibold uppercase tracking-wider text-outline">TRƯỜNG ĐẠI HỌC CÔNG NGHỆ • PHÒNG ĐÀO TẠO</span><span class="font-headline-sm text-headline-sm font-bold text-primary tracking-tight">HỆ THỐNG QUẢN LÝ KỲ THI TẬP TRUNG</span></div><div class="hidden xl:flex items-center gap-space-2xs bg-primary-fixed px-space-sm py-space-2xs rounded-full"><span class="w-2 h-2 rounded-full bg-primary"></span><span class="font-label-sm text-label-sm font-semibold text-on-primary-fixed">Học kỳ 1 • 2026-2027</span></div></div><div class="flex items-center gap-space-sm"><div class="hidden md:flex items-center bg-surface-container-low rounded-lg px-space-sm py-1.5 gap-space-2xs text-on-surface-variant"><span class="material-symbols-outlined text-[18px] text-outline">search</span><span class="font-body-sm text-body-sm text-outline pr-space-md">Tìm mã SBD, phòng thi...</span><kbd class="font-data-tabular text-[10px] bg-surface-container-lowest px-1.5 py-0.5 rounded text-outline shadow-sm">⌘K</kbd></div><button aria-label="Thông báo" class="relative p-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error"></span></button><div class="flex items-center gap-space-2xs bg-surface-container-low px-space-xs py-1 rounded-lg text-on-surface-variant"><span class="material-symbols-outlined text-[18px]">language</span><span class="font-label-sm text-label-sm font-semibold">VIE</span></div><div class="h-6 w-px bg-surface-container-high mx-space-2xs"></div><div class="flex items-center gap-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden lg:flex flex-col text-left"><span class="font-label-md text-label-md font-semibold text-on-surface leading-tight">ThS. Nguyễn Hoàng Nam</span><span class="font-body-sm text-body-sm text-on-surface-variant leading-tight">Phòng Khảo thí &amp; ĐBCL</span></div></div></div></header><main class="relative pt-16 bg-background min-h-screen w-full px-space-lg py-space-lg"><div class="flex flex-col w-full space-y-space-xl">
+<!-- Top Header & Breadcrumbs & Controls -->
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md">
+<div class="flex flex-col space-y-space-2xs min-w-0">
+<div class="flex items-center gap-space-2xs">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">HỆ THỐNG</span>
+<span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+<span class="font-label-sm text-label-sm font-semibold text-primary uppercase tracking-wider">THỐNG KÊ &amp; BÁO CÁO</span>
+<span class="ml-space-xs inline-flex items-center px-space-xs py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">
+          Mục 3.10 • ISO-9001
+        </span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-primary tracking-tight font-bold">
+        Báo cáo Đo lường Hiệu quả &amp; Phân tích Tải Tổ chức Thi
+      </h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-3xl">
+        Bản tổng kết kiểm định chất lượng khảo thí, tải trọng giám thị và tối ưu hóa hệ số sử dụng hạ tầng phòng thi theo tiêu chuẩn đào tạo đại học.
+      </p>
+</div>
+<!-- Actions Panel -->
+<div class="flex flex-wrap items-center gap-space-xs shrink-0">
+<button class="inline-flex items-center gap-space-xs px-space-md py-space-xs rounded-xl bg-surface-container-lowest text-on-surface hover:bg-surface-container-low transition-all duration-150 shadow-sm font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px] text-secondary">tune</span>
+<span>Tùy chỉnh tiêu chí</span>
+</button>
+<button class="inline-flex items-center gap-space-xs px-space-md py-space-xs rounded-xl bg-surface-container-lowest text-on-surface hover:bg-surface-container-low transition-all duration-150 shadow-sm font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px] text-primary">download</span>
+<span>Xuất Excel/PDF</span>
+</button>
+<button class="inline-flex items-center gap-space-xs px-space-md py-space-xs rounded-xl bg-primary text-on-primary hover:bg-primary-container transition-all duration-150 shadow-md font-label-md text-label-md font-semibold">
+<span class="material-symbols-outlined text-[18px] text-primary-fixed">send</span>
+<span>Gửi Ban Giám hiệu</span>
+</button>
+</div>
+</div>
+<!-- Scope & Filter Ribbon -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-space-md">
+<div class="flex flex-wrap items-center gap-space-md">
+<div class="flex items-center gap-space-xs">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[20px]">filter_alt</span>
+</div>
+<span class="font-label-md text-label-md font-bold text-on-surface">Phạm vi dữ liệu:</span>
+</div>
+<!-- Scope Filters -->
+<div class="flex flex-wrap items-center gap-space-xs">
+<div class="relative inline-flex items-center bg-surface-container-low rounded-lg px-space-sm py-1.5 gap-space-xs">
+<span class="material-symbols-outlined text-[18px] text-outline">calendar_today</span>
+<select class="bg-transparent font-label-md text-label-md text-on-surface focus:outline-none cursor-pointer pr-space-xs">
+<option>Năm học 2026 - 2027</option>
+<option>Năm học 2025 - 2026</option>
+</select>
+</div>
+<div class="relative inline-flex items-center bg-surface-container-low rounded-lg px-space-sm py-1.5 gap-space-xs">
+<span class="material-symbols-outlined text-[18px] text-outline">view_timeline</span>
+<select class="bg-transparent font-label-md text-label-md text-on-surface focus:outline-none cursor-pointer pr-space-xs">
+<option>Học kỳ 1 (Chính thức)</option>
+<option>Học kỳ 1 (Thi phụ &amp; Vét)</option>
+<option>Học kỳ 2</option>
+</select>
+</div>
+<div class="relative inline-flex items-center bg-surface-container-low rounded-lg px-space-sm py-1.5 gap-space-xs">
+<span class="material-symbols-outlined text-[18px] text-outline">domain</span>
+<select class="bg-transparent font-label-md text-label-md text-on-surface focus:outline-none cursor-pointer pr-space-xs">
+<option>Toàn trường (Tất cả đơn vị)</option>
+<option>Khoa Công nghệ Thông tin</option>
+<option>Khoa Toán - Cơ - Tin học</option>
+<option>Khoa Điện tử Viễn thông</option>
+<option>Khoa Ngoại ngữ Chuyên nghiệp</option>
+</select>
+</div>
+</div>
+</div>
+<!-- Live Sync & Integrity Tag -->
+<div class="flex items-center gap-space-xs self-end md:self-auto text-outline">
+<span class="w-2 h-2 rounded-full bg-secondary animate-ping"></span>
+<span class="font-body-sm text-body-sm">Dữ liệu đóng băng lúc 11:30 • 28/01/2027</span>
+<button class="p-1 hover:text-on-surface rounded transition-colors" title="Làm mới">
+<span class="material-symbols-outlined text-[18px]">sync</span>
+</button>
+</div>
+</div>
+<!-- KPI Metric Cards Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md">
+<!-- Metric 1: Ca thi -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between space-y-space-sm hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Tổ chức Kỳ thi</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold mt-0.5">Tổng số ca thi</span>
+</div>
+<div class="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[24px]">event_available</span>
+</div>
+</div>
+<div>
+<div class="flex items-baseline gap-space-xs">
+<span class="font-display-lg text-display-lg font-bold text-primary font-data-tabular">64</span>
+<span class="font-body-md text-body-md text-on-surface-variant font-medium">Ca thi</span>
+</div>
+<div class="mt-space-2xs flex items-center gap-space-2xs text-secondary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span class="font-bold">100% đúng tiến độ đào tạo</span>
+</div>
+</div>
+<div class="w-full bg-surface-container-low rounded-full h-1.5 overflow-hidden">
+<div class="bg-secondary h-full rounded-full w-full"></div>
+</div>
+</div>
+<!-- Metric 2: Giờ coi thi -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between space-y-space-sm hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Nguồn lực Giám thị</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold mt-0.5">Giờ coi thi huy động</span>
+</div>
+<div class="w-10 h-10 rounded-xl bg-primary-fixed flex items-center justify-center text-on-primary-fixed">
+<span class="material-symbols-outlined text-[24px]">schedule</span>
+</div>
+</div>
+<div>
+<div class="flex items-baseline gap-space-xs">
+<span class="font-display-lg text-display-lg font-bold text-on-surface font-data-tabular">512</span>
+<span class="font-body-md text-body-md text-on-surface-variant font-medium">Giờ quy đổi</span>
+</div>
+<div class="mt-space-2xs flex items-center gap-space-2xs text-on-surface-variant font-body-sm text-body-sm">
+<span class="font-bold text-primary font-data-tabular">128</span> cán bộ &amp; giảng viên tham gia
+        </div>
+</div>
+<div class="w-full bg-surface-container-low rounded-full h-1.5 overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 94%;"></div>
+</div>
+</div>
+<!-- Metric 3: Tỷ lệ sinh viên vắng thi -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between space-y-space-sm hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Chỉ số Hiện diện</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold mt-0.5">Sinh viên vắng thi</span>
+</div>
+<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-error">
+<span class="material-symbols-outlined text-[24px]">person_cancel</span>
+</div>
+</div>
+<div>
+<div class="flex items-baseline gap-space-xs">
+<span class="font-display-lg text-display-lg font-bold text-primary font-data-tabular">1.2%</span>
+<span class="font-body-md text-body-md text-on-surface-variant font-medium">(98 SV)</span>
+</div>
+<div class="mt-space-2xs flex items-center justify-between text-body-sm font-body-sm text-on-surface-variant">
+<span class="text-secondary font-medium">72 SV có phép hợp lệ</span>
+<span class="text-error font-medium">26 không phép</span>
+</div>
+</div>
+<div class="w-full bg-surface-container-low rounded-full h-1.5 overflow-hidden flex">
+<div class="bg-secondary h-full" style="width: 73.5%;"></div>
+<div class="bg-error h-full" style="width: 26.5%;"></div>
+</div>
+</div>
+<!-- Metric 4: Hệ số Gini -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between space-y-space-sm hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Độ Cân bằng Lao động</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold mt-0.5">Hệ số Gini Phân bổ</span>
+</div>
+<div class="w-10 h-10 rounded-xl bg-secondary-container flex items-center justify-center text-on-secondary-container">
+<span class="material-symbols-outlined text-[24px]">balance</span>
+</div>
+</div>
+<div>
+<div class="flex items-baseline gap-space-xs">
+<span class="font-display-lg text-display-lg font-bold text-secondary font-data-tabular">0.082</span>
+<span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded bg-surface-container-high text-primary font-bold">Lý tưởng</span>
+</div>
+<div class="mt-space-2xs flex items-center gap-space-2xs text-secondary font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span>Phân bổ cực kỳ đồng đều, không quá tải</span>
+</div>
+</div>
+<div class="w-full bg-surface-container-low rounded-full h-1.5 overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 92%;"></div>
+</div>
+</div>
+</div>
+<!-- Visual Analytics Bento Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md">
+<!-- Chart 1: Phân bổ Tải Coi thi giữa các Khoa / Viện (8 Cols) -->
+<div class="lg:col-span-8 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between space-y-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs">
+<div>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface flex items-center gap-space-xs">
+<span>Phân bổ Tải Coi thi giữa các Khoa / Viện</span>
+<span class="material-symbols-outlined text-[18px] text-outline cursor-pointer" title="Đánh giá tương quan chỉ tiêu nhân lực">info</span>
+</h2>
+<span class="font-body-sm text-body-sm text-on-surface-variant">So sánh Định mức kế hoạch vs Thực tế huy động (Đơn vị tính: Giờ giảng viên)</span>
+</div>
+<div class="flex items-center gap-space-md">
+<div class="flex items-center gap-space-2xs">
+<span class="w-3 h-3 rounded bg-surface-container-high"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Định mức</span>
+</div>
+<div class="flex items-center gap-space-2xs">
+<span class="w-3 h-3 rounded bg-primary"></span>
+<span class="font-label-sm text-label-sm text-primary font-bold">Thực tế</span>
+</div>
+</div>
+</div>
+<!-- SVG Grouped Bar Chart -->
+<div class="w-full h-64 flex flex-col justify-end">
+<svg class="w-full h-52" preserveaspectratio="none" viewbox="0 0 760 200">
+<!-- Grid Lines -->
+<line stroke="#eff4ff" stroke-dasharray="4 4" stroke-width="1.5" x1="0" x2="760" y1="20" y2="20"></line>
+<line stroke="#eff4ff" stroke-dasharray="4 4" stroke-width="1.5" x1="0" x2="760" y1="70" y2="70"></line>
+<line stroke="#eff4ff" stroke-dasharray="4 4" stroke-width="1.5" x1="0" x2="760" y1="120" y2="120"></line>
+<line stroke="#eff4ff" stroke-width="1.5" x1="0" x2="760" y1="170" y2="170"></line>
+<!-- Group 1: CNTT (Plan: 140, Actual: 146) -->
+<rect class="transition-all duration-300 hover:opacity-80" fill="#dce9ff" height="126" rx="4" width="34" x="50" y="44"></rect>
+<rect class="transition-all duration-300 hover:opacity-90" fill="#00236f" height="132" rx="4" width="34" x="90" y="38"></rect>
+<text fill="#757682" font-size="11" font-weight="600" text-anchor="middle" x="70" y="35">140h</text>
+<text fill="#00236f" font-size="11" font-weight="700" text-anchor="middle" x="107" y="28">146h</text>
+<!-- Group 2: Toán-Tin (Plan: 110, Actual: 108) -->
+<rect class="transition-all duration-300 hover:opacity-80" fill="#dce9ff" height="96" rx="4" width="34" x="200" y="74"></rect>
+<rect class="transition-all duration-300 hover:opacity-90" fill="#00236f" height="94" rx="4" width="34" x="240" y="76"></rect>
+<text fill="#757682" font-size="11" font-weight="600" text-anchor="middle" x="217" y="65">110h</text>
+<text fill="#00236f" font-size="11" font-weight="700" text-anchor="middle" x="257" y="67">108h</text>
+<!-- Group 3: Ngoại ngữ (Plan: 95, Actual: 92) -->
+<rect class="transition-all duration-300 hover:opacity-80" fill="#dce9ff" height="82" rx="4" width="34" x="350" y="88"></rect>
+<rect class="transition-all duration-300 hover:opacity-90" fill="#00236f" height="79" rx="4" width="34" x="390" y="91"></rect>
+<text fill="#757682" font-size="11" font-weight="600" text-anchor="middle" x="367" y="79">95h</text>
+<text fill="#00236f" font-size="11" font-weight="700" text-anchor="middle" x="407" y="82">92h</text>
+<!-- Group 4: ĐTVT (Plan: 85, Actual: 88) -->
+<rect class="transition-all duration-300 hover:opacity-80" fill="#dce9ff" height="72" rx="4" width="34" x="500" y="98"></rect>
+<rect class="transition-all duration-300 hover:opacity-90" fill="#00236f" height="75" rx="4" width="34" x="540" y="95"></rect>
+<text fill="#757682" font-size="11" font-weight="600" text-anchor="middle" x="517" y="89">85h</text>
+<text fill="#00236f" font-size="11" font-weight="700" text-anchor="middle" x="557" y="86">88h</text>
+<!-- Group 5: Cơ học Kỹ thuật (Plan: 78, Actual: 78) -->
+<rect class="transition-all duration-300 hover:opacity-80" fill="#dce9ff" height="65" rx="4" width="34" x="650" y="105"></rect>
+<rect class="transition-all duration-300 hover:opacity-90" fill="#00236f" height="65" rx="4" width="34" x="690" y="105"></rect>
+<text fill="#757682" font-size="11" font-weight="600" text-anchor="middle" x="667" y="96">78h</text>
+<text fill="#00236f" font-size="11" font-weight="700" text-anchor="middle" x="707" y="96">78h</text>
+</svg>
+<!-- Category labels below chart -->
+<div class="grid grid-cols-5 text-center pt-space-xs text-on-surface-variant font-label-sm text-label-sm">
+<span class="truncate px-1 font-semibold text-primary">CNTT (+4.3%)</span>
+<span class="truncate px-1">Toán - Tin</span>
+<span class="truncate px-1">Ngoại ngữ</span>
+<span class="truncate px-1">Điện tử VT</span>
+<span class="truncate px-1">Cơ học KT</span>
+</div>
+</div>
+<div class="pt-space-xs bg-surface-container-low rounded-lg p-space-sm flex items-center justify-between">
+<div class="flex items-center gap-space-xs text-on-surface-variant font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[18px] text-secondary">verified_user</span>
+<span>Độ lệch định mức toàn trường dao động trong biên độ chuẩn an toàn (±4.5%).</span>
+</div>
+<span class="font-label-sm text-label-sm font-bold text-secondary uppercase tracking-wider">Chuẩn Kiểm định MOET</span>
+</div>
+</div>
+<!-- Chart 3: Thống kê Tình hình Dự thi & Vi phạm Quy chế (4 Cols) -->
+<div class="lg:col-span-4 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between space-y-space-md">
+<div>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface flex items-center gap-space-xs">
+<span>Tình hình Dự thi &amp; Kỷ luật</span>
+</h2>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Tổng số lượt dự thi: 8,140 lượt sinh viên</span>
+</div>
+<!-- Donut Chart Representation -->
+<div class="flex flex-col items-center justify-center my-auto relative">
+<svg class="w-44 h-44 -rotate-90 transform" viewbox="0 0 100 100">
+<!-- Background circle -->
+<circle cx="50" cy="50" fill="none" r="38" stroke="#eff4ff" stroke-width="12"></circle>
+<!-- Segment 1: Đủ điều kiện 98.5% (approx 235.1) -->
+<circle cx="50" cy="50" fill="none" r="38" stroke="#00236f" stroke-dasharray="235.1 238.7" stroke-dashoffset="0" stroke-width="12"></circle>
+<!-- Segment 2: Cấm do vắng 0.9% (approx 2.15) -->
+<circle cx="50" cy="50" fill="none" r="38" stroke="#6bd8cb" stroke-dasharray="2.15 238.7" stroke-dashoffset="-235.1" stroke-width="12"></circle>
+<!-- Segment 3: Nợ học phí 0.6% (approx 1.43) -->
+<circle cx="50" cy="50" fill="none" r="38" stroke="#ffdad6" stroke-dasharray="1.43 238.7" stroke-dashoffset="-237.25" stroke-width="12"></circle>
+<!-- Segment 4: Vi phạm kỷ luật 0.02% -->
+<circle cx="50" cy="50" fill="none" r="38" stroke="#ba1a1a" stroke-dasharray="0.8 238.7" stroke-dashoffset="-238.68" stroke-width="12"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
+<span class="font-display-lg text-display-lg font-bold text-primary font-data-tabular">98.5%</span>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Hợp lệ</span>
+</div>
+</div>
+<!-- Legend -->
+<div class="space-y-space-xs font-body-sm text-body-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="text-on-surface">Đủ điều kiện dự thi</span>
+</div>
+<span class="font-bold text-on-surface font-data-tabular">98.5% (8,018)</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary-fixed-dim"></span>
+<span class="text-on-surface">Cấm thi do quá vắng</span>
+</div>
+<span class="font-bold text-on-surface font-data-tabular">0.9% (73)</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-surface-dim"></span>
+<span class="text-on-surface">Chưa hoàn tất học phí</span>
+</div>
+<span class="font-bold text-on-surface font-data-tabular">0.6% (47)</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-error"></span>
+<span class="text-error font-medium">Vi phạm lập biên bản</span>
+</div>
+<span class="font-bold text-error font-data-tabular">0.02% (2 SV)</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Chart 2: Mật độ Sử dụng Giảng đường & Phòng thi theo Khung giờ (Heatmap / Col Matrix) -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm space-y-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface flex items-center gap-space-xs">
+<span>Mật độ Sử dụng Giảng đường &amp; Phòng thi theo Khung giờ</span>
+<span class="px-space-xs py-0.5 rounded bg-surface-container text-primary font-label-sm text-label-sm font-semibold">Tòa G2 &amp; G3</span>
+</h2>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Tỷ lệ lấp đầy phòng máy &amp; hội trường thi (Thứ 2 đến Chủ nhật)</span>
+</div>
+<!-- Heatmap Index Legend -->
+<div class="flex items-center gap-space-sm text-label-sm font-label-sm">
+<span class="text-outline">Công suất:</span>
+<div class="flex items-center gap-1">
+<span class="w-3.5 h-3.5 rounded bg-surface-container-low" title="&lt; 20%"></span>
+<span class="w-3.5 h-3.5 rounded bg-primary-fixed" title="20% - 50%"></span>
+<span class="w-3.5 h-3.5 rounded bg-surface-tint text-on-primary text-[9px] flex items-center justify-center font-bold" title="50% - 80%"></span>
+<span class="w-3.5 h-3.5 rounded bg-primary" title="&gt; 80%"></span>
+</div>
+<span class="text-on-surface-variant font-medium">0% → 100% (Đỉnh tải)</span>
+</div>
+</div>
+<!-- Heatmap Grid -->
+<div class="overflow-x-auto">
+<div class="min-w-[700px] grid grid-cols-8 gap-space-xs">
+<!-- Header: Time slots -->
+<div class="p-space-xs text-outline font-label-sm text-label-sm">Ca thi / Ngày</div>
+<div class="p-space-xs text-center font-label-sm text-label-sm font-bold text-on-surface bg-surface-container-low rounded-lg">Thứ Hai</div>
+<div class="p-space-xs text-center font-label-sm text-label-sm font-bold text-on-surface bg-surface-container-low rounded-lg">Thứ Ba</div>
+<div class="p-space-xs text-center font-label-sm text-label-sm font-bold text-on-surface bg-surface-container-low rounded-lg">Thứ Tư</div>
+<div class="p-space-xs text-center font-label-sm text-label-sm font-bold text-on-surface bg-surface-container-low rounded-lg">Thứ Năm</div>
+<div class="p-space-xs text-center font-label-sm text-label-sm font-bold text-on-surface bg-surface-container-low rounded-lg">Thứ Sáu</div>
+<div class="p-space-xs text-center font-label-sm text-label-sm font-bold text-secondary bg-surface-container-low rounded-lg">Thứ Bảy</div>
+<div class="p-space-xs text-center font-label-sm text-label-sm font-bold text-secondary bg-surface-container-low rounded-lg">Chủ Nhật</div>
+<!-- Ca 1 (07:30 - 09:30) -->
+<div class="p-space-xs font-label-sm text-label-sm font-semibold text-on-surface flex items-center">
+          Ca 1 <span class="text-outline font-normal ml-1">07:30</span>
+</div>
+<div class="p-space-sm rounded-lg bg-primary-fixed text-on-primary-fixed flex flex-col items-center justify-center">
+<span class="font-data-tabular font-bold text-[13px]">45%</span>
+<span class="text-[10px] opacity-80">14 phòng</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-tint text-on-primary flex flex-col items-center justify-center">
+<span class="font-data-tabular font-bold text-[13px]">78%</span>
+<span class="text-[10px] opacity-90">24 phòng</span>
+</div>
+<div class="p-space-sm rounded-lg bg-primary text-on-primary flex flex-col items-center justify-center shadow-sm">
+<span class="font-data-tabular font-bold text-[13px]">92%</span>
+<span class="text-[10px] opacity-90">28 phòng</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-tint text-on-primary flex flex-col items-center justify-center">
+<span class="font-data-tabular font-bold text-[13px]">68%</span>
+<span class="text-[10px] opacity-90">21 phòng</span>
+</div>
+<div class="p-space-sm rounded-lg bg-primary text-on-primary flex flex-col items-center justify-center shadow-sm">
+<span class="font-data-tabular font-bold text-[13px]">88%</span>
+<span class="text-[10px] opacity-90">27 phòng</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low text-outline flex flex-col items-center justify-center">
+<span class="font-data-tabular font-bold text-[13px]">15%</span>
+<span class="text-[10px]">5 phòng</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low text-outline flex flex-col items-center justify-center">
+<span class="font-data-tabular font-bold text-[13px]">0%</span>
+<span class="text-[10px]">Nghỉ</span>
+</div>
+<!-- Ca 2 (09:45 - 11:45) -->
+<div class="p-space-xs font-label-sm text-label-sm font-semibold text-on-surface flex items-center">
+          Ca 2 <span class="text-outline font-normal ml-1">09:45</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-tint text-on-primary flex flex-col items-center justify-center">
+<span class="font-data-tabular font-bold text-[13px]">72%</span>
+<span class="text-[10px] opacity-90">22 phòng</span>
+</div>
+<div class="p-space-sm rounded-lg bg-primary text-on-primary flex flex-col items-center justify-center shadow-sm">
+<span class="font-data-tabular font-bold text-[13px]">95%</span>
+<span class="text-[10px] opacity-90">29 phòng</span>
+</div>
+<div class="p-space-sm rounded-lg bg-primary text-on-primary flex flex-col items-center justify-center shadow-sm">
+<span class="font-data-tabular font-bold text-[13px]">98%</span>
+<span class="text-[10px] opacity-90">30 phòng</span>
+</div>
+<div class="p-space-sm rounded-lg bg-primary text-on-primary flex flex-col items-center justify-center shadow-sm">
+<span class="font-data-tabular font-bold text-[13px]">85%</span>
+<span class="text-[10px] opacity-90">26 phòng</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-tint text-on-primary flex flex-col items-center justify-center">
+<span class="font-data-tabular font-bold text-[13px]">74%</span>
+<span class="text-[10px] opacity-90">23 phòng</span>
+</div>
+<div class="p-space-sm rounded-lg bg-primary-fixed text-on-primary-fixed flex flex-col items-center justify-center">
+<span class="font-data-tabular font-bold text-[13px]">32%</span>
+<span class="text-[10px] opacity-80">10 phòng</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low text-outline flex flex-col items-center justify-center">
+<span class="font-data-tabular font-bold text-[13px]">0%</span>
+<span class="text-[10px]">Nghỉ</span>
+</div>
+<!-- Ca 3 (13:30 - 15:30) -->
+<div class="p-space-xs font-label-sm text-label-sm font-semibold text-on-surface flex items-center">
+          Ca 3 <span class="text-outline font-normal ml-1">13:30</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-tint text-on-primary flex flex-col items-center justify-center">
+<span class="font-data-tabular font-bold text-[13px]">65%</span>
+<span class="text-[10px] opacity-90">20 phòng</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-tint text-on-primary flex flex-col items-center justify-center">
+<span class="font-data-tabular font-bold text-[13px]">70%</span>
+<span class="text-[10px] opacity-90">21 phòng</span>
+</div>
+<div class="p-space-sm rounded-lg bg-primary text-on-primary flex flex-col items-center justify-center shadow-sm">
+<span class="font-data-tabular font-bold text-[13px]">90%</span>
+<span class="text-[10px] opacity-90">27 phòng</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-tint text-on-primary flex flex-col items-center justify-center">
+<span class="font-data-tabular font-bold text-[13px]">62%</span>
+<span class="text-[10px] opacity-90">19 phòng</span>
+</div>
+<div class="p-space-sm rounded-lg bg-primary-fixed text-on-primary-fixed flex flex-col items-center justify-center">
+<span class="font-data-tabular font-bold text-[13px]">40%</span>
+<span class="text-[10px] opacity-80">12 phòng</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low text-outline flex flex-col items-center justify-center">
+<span class="font-data-tabular font-bold text-[13px]">0%</span>
+<span class="text-[10px]">Nghỉ</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low text-outline flex flex-col items-center justify-center">
+<span class="font-data-tabular font-bold text-[13px]">0%</span>
+<span class="text-[10px]">Nghỉ</span>
+</div>
+<!-- Ca 4 (15:45 - 17:45) -->
+<div class="p-space-xs font-label-sm text-label-sm font-semibold text-on-surface flex items-center">
+          Ca 4 <span class="text-outline font-normal ml-1">15:45</span>
+</div>
+<div class="p-space-sm rounded-lg bg-primary-fixed text-on-primary-fixed flex flex-col items-center justify-center">
+<span class="font-data-tabular font-bold text-[13px]">30%</span>
+<span class="text-[10px] opacity-80">9 phòng</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-tint text-on-primary flex flex-col items-center justify-center">
+<span class="font-data-tabular font-bold text-[13px]">55%</span>
+<span class="text-[10px] opacity-90">17 phòng</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-tint text-on-primary flex flex-col items-center justify-center">
+<span class="font-data-tabular font-bold text-[13px]">60%</span>
+<span class="text-[10px] opacity-90">18 phòng</span>
+</div>
+<div class="p-space-sm rounded-lg bg-primary-fixed text-on-primary-fixed flex flex-col items-center justify-center">
+<span class="font-data-tabular font-bold text-[13px]">45%</span>
+<span class="text-[10px] opacity-80">14 phòng</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low text-outline flex flex-col items-center justify-center">
+<span class="font-data-tabular font-bold text-[13px]">10%</span>
+<span class="text-[10px]">3 phòng</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low text-outline flex flex-col items-center justify-center">
+<span class="font-data-tabular font-bold text-[13px]">0%</span>
+<span class="text-[10px]">Nghỉ</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low text-outline flex flex-col items-center justify-center">
+<span class="font-data-tabular font-bold text-[13px]">0%</span>
+<span class="text-[10px]">Nghỉ</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Detailed Remuneration Table -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
+<!-- Table Header Toolbar -->
+<div class="p-space-lg flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="space-y-space-2xs">
+<div class="flex items-center gap-space-xs">
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">
+            Bảng quyết toán định mức thanh toán thù lao coi thi của Giảng viên
+          </h2>
+<span class="font-label-sm text-label-sm bg-surface-container px-space-xs py-0.5 rounded text-primary font-bold">
+            128 Cán bộ
+          </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Dữ liệu đồng bộ trực tiếp tới Phòng Kế hoạch - Tài chính làm căn cứ giải ngân thù lao học kỳ.
+        </p>
+</div>
+<div class="flex items-center gap-space-xs">
+<div class="relative flex items-center bg-surface-container-low rounded-lg px-space-sm py-1.5 gap-space-2xs">
+<span class="material-symbols-outlined text-[18px] text-outline">search</span>
+<input class="bg-transparent font-body-sm text-body-sm text-on-surface focus:outline-none w-48 lg:w-64" placeholder="Tìm theo Mã GV hoặc Họ tên..." type="text"/>
+</div>
+<button class="inline-flex items-center gap-space-xs px-space-sm py-1.5 rounded-lg bg-secondary text-on-secondary hover:bg-opacity-90 font-label-md text-label-md font-medium">
+<span class="material-symbols-outlined text-[18px]">done_all</span>
+<span>Duyệt quyết toán loạt</span>
+</button>
+</div>
+</div>
+<!-- Tabular Data -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-outline font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-table-cell-padding-y px-table-cell-padding-x pl-space-lg">Mã Giảng viên</th>
+<th class="py-table-cell-padding-y px-table-cell-padding-x">Họ và Tên</th>
+<th class="py-table-cell-padding-y px-table-cell-padding-x">Khoa / Bộ môn</th>
+<th class="py-table-cell-padding-y px-table-cell-padding-x text-center">Ca Ngày thường (1.0x)</th>
+<th class="py-table-cell-padding-y px-table-cell-padding-x text-center">Ca Thứ 7/CN (1.5x)</th>
+<th class="py-table-cell-padding-y px-table-cell-padding-x text-right">Tổng tiết quy đổi</th>
+<th class="py-table-cell-padding-y px-table-cell-padding-x text-right">Thành tiền tạm tính</th>
+<th class="py-table-cell-padding-y px-table-cell-padding-x text-center">Trạng thái Phê duyệt</th>
+<th class="py-table-cell-padding-y px-table-cell-padding-x pr-space-lg text-right">Thao tác</th>
+</tr>
+</thead>
+<tbody class="font-body-md text-body-md text-on-surface">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-table-cell-padding-y px-table-cell-padding-x pl-space-lg font-data-tabular font-semibold text-primary">
+              GV-00412
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x font-semibold">
+              PGS.TS. Trần Quốc Hùng
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-on-surface-variant font-body-sm text-body-sm">
+              Khoa Công nghệ Thông tin
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-center font-data-tabular">
+              6 ca
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-center font-data-tabular">
+              2 ca
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-right font-data-tabular font-bold text-primary">
+              18.0 tiết
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-right font-data-tabular font-semibold">
+              3,240,000 đ
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-center">
+<span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                Kế toán đã duyệt
+              </span>
+</td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x pr-space-lg text-right">
+<button class="p-1 text-outline hover:text-primary rounded" title="In phiếu chi">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-table-cell-padding-y px-table-cell-padding-x pl-space-lg font-data-tabular font-semibold text-primary">
+              GV-00189
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x font-semibold">
+              ThS. Lê Thị Mai Anh
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-on-surface-variant font-body-sm text-body-sm">
+              Khoa Toán - Cơ - Tin học
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-center font-data-tabular">
+              8 ca
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-center font-data-tabular">
+              1 ca
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-right font-data-tabular font-bold text-primary">
+              19.0 tiết
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-right font-data-tabular font-semibold">
+              3,420,000 đ
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-center">
+<span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                Kế toán đã duyệt
+              </span>
+</td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x pr-space-lg text-right">
+<button class="p-1 text-outline hover:text-primary rounded" title="In phiếu chi">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-table-cell-padding-y px-table-cell-padding-x pl-space-lg font-data-tabular font-semibold text-primary">
+              GV-00782
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x font-semibold">
+              TS. Vũ Đình Trọng
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-on-surface-variant font-body-sm text-body-sm">
+              Khoa Điện tử Viễn thông
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-center font-data-tabular">
+              5 ca
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-center font-data-tabular">
+              3 ca
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-right font-data-tabular font-bold text-primary">
+              19.0 tiết
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-right font-data-tabular font-semibold">
+              3,420,000 đ
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-center">
+<span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-[14px]">pending</span>
+                Chờ Trưởng Khoa ký
+              </span>
+</td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x pr-space-lg text-right">
+<button class="p-1 text-outline hover:text-primary rounded" title="In phiếu chi">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-table-cell-padding-y px-table-cell-padding-x pl-space-lg font-data-tabular font-semibold text-primary">
+              GV-00305
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x font-semibold">
+              ThS. Phạm Ngọc Lan
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-on-surface-variant font-body-sm text-body-sm">
+              Khoa Ngoại ngữ Chuyên nghiệp
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-center font-data-tabular">
+              7 ca
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-center font-data-tabular">
+              0 ca
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-right font-data-tabular font-bold text-primary">
+              14.0 tiết
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-right font-data-tabular font-semibold">
+              2,520,000 đ
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-center">
+<span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                Kế toán đã duyệt
+              </span>
+</td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x pr-space-lg text-right">
+<button class="p-1 text-outline hover:text-primary rounded" title="In phiếu chi">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-table-cell-padding-y px-table-cell-padding-x pl-space-lg font-data-tabular font-semibold text-primary">
+              GV-00911
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x font-semibold">
+              TS. Nguyễn Văn Tuấn
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-on-surface-variant font-body-sm text-body-sm">
+              Khoa Cơ học Kỹ thuật
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-center font-data-tabular">
+              6 ca
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-center font-data-tabular">
+              1 ca
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-right font-data-tabular font-bold text-primary">
+              15.0 tiết
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-right font-data-tabular font-semibold">
+              2,700,000 đ
+            </td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x text-center">
+<span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                Kế toán đã duyệt
+              </span>
+</td>
+<td class="py-table-cell-padding-y px-table-cell-padding-x pr-space-lg text-right">
+<button class="p-1 text-outline hover:text-primary rounded" title="In phiếu chi">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Footer / Pagination / Summary -->
+<div class="px-space-lg py-space-sm bg-surface-container-low flex flex-col sm:flex-row items-center justify-between gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
+<div class="flex items-center gap-space-md">
+<span>Hiển thị <strong>1 - 5</strong> trên <strong>128</strong> giảng viên</span>
+<span class="w-1 h-1 rounded-full bg-outline"></span>
+<span class="font-data-tabular">Tổng quỹ thù lao dự kiến: <strong class="text-primary font-bold">92,160,000 đ</strong></span>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="px-2 py-1 rounded bg-surface-container-lowest text-outline hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[16px]">chevron_left</span>
+</button>
+<span class="px-2 py-1 rounded bg-primary text-on-primary font-bold font-data-tabular text-[12px]">1</span>
+<button class="px-2 py-1 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container transition-colors font-data-tabular text-[12px]">2</button>
+<button class="px-2 py-1 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container transition-colors font-data-tabular text-[12px]">3</button>
+<span class="text-outline font-data-tabular">...</span>
+<button class="px-2 py-1 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container transition-colors font-data-tabular text-[12px]">26</button>
+<button class="px-2 py-1 rounded bg-surface-container-lowest text-outline hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Sign-off & Audit Stamp Footer -->
+<div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col md:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[28px]">verified</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-on-surface">Biên bản Kiểm định Khảo thí &amp; Thống kê Tải Tổ chức</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Đã đối soát chữ ký số với Ban Khảo thí, Phòng Đào tạo và Phòng Kế hoạch - Tài chính.</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs shrink-0">
+<span class="font-label-sm text-label-sm px-space-sm py-1 rounded bg-surface-container text-outline font-data-tabular">MÃ XÁC THỰC: EXM-2027-H1-ST90</span>
+</div>
+</div>
+</div></main></div></body></html>

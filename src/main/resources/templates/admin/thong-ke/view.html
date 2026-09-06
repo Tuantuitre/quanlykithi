@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head><title>Thống kê kỳ thi</title></head>
+<body>
+<div layout:fragment="content">
+
+  <div class="breadcrumb">
+    <a th:href="@{/admin/ky-thi}">Kỳ thi</a>
+    <span class="breadcrumb-sep">/</span>
+    <span th:text="${stats.kyThi.tenKyThi}"></span>
+    <span class="breadcrumb-sep">/</span>
+    <span>Thống kê</span>
+  </div>
+
+  <h2 style="font-size:20px;font-weight:700;margin-bottom:1.25rem;color:var(--text-primary);">
+    Báo cáo thống kê: <span th:text="${stats.kyThi.tenKyThi}"></span>
+  </h2>
+
+  <!-- KPI Grid cho kỳ thi cụ thể -->
+  <div class="kpi-grid">
+    <div class="kpi-card teal">
+      <div class="kpi-label">Tổng thí sinh</div>
+      <div class="kpi-value font-mono" th:text="${stats.tongThiSinh}">0</div>
+    </div>
+    <div class="kpi-card success">
+      <div class="kpi-label">Tổng phòng thi</div>
+      <div class="kpi-value font-mono" th:text="${stats.soPhong}">0</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Trạng thái</div>
+      <div class="kpi-value" style="font-size:18px; margin-top:10px;">
+        <span th:switch="${stats.kyThi.trangThai.name()}">
+          <span th:case="'NHAP'" class="badge badge-amber">Nháp</span>
+          <span th:case="'DANG_TO_CHUC'" class="badge badge-teal">Đang tổ chức</span>
+          <span th:case="'DA_KET_THUC'" class="badge badge-slate">Đã kết thúc</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid" style="display:grid; grid-template-columns:1fr; gap:1.5rem;">
+    <!-- Biểu đồ phân bổ giám thị -->
+    <div class="section-card">
+      <div class="section-header"><span class="section-title">Thống kê phân công coi thi theo giảng viên</span></div>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Giảng viên</th>
+              <th>Số lượt gác thi</th>
+              <th>Mức độ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="entry : ${stats.coiThiPerGiangVien}">
+              <td><strong th:text="${entry.key}"></strong></td>
+              <td class="font-mono" th:text="${entry.value}"></td>
+              <td style="width: 200px;">
+                <!-- Thanh progress bar mô phỏng mức độ -->
+                <div style="width:100%;background:#e2e8f0;height:8px;border-radius:4px;overflow:hidden;">
+                  <div th:style="'background:var(--info);height:100%;width:' + (${entry.value} * 10) + '%;max-width:100%;'"></div>
+                </div>
+              </td>
+            </tr>
+            <tr th:if="${#maps.isEmpty(stats.coiThiPerGiangVien)}">
+              <td colspan="3" class="text-center" style="padding:2rem;color:var(--text-muted);">
+                Chưa có dữ liệu phân công coi thi.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Danh sách ca thi thuộc kỳ thi này để điều hướng nhanh -->
+    <div class="section-card">
+      <div class="section-header"><span class="section-title">Danh sách ca thi</span></div>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Môn thi</th>
+              <th>Ngày thi</th>
+              <th>Giờ thi</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            <th:block th:each="ktmt : ${stats.kyThi.kyThiMonThiList}">
+              <tr th:each="ct : ${ktmt.caThiList}">
+                <td><strong th:text="${ktmt.monThi.tenMon}"></strong></td>
+                <td class="font-mono" th:text="${#temporals.format(ktmt.ngayThi, 'dd/MM/yyyy')}"></td>
+                <td class="font-mono" th:text="${ct.gioBatDau + ' - ' + ct.gioKetThuc}"></td>
+                <td>
+                  <div class="flex gap-2">
+                    <a th:href="@{'/admin/ca-thi/' + ${ct.id} + '/thi-sinh'}" class="btn btn-outline btn-sm">Thí sinh</a>
+                    <a th:href="@{'/admin/ca-thi/' + ${ct.id} + '/phan-cong'}" class="btn btn-outline btn-sm">Phân công</a>
+                  </div>
+                </td>
+              </tr>
+            </th:block>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

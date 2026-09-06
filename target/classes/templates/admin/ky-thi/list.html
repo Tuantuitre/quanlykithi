@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title>Quản lý kỳ thi</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="flex flex-col w-full space-y-space-lg pb-space-2xl">
+        <!-- Top Section: Breadcrumb & Context Header -->
+        <div class="flex flex-col gap-space-xs">
+            <nav class="flex items-center gap-space-2xs text-on-surface-variant">
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline hover:text-primary transition-colors cursor-pointer">Tổng quan</span>
+                <span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span>
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline hover:text-primary transition-colors cursor-pointer">Quản lý kỳ thi</span>
+                <span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span>
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">Danh mục đợt thi</span>
+            </nav>
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md pt-space-2xs">
+                <div class="flex flex-col max-w-3xl">
+                    <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight font-bold">Quản lý Kỳ thi &amp; Đợt thi Tập trung</h1>
+                    <p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+                        Thiết lập, theo dõi và cấu hình các đợt thi theo năm học và học kỳ. Quy chế kiểm soát khóa dữ liệu khi đã phát sinh thí sinh nhằm bảo đảm tính toàn vẹn khảo thí.
+                    </p>
+                </div>
+                <div class="flex items-center gap-space-xs shrink-0">
+                    <a th:href="@{/admin/ky-thi/tao-moi}" class="inline-flex items-center gap-space-xs px-space-md py-2 rounded-lg bg-primary-container text-on-primary hover:bg-primary transition-all shadow-md active:scale-98">
+                        <span class="material-symbols-outlined text-[18px]">add_circle</span>
+                        <span class="font-label-md text-label-md">Thêm mới Kỳ thi</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="bg-surface-container-lowest p-space-sm rounded-xl shadow-sm flex flex-col md:flex-row items-center justify-between gap-space-sm">
+            <div class="relative w-full md:w-80">
+                <span class="material-symbols-outlined absolute left-3 top-2.5 text-[18px] text-outline">search</span>
+                <input class="w-full pl-9 pr-space-sm py-2 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest transition-colors shadow-inner" placeholder="Tìm theo tên kỳ thi..." type="text"/>
+            </div>
+            <div class="flex items-center gap-space-xs w-full md:w-auto overflow-x-auto">
+                <button class="p-2 rounded-lg bg-surface-container-low text-on-surface-variant hover:text-primary transition-colors shrink-0" title="Tải lại danh sách" onclick="window.location.reload()">
+                    <span class="material-symbols-outlined text-[20px]">refresh</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Data Table Card -->
+        <div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
+            <div class="overflow-x-auto w-full">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                    <tr class="bg-surface-container-low text-outline uppercase font-label-sm text-label-sm">
+                        <th class="py-space-sm px-space-md w-16 text-center">STT</th>
+                        <th class="py-space-sm px-space-md min-w-[240px]">Tên kỳ thi</th>
+                        <th class="py-space-sm px-space-md">Thời gian tổ chức</th>
+                        <th class="py-space-sm px-space-md text-center">Trạng thái</th>
+                        <th class="py-space-sm px-space-md text-right">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-surface-container font-body-md text-body-md text-on-surface">
+                    
+                    <tr th:each="kt,stat : ${kyThiPage.content}" class="hover:bg-surface-container-low/50 transition-colors group">
+                        <td class="py-space-sm px-space-md whitespace-nowrap text-center">
+                            <span class="font-data-tabular text-data-tabular font-bold text-primary" th:text="${stat.index + 1 + (kyThiPage.number * kyThiPage.size)}"></span>
+                        </td>
+                        <td class="py-space-sm px-space-md">
+                            <div class="flex flex-col">
+                                <span class="font-label-md text-label-md font-bold text-on-surface group-hover:text-primary transition-colors" th:text="${kt.tenKyThi}"></span>
+                                <span class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5" th:if="${kt.moTa}">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                                    <span th:text="${kt.moTa}"></span>
+                                </span>
+                            </div>
+                        </td>
+                        <td class="py-space-sm px-space-md whitespace-nowrap">
+                            <div class="flex flex-col text-on-surface-variant font-data-tabular text-[12px]">
+                                <span class="text-on-surface font-medium" th:text="${#temporals.format(kt.ngayBatDau, 'dd/MM/yyyy')}"></span>
+                                <span class="text-outline" th:text="'đến ' + ${#temporals.format(kt.ngayKetThuc, 'dd/MM/yyyy')}"></span>
+                            </div>
+                        </td>
+                        <td class="py-space-sm px-space-md whitespace-nowrap text-center">
+                            <span th:switch="${kt.trangThai.name()}">
+                                <span th:case="'NHAP'" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 font-label-sm text-label-sm font-semibold">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span> Nháp
+                                </span>
+                                <span th:case="'DANG_TO_CHUC'" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold shadow-sm">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span> Đang diễn ra
+                                </span>
+                                <span th:case="'DA_KET_THUC'" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-medium">
+                                    <span class="material-symbols-outlined text-[14px]">archive</span> Đã kết thúc
+                                </span>
+                            </span>
+                        </td>
+                        <td class="py-space-sm px-space-md whitespace-nowrap text-right">
+                            <div class="flex items-center justify-end gap-1">
+                                <!-- Môn thi -->
+                                <a th:href="@{'/admin/ky-thi/' + ${kt.id} + '/mon-thi'}" class="p-1.5 rounded-lg bg-surface-container-low text-primary hover:bg-surface-container transition-colors" title="Xem Môn thi &amp; Ca thi">
+                                    <span class="material-symbols-outlined text-[18px]">visibility</span>
+                                </a>
+                                <!-- Sửa -->
+                                <a th:href="@{'/admin/ky-thi/' + ${kt.id} + '/chinh-sua'}" class="p-1.5 rounded-lg bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" title="Sửa kỳ thi">
+                                    <span class="material-symbols-outlined text-[18px]">edit</span>
+                                </a>
+                                <!-- Tải Phân công GV -->
+                                <a th:href="@{'/admin/ky-thi/' + ${kt.id} + '/xuat/phan-cong-coi-thi'}" class="p-1.5 rounded-lg bg-surface-container-low text-secondary hover:text-on-surface hover:bg-surface-container transition-colors" title="Tải Excel Phân công GV">
+                                    <span class="material-symbols-outlined text-[18px]">download</span>
+                                </a>
+                                <!-- Thống kê -->
+                                <a th:href="@{'/admin/ky-thi/' + ${kt.id} + '/thong-ke'}" class="p-1.5 rounded-lg bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" title="Thống kê">
+                                    <span class="material-symbols-outlined text-[18px]">bar_chart</span>
+                                </a>
+                                <!-- Xoá -->
+                                <form th:action="@{'/admin/ky-thi/' + ${kt.id}}" method="post" class="inline-block" onsubmit="return confirm('Xác nhận xoá kỳ thi này?')">
+                                    <input type="hidden" name="_method" value="DELETE"/>
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                    <button type="submit" class="p-1.5 rounded-lg text-error hover:bg-error-container transition-colors disabled:opacity-40 disabled:cursor-not-allowed" th:disabled="${kt.trangThai.name() != 'NHAP'}" title="Xoá">
+                                        <span class="material-symbols-outlined text-[18px]">delete</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${kyThiPage.content.isEmpty()}">
+                        <td colspan="5" class="text-center py-space-xl text-outline">
+                            <span class="material-symbols-outlined text-[48px] mb-2">inbox</span>
+                            <p>Chưa có kỳ thi nào.</p>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Table Footer / Pagination -->
+            <div class="px-space-md py-space-sm bg-surface-container-low flex flex-col sm:flex-row items-center justify-between gap-space-sm" th:if="${kyThiPage.totalPages > 1}">
+                <span class="font-body-sm text-body-sm text-on-surface-variant">
+                    Trang <span class="font-bold text-on-surface" th:text="${kyThiPage.number + 1}"></span> / <span class="font-bold text-on-surface" th:text="${kyThiPage.totalPages}"></span>
+                </span>
+                <div class="flex items-center gap-space-2xs">
+                    <a th:href="@{/admin/ky-thi(page=${kyThiPage.number - 1})}"
+                       th:classappend="${kyThiPage.first} ? 'pointer-events-none opacity-40' : ''"
+                       class="px-2.5 py-1 rounded-lg bg-surface-container-lowest text-outline text-label-sm font-medium hover:text-on-surface transition-colors shadow-sm">
+                        Trước
+                    </a>
+                    <a th:each="i : ${#numbers.sequence(0, kyThiPage.totalPages - 1)}"
+                       th:href="@{/admin/ky-thi(page=${i})}"
+                       th:class="${i == kyThiPage.number} ? 'w-7 h-7 rounded-lg bg-primary text-on-primary text-label-sm font-bold flex items-center justify-center shadow-sm' : 'w-7 h-7 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container text-label-sm font-medium flex items-center justify-center transition-colors'"
+                       th:text="${i + 1}">1</a>
+                    <a th:href="@{/admin/ky-thi(page=${kyThiPage.number + 1})}"
+                       th:classappend="${kyThiPage.last} ? 'pointer-events-none opacity-40' : ''"
+                       class="px-2.5 py-1 rounded-lg bg-surface-container-lowest text-on-surface text-label-sm font-medium hover:bg-surface-container transition-colors shadow-sm">
+                        Sau
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

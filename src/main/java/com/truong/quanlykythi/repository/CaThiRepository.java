@@ -1,0 +1,36 @@
+package com.truong.quanlykythi.repository;
+
+import com.truong.quanlykythi.entity.CaThi;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalTime;
+import java.util.List;
+
+@Repository
+public interface CaThiRepository extends JpaRepository<CaThi, Long> {
+
+    List<CaThi> findByKyThiMonThiId(Long kyThiMonThiId);
+
+    // Kiểm tra trùng giờ trên cùng một phòng: phòng đó đã được gán vào ca thi nào cùng ngày và giao giờ?
+    @Query("""
+        SELECT COUNT(ctpt) > 0
+        FROM CaThiPhongThi ctpt
+        WHERE ctpt.phongThi.id = :phongThiId
+          AND ctpt.caThi.kyThiMonThi.ngayThi = (
+              SELECT ktmt.ngayThi FROM KyThiMonThi ktmt WHERE ktmt.id = :kyThiMonThiId
+          )
+          AND ctpt.caThi.id <> :excludeCaThiId
+          AND ctpt.caThi.gioBatDau < :gioKetThuc
+          AND ctpt.caThi.gioKetThuc > :gioBatDau
+        """)
+    boolean isPhongTrungGio(@Param("phongThiId") Long phongThiId,
+                            @Param("kyThiMonThiId") Long kyThiMonThiId,
+                            @Param("excludeCaThiId") Long excludeCaThiId,
+                            @Param("gioBatDau") LocalTime gioBatDau,
+                            @Param("gioKetThuc") LocalTime gioKetThuc);
+                            
+    long countByKyThiMonThiKyThiId(Long kyThiId);
+}

@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"primary-fixed-dim":"#b6c4ff","surface-tint":"#4059aa","on-primary":"#ffffff","error-container":"#ffdad6","surface-container-low":"#eff4ff","inverse-on-surface":"#eaf1ff","tertiary-fixed":"#dbe1ff","on-secondary":"#ffffff","on-surface-variant":"#444651","surface-dim":"#cbdbf5","outline-variant":"#c5c5d3","on-tertiary":"#ffffff","tertiary-fixed-dim":"#b4c5ff","outline":"#757682","surface-container-high":"#dce9ff","on-secondary-fixed":"#00201d","surface-container-highest":"#d3e4fe","tertiary-container":"#00389a","surface-container-lowest":"#ffffff","background":"#f8f9ff","on-background":"#0b1c30","on-error":"#ffffff","on-secondary-fixed-variant":"#005049","secondary-fixed-dim":"#6bd8cb","surface-container":"#e5eeff","on-tertiary-fixed":"#00174b","secondary":"#006a61","primary-container":"#1e3a8a","inverse-primary":"#b6c4ff","on-primary-fixed-variant":"#264191","error":"#ba1a1a","on-secondary-container":"#006f66","on-surface":"#0b1c30","secondary-fixed":"#89f5e7","on-primary-container":"#90a8ff","inverse-surface":"#213145","on-error-container":"#93000a","on-tertiary-container":"#8da9ff","on-tertiary-fixed-variant":"#003ea8","secondary-container":"#86f2e4","primary-fixed":"#dce1ff","tertiary":"#00246b","surface-bright":"#f8f9ff","surface-variant":"#d3e4fe","surface":"#f8f9ff","primary":"#00236f","on-primary-fixed":"#00164e"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"space-xl":"2rem","sidebar-collapsed-width":"4.5rem","sidebar-width":"16.5rem","space-lg":"1.5rem","space-2xs":"0.25rem","space-2xl":"2.5rem","space-3xl":"3.5rem","space-md":"1rem","table-cell-padding-x":"0.875rem","space-xs":"0.5rem","space-sm":"0.75rem","table-cell-padding-y":"0.625rem"},"fontFamily":{"data-tabular":["Be Vietnam Pro"],"headline-sm":["Be Vietnam Pro"],"label-md":["Be Vietnam Pro"],"body-md":["Be Vietnam Pro"],"display-lg":["Be Vietnam Pro"],"headline-lg":["Be Vietnam Pro"],"body-lg":["Be Vietnam Pro"],"headline-md":["Be Vietnam Pro"],"label-sm":["Be Vietnam Pro"],"body-sm":["Be Vietnam Pro"]},"fontSize":{"data-tabular":["13px",{"lineHeight":"18px","fontWeight":"500"}],"headline-sm":["16px",{"lineHeight":"24px","fontWeight":"600"}],"label-md":["13px",{"lineHeight":"18px","fontWeight":"500"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"display-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"headline-md":["20px",{"lineHeight":"28px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}]}}}}</script></head><body class="bg-background font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-screen w-sidebar-width bg-surface-container-lowest z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col"><div class="h-16 px-space-md flex items-center gap-space-xs bg-surface-container-low"><div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-on-primary shrink-0 shadow-sm"><span class="material-symbols-outlined text-[22px]">account_balance</span></div><div class="flex flex-col min-w-0"><span class="font-label-sm text-label-sm uppercase tracking-wide text-primary font-bold truncate">ĐH CÔNG NGHỆ</span><span class="font-body-sm text-body-sm text-on-surface-variant truncate">Quản lý Kỳ thi Tập trung</span></div></div><nav class="px-space-xs py-space-sm space-y-space-2xs overflow-y-auto max-h-[calc(100vh-8.5rem)]" data-active-classes="bg-primary-container text-on-primary font-semibold shadow-sm"><div class="px-space-xs pt-space-xs pb-space-2xs"><span class="font-label-sm text-label-sm uppercase text-outline tracking-wider font-semibold">Tổng quan</span></div><a aria-current="page" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors bg-primary-container text-on-primary font-semibold shadow-sm" data-path="ban-lam-viec-tong-quan" href="#"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-label-md text-label-md">Bàn làm việc</span></a><a class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="lich-thi-tong-the" href="#"><span class="material-symbols-outlined text-[20px]">calendar_month</span><span class="font-label-md text-label-md">Lịch thi tổng thể</span></a><div class="px-space-xs pt-space-sm pb-space-2xs"><span class="font-label-sm text-label-sm uppercase text-outline tracking-wider font-semibold">Quản lý kỳ thi</span></div><a class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="danh-sach-ky-thi" href="#"><span class="material-symbols-outlined text-[20px]">assignment</span><span class="font-label-md text-label-md">Danh sách kỳ thi</span></a><a class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="mon-thi-va-ca-thi" href="#"><span class="material-symbols-outlined text-[20px]">schedule</span><span class="font-label-md text-label-md">Môn thi &amp; Ca thi</span></a><a class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="quan-ly-phong-thi" href="#"><span class="material-symbols-outlined text-[20px]">meeting_room</span><span class="font-label-md text-label-md">Quản lý phòng thi</span></a><a class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="quan-ly-thi-sinh" href="#"><span class="material-symbols-outlined text-[20px]">badge</span><span class="font-label-md text-label-md">Quản lý thí sinh</span></a><a class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="ho-so-giang-vien" href="#"><span class="material-symbols-outlined text-[20px]">school</span><span class="font-label-md text-label-md">Hồ sơ Giảng viên</span></a><div class="px-space-xs pt-space-sm pb-space-2xs"><span class="font-label-sm text-label-sm uppercase text-outline tracking-wider font-semibold">Xử lý nghiệp vụ</span></div><a class="flex items-center justify-between px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="import-excel-va-xep-phong" href="#"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[20px]">upload_file</span><span class="font-label-md text-label-md">Import &amp; Xếp phòng</span></div><span class="font-label-sm text-label-sm bg-secondary-container text-on-secondary-container px-space-xs py-0.5 rounded-full font-bold">Mới</span></a><a class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="phan-cong-giam-thi" href="#"><span class="material-symbols-outlined text-[20px]">how_to_reg</span><span class="font-label-md text-label-md">Phân công giám thị</span></a><a class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="tra-cuu-va-in-an" href="#"><span class="material-symbols-outlined text-[20px]">print</span><span class="font-label-md text-label-md">Tra cứu &amp; In ấn</span></a><div class="px-space-xs pt-space-sm pb-space-2xs"><span class="font-label-sm text-label-sm uppercase text-outline tracking-wider font-semibold">Hệ thống</span></div><a class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="thong-ke-va-bao-cao" href="#"><span class="material-symbols-outlined text-[20px]">bar_chart</span><span class="font-label-md text-label-md">Thống kê &amp; Báo cáo</span></a><a class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="phan-quyen-va-tai-khoan" href="#"><span class="material-symbols-outlined text-[20px]">admin_panel_settings</span><span class="font-label-md text-label-md">Phân quyền &amp; Tài khoản</span></a><a class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="cai-dat-he-thong" href="#"><span class="material-symbols-outlined text-[20px]">tune</span><span class="font-label-md text-label-md">Cài đặt</span></a></nav></div><div class="p-space-xs m-space-xs rounded-xl bg-surface-container-low flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-secondary text-[20px]">verified</span><span class="font-body-sm text-body-sm text-on-surface font-medium">ExamEngine v4.2</span></div><span class="font-label-sm text-label-sm text-outline">PROD</span></div></aside><div class="pl-sidebar-width"><header class="fixed top-0 left-sidebar-width right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-lg"><div class="flex items-center gap-space-md"><div class="flex flex-col"><span class="font-label-sm text-label-sm font-semibold uppercase tracking-wider text-outline">TRƯỜNG ĐẠI HỌC CÔNG NGHỆ • PHÒNG ĐÀO TẠO</span><span class="font-headline-sm text-headline-sm font-bold text-primary tracking-tight">HỆ THỐNG QUẢN LÝ KỲ THI TẬP TRUNG</span></div><div class="hidden xl:flex items-center gap-space-2xs bg-primary-fixed px-space-sm py-space-2xs rounded-full"><span class="w-2 h-2 rounded-full bg-primary"></span><span class="font-label-sm text-label-sm font-semibold text-on-primary-fixed">Học kỳ 1 • 2026-2027</span></div></div><div class="flex items-center gap-space-sm"><div class="hidden md:flex items-center bg-surface-container-low rounded-lg px-space-sm py-1.5 gap-space-2xs text-on-surface-variant"><span class="material-symbols-outlined text-[18px] text-outline">search</span><span class="font-body-sm text-body-sm text-outline pr-space-md">Tìm mã SBD, phòng thi...</span><kbd class="font-data-tabular text-[10px] bg-surface-container-lowest px-1.5 py-0.5 rounded text-outline shadow-sm">⌘K</kbd></div><button aria-label="Thông báo" class="relative p-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error"></span></button><div class="flex items-center gap-space-2xs bg-surface-container-low px-space-xs py-1 rounded-lg text-on-surface-variant"><span class="material-symbols-outlined text-[18px]">language</span><span class="font-label-sm text-label-sm font-semibold">VIE</span></div><div class="h-6 w-px bg-surface-container-high mx-space-2xs"></div><div class="flex items-center gap-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden lg:flex flex-col text-left"><span class="font-label-md text-label-md font-semibold text-on-surface leading-tight">ThS. Nguyễn Hoàng Nam</span><span class="font-body-sm text-body-sm text-on-surface-variant leading-tight">Phòng Khảo thí &amp; ĐBCL</span></div></div></div></header><main class="relative pt-16 bg-background min-h-screen w-full px-space-lg py-space-lg"><div class="flex flex-col w-full space-y-space-lg">
+<!-- Section Top Navigation / Header -->
+<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-space-sm">
+<div class="flex flex-col space-y-space-2xs">
+<nav class="flex items-center gap-space-2xs text-on-surface-variant">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">TỔNG QUAN</span>
+<span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">QUẢN LÝ KỲ THI</span>
+<span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold text-primary">QUẢN LÝ THÍ SINH</span>
+</nav>
+<div class="flex items-center gap-space-sm">
+<h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Quản lý Thí sinh &amp; Danh sách Dự thi</h1>
+<span class="bg-surface-container-high text-primary px-space-xs py-0.5 rounded-full font-label-sm text-label-sm font-semibold">HK1 2026-2027</span>
+</div>
+</div>
+<!-- Action Toolbar Buttons -->
+<div class="flex flex-wrap items-center gap-space-xs">
+<button class="flex items-center gap-space-2xs bg-surface-container-low hover:bg-surface-container text-on-surface px-space-sm py-2 rounded-xl transition-all duration-150 shadow-sm">
+<span class="material-symbols-outlined text-[18px] text-secondary">swap_horiz</span>
+<span class="font-label-md text-label-md font-medium">Chuyển ca / Chuyển phòng</span>
+</button>
+<button class="flex items-center gap-space-2xs bg-surface-container-low hover:bg-surface-container text-on-surface px-space-sm py-2 rounded-xl transition-all duration-150 shadow-sm">
+<span class="material-symbols-outlined text-[18px] text-primary">file_download</span>
+<span class="font-label-md text-label-md font-medium">Xuất Excel danh sách</span>
+</button>
+<button class="flex items-center gap-space-2xs bg-primary hover:bg-primary-container text-on-primary px-space-md py-2 rounded-xl transition-all duration-150 shadow-sm">
+<span class="material-symbols-outlined text-[18px]">person_add</span>
+<span class="font-label-md text-label-md font-semibold">Thêm thí sinh tự do / Hoãn thi</span>
+</button>
+</div>
+</div>
+<!-- KPI Metric Overview Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md">
+<!-- Card 1 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between relative overflow-hidden group">
+<div class="absolute -right-3 -top-3 w-16 h-16 bg-surface-container-low rounded-full opacity-60 pointer-events-none group-hover:scale-110 transition-transform"></div>
+<div class="flex items-center justify-between z-10">
+<span class="font-label-sm text-label-sm uppercase text-outline tracking-wider">Tổng thí sinh đăng ký</span>
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">groups</span>
+</div>
+</div>
+<div class="mt-space-sm z-10">
+<div class="flex items-baseline gap-space-2xs">
+<span class="font-display-lg text-display-lg text-primary font-bold tracking-tight">8,420</span>
+<span class="font-label-md text-label-md text-outline">sinh viên</span>
+</div>
+<div class="flex items-center gap-space-2xs mt-1 text-secondary">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+<span class="font-body-sm text-body-sm">Đồng bộ từ cổng Đào tạo tín chỉ</span>
+</div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between relative overflow-hidden group">
+<div class="absolute -right-3 -top-3 w-16 h-16 bg-secondary-fixed/20 rounded-full opacity-60 pointer-events-none group-hover:scale-110 transition-transform"></div>
+<div class="flex items-center justify-between z-10">
+<span class="font-label-sm text-label-sm uppercase text-outline tracking-wider">Đủ điều kiện dự thi</span>
+<div class="w-8 h-8 rounded-lg bg-secondary-container flex items-center justify-center text-on-secondary-container">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+</div>
+</div>
+<div class="mt-space-sm z-10">
+<div class="flex items-baseline gap-space-2xs">
+<span class="font-display-lg text-display-lg text-secondary font-bold tracking-tight">8,295</span>
+<span class="font-label-md text-label-md text-outline">SV (98.5%)</span>
+</div>
+<div class="w-full bg-surface-container-low h-1.5 rounded-full mt-2 overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 98.5%"></div>
+</div>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between relative overflow-hidden group">
+<div class="absolute -right-3 -top-3 w-16 h-16 bg-error-container/40 rounded-full opacity-60 pointer-events-none group-hover:scale-110 transition-transform"></div>
+<div class="flex items-center justify-between z-10">
+<span class="font-label-sm text-label-sm uppercase text-outline tracking-wider">Cấm thi / Học phí / Vắng</span>
+<div class="w-8 h-8 rounded-lg bg-error-container flex items-center justify-center text-error">
+<span class="material-symbols-outlined text-[18px]">block</span>
+</div>
+</div>
+<div class="mt-space-sm z-10">
+<div class="flex items-baseline gap-space-2xs">
+<span class="font-display-lg text-display-lg text-error font-bold tracking-tight">125</span>
+<span class="font-label-md text-label-md text-outline">hồ sơ vi phạm</span>
+</div>
+<div class="flex items-center gap-space-2xs mt-1 text-on-error-container">
+<span class="material-symbols-outlined text-[14px] text-error">warning</span>
+<span class="font-body-sm text-body-sm">82 vắng chuyên cần • 43 học phí</span>
+</div>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between relative overflow-hidden group">
+<div class="absolute -right-3 -top-3 w-16 h-16 bg-primary-fixed/40 rounded-full opacity-60 pointer-events-none group-hover:scale-110 transition-transform"></div>
+<div class="flex items-center justify-between z-10">
+<span class="font-label-sm text-label-sm uppercase text-outline tracking-wider">Phân phòng &amp; Cấp SBD</span>
+<div class="w-8 h-8 rounded-lg bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">pin</span>
+</div>
+</div>
+<div class="mt-space-sm z-10">
+<div class="flex items-baseline gap-space-2xs">
+<span class="font-display-lg text-display-lg text-primary font-bold tracking-tight">8,420</span>
+<span class="font-label-md text-label-md text-outline">100% hoàn tất</span>
+</div>
+<div class="flex items-center gap-space-2xs mt-1 text-primary">
+<span class="material-symbols-outlined text-[14px]">done_all</span>
+<span class="font-body-sm text-body-sm">Sẵn sàng xuất thẻ dự thi</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Advanced Filtering Workspace -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm space-y-space-sm">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">tune</span>
+<span class="font-headline-sm text-headline-sm text-primary">Bộ lọc danh sách &amp; Tra cứu Thí sinh</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="font-label-sm text-label-sm text-outline hover:text-primary transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">restart_alt</span>
+          Đặt lại bộ lọc
+        </button>
+</div>
+</div>
+<!-- Filter Inputs Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-space-sm">
+<!-- Search MSSV/Name/SBD -->
+<div class="xl:col-span-2 flex flex-col space-y-1">
+<label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Từ khóa tra cứu</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-space-xs text-[18px] text-outline">search</span>
+<input class="w-full bg-surface-container-low focus:bg-surface-container-lowest text-on-surface font-body-md text-body-md pl-8 pr-space-xs py-2 rounded-lg outline-none transition-all placeholder:text-outline/70" placeholder="Tìm MSSV, Họ tên, SBD..." type="text" value="20210045"/>
+</div>
+</div>
+<!-- Exam Term Selection -->
+<div class="flex flex-col space-y-1">
+<label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Đợt thi</label>
+<div class="relative">
+<select class="w-full bg-surface-container-low text-on-surface font-body-md text-body-md px-space-xs py-2 rounded-lg appearance-none pr-7 outline-none cursor-pointer">
+<option>Cuối kỳ HK1 (2026-2027)</option>
+<option>Giữa kỳ HK1 (2026-2027)</option>
+<option>Thi phụ / Vét đợt 1</option>
+</select>
+<span class="material-symbols-outlined absolute right-2 top-2.5 text-[18px] text-outline pointer-events-none">arrow_drop_down</span>
+</div>
+</div>
+<!-- Course Selection -->
+<div class="flex flex-col space-y-1">
+<label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Môn thi</label>
+<div class="relative">
+<select class="w-full bg-surface-container-low text-on-surface font-body-md text-body-md px-space-xs py-2 rounded-lg appearance-none pr-7 outline-none cursor-pointer">
+<option>CS201 - Cơ sở dữ liệu</option>
+<option>Tất cả các môn</option>
+<option>CS102 - Cấu trúc dữ liệu</option>
+<option>SE304 - Kiểm thử phần mềm</option>
+<option>IT405 - Mạng máy tính</option>
+</select>
+<span class="material-symbols-outlined absolute right-2 top-2.5 text-[18px] text-outline pointer-events-none">arrow_drop_down</span>
+</div>
+</div>
+<!-- Time / Slot Selection -->
+<div class="flex flex-col space-y-1">
+<label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Khung giờ ca thi</label>
+<div class="relative">
+<select class="w-full bg-surface-container-low text-on-surface font-body-md text-body-md px-space-xs py-2 rounded-lg appearance-none pr-7 outline-none cursor-pointer">
+<option>Tất cả các ca</option>
+<option>Ca 1 (07:30 - 09:00)</option>
+<option>Ca 2 (09:45 - 11:15)</option>
+<option>Ca 3 (13:30 - 15:00)</option>
+<option>Ca 4 (15:45 - 17:15)</option>
+</select>
+<span class="material-symbols-outlined absolute right-2 top-2.5 text-[18px] text-outline pointer-events-none">arrow_drop_down</span>
+</div>
+</div>
+<!-- Eligibility Status -->
+<div class="flex flex-col space-y-1">
+<label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Trạng thái dự thi</label>
+<div class="relative">
+<select class="w-full bg-surface-container-low text-on-surface font-body-md text-body-md px-space-xs py-2 rounded-lg appearance-none pr-7 outline-none cursor-pointer">
+<option>Tất cả trạng thái</option>
+<option>Đủ điều kiện</option>
+<option>Cấm thi do vắng chuyên cần</option>
+<option>Cấm thi do học phí</option>
+<option>Đã hoãn thi</option>
+<option>Miễn thi</option>
+</select>
+<span class="material-symbols-outlined absolute right-2 top-2.5 text-[18px] text-outline pointer-events-none">arrow_drop_down</span>
+</div>
+</div>
+</div>
+<!-- Active Filter Tags Row -->
+<div class="flex flex-wrap items-center gap-space-xs pt-space-xs">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Đang áp dụng:</span>
+<span class="inline-flex items-center gap-1 bg-surface-container text-primary px-space-xs py-0.5 rounded-full font-label-sm text-label-sm">
+        Môn: CS201 - Cơ sở dữ liệu
+        <span class="material-symbols-outlined text-[14px] cursor-pointer hover:opacity-75">close</span>
+</span>
+<span class="inline-flex items-center gap-1 bg-surface-container text-primary px-space-xs py-0.5 rounded-full font-label-sm text-label-sm">
+        Đợt thi: Cuối kỳ HK1 2026-2027
+        <span class="material-symbols-outlined text-[14px] cursor-pointer hover:opacity-75">close</span>
+</span>
+<span class="inline-flex items-center gap-1 bg-secondary-container text-on-secondary-container px-space-xs py-0.5 rounded-full font-label-sm text-label-sm">
+        Sắp xếp: Tên A-Z (Tiếng Việt)
+      </span>
+</div>
+</div>
+<!-- Main Content Stage: Master Data Table & Selected Detail Drawer/Panel -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
+<!-- Table Container (8 cols on XL) -->
+<div class="xl:col-span-8 bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
+<!-- Table Header Bar / Mass Actions -->
+<div class="px-space-md py-space-sm bg-surface-container-low flex flex-wrap items-center justify-between gap-space-xs">
+<div class="flex items-center gap-space-sm">
+<label class="flex items-center gap-2 cursor-pointer select-none">
+<input checked="" class="w-4 h-4 rounded text-primary accent-primary" type="checkbox"/>
+<span class="font-label-md text-label-md font-semibold text-primary">Đã chọn 1 thí sinh</span>
+</label>
+<span class="h-4 w-px bg-outline-variant"></span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Hiển thị <span class="font-data-tabular font-bold text-on-surface">1 - 10</span> trong <span class="font-data-tabular font-bold text-on-surface">8,420</span> bản ghi</span>
+</div>
+<!-- Mass Actions Dropdowns -->
+<div class="flex items-center gap-space-xs">
+<button class="px-space-xs py-1 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-lg transition-colors font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">qr_code_2</span>
+            In thẻ dự thi
+          </button>
+<button class="px-space-xs py-1 text-error hover:bg-error-container rounded-lg transition-colors font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">block</span>
+            Cấm thi hàng loạt
+          </button>
+</div>
+</div>
+<!-- Data Table -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container text-on-surface-variant uppercase font-label-sm text-label-sm tracking-wider">
+<th class="py-space-xs px-space-sm w-10 text-center">
+<input class="w-4 h-4 rounded text-primary accent-primary" type="checkbox"/>
+</th>
+<th class="py-space-xs px-space-sm w-12 text-center">STT</th>
+<th class="py-space-xs px-space-sm">Số báo danh</th>
+<th class="py-space-xs px-space-sm">Mã sinh viên</th>
+<th class="py-space-xs px-space-sm">Họ và tên thí sinh</th>
+<th class="py-space-xs px-space-sm">Lớp</th>
+<th class="py-space-xs px-space-sm">Môn &amp; Ca thi</th>
+<th class="py-space-xs px-space-sm">Phòng &amp; Bàn</th>
+<th class="py-space-xs px-space-sm">Trạng thái</th>
+<th class="py-space-xs px-space-sm text-right">Thao tác</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container-high/60 font-body-sm text-body-sm">
+<!-- Row 1: Selected Student -->
+<tr class="bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer">
+<td class="py-table-cell-padding-y px-space-sm text-center">
+<input checked="" class="w-4 h-4 rounded text-primary accent-primary" type="checkbox"/>
+</td>
+<td class="py-table-cell-padding-y px-space-sm text-center font-data-tabular text-outline">01</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<span class="font-data-tabular text-data-tabular bg-primary text-on-primary px-space-xs py-0.5 rounded font-bold tracking-wide shadow-sm">SBD-CS201-001</span>
+</td>
+<td class="py-table-cell-padding-y px-space-sm font-data-tabular font-medium text-primary">20210045</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<div class="flex items-center gap-space-2xs">
+<span class="text-on-surface">Nguyễn Hoàng</span>
+<span class="font-bold text-primary text-[14px]">An</span>
+</div>
+</td>
+<td class="py-table-cell-padding-y px-space-sm font-data-tabular text-outline">K65-CNTT1</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<div class="flex flex-col">
+<span class="font-medium text-on-surface">CS201 - Ca 1</span>
+<span class="text-[11px] text-outline font-data-tabular">07:30 • 22/12/2026</span>
+</div>
+</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<div class="flex items-center gap-1">
+<span class="font-semibold text-primary">A101</span>
+<span class="text-outline">/</span>
+<span class="bg-surface-container-high px-1.5 py-0.5 rounded text-[11px] font-data-tabular font-bold text-on-surface">Bàn 01</span>
+</div>
+</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 px-space-xs py-0.5 rounded-full font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                  Hợp lệ
+                </span>
+</td>
+<td class="py-table-cell-padding-y px-space-sm text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1 rounded text-outline hover:text-primary hover:bg-surface-container-high transition-colors" title="Sửa thông tin">
+<span class="material-symbols-outlined text-[18px]">edit_note</span>
+</button>
+<button class="p-1 rounded text-outline hover:text-secondary hover:bg-surface-container-high transition-colors" title="Đổi phòng / ca">
+<span class="material-symbols-outlined text-[18px]">swap_horiz</span>
+</button>
+<button class="p-1 rounded text-outline hover:text-primary hover:bg-surface-container-high transition-colors" title="Xem lịch thi cá nhân">
+<span class="material-symbols-outlined text-[18px]">calendar_month</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="bg-surface-container-lowest hover:bg-surface-container transition-colors cursor-pointer">
+<td class="py-table-cell-padding-y px-space-sm text-center">
+<input class="w-4 h-4 rounded text-primary accent-primary" type="checkbox"/>
+</td>
+<td class="py-table-cell-padding-y px-space-sm text-center font-data-tabular text-outline">02</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<span class="font-data-tabular text-data-tabular bg-surface-container-high text-primary px-space-xs py-0.5 rounded font-bold tracking-wide">SBD-CS201-002</span>
+</td>
+<td class="py-table-cell-padding-y px-space-sm font-data-tabular font-medium text-primary">20210082</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<div class="flex items-center gap-space-2xs">
+<span class="text-on-surface">Trần Phương</span>
+<span class="font-bold text-primary text-[14px]">Anh</span>
+</div>
+</td>
+<td class="py-table-cell-padding-y px-space-sm font-data-tabular text-outline">K65-CNTT1</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<div class="flex flex-col">
+<span class="font-medium text-on-surface">CS201 - Ca 1</span>
+<span class="text-[11px] text-outline font-data-tabular">07:30 • 22/12/2026</span>
+</div>
+</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<div class="flex items-center gap-1">
+<span class="font-semibold text-primary">A101</span>
+<span class="text-outline">/</span>
+<span class="bg-surface-container-high px-1.5 py-0.5 rounded text-[11px] font-data-tabular font-bold text-on-surface">Bàn 02</span>
+</div>
+</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 px-space-xs py-0.5 rounded-full font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                  Hợp lệ
+                </span>
+</td>
+<td class="py-table-cell-padding-y px-space-sm text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1 rounded text-outline hover:text-primary hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">edit_note</span>
+</button>
+<button class="p-1 rounded text-outline hover:text-secondary hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">swap_horiz</span>
+</button>
+<button class="p-1 rounded text-outline hover:text-primary hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">calendar_month</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3: Bị cấm thi (Error state highlight) -->
+<tr class="bg-error-container/20 hover:bg-error-container/30 transition-colors cursor-pointer relative">
+<td class="py-table-cell-padding-y px-space-sm text-center">
+<input class="w-4 h-4 rounded text-primary accent-primary" type="checkbox"/>
+</td>
+<td class="py-table-cell-padding-y px-space-sm text-center font-data-tabular text-outline">03</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<span class="font-data-tabular text-data-tabular bg-error/10 text-error px-space-xs py-0.5 rounded font-bold line-through">SBD-CS201-003</span>
+</td>
+<td class="py-table-cell-padding-y px-space-sm font-data-tabular font-medium text-error">20210114</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<div class="flex items-center gap-space-2xs">
+<span class="text-on-surface">Lê Quốc</span>
+<span class="font-bold text-error text-[14px]">Bảo</span>
+</div>
+</td>
+<td class="py-table-cell-padding-y px-space-sm font-data-tabular text-outline">K65-CNTT2</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<div class="flex flex-col">
+<span class="font-medium text-error">CS201 - Ca 1</span>
+<span class="text-[11px] text-outline font-data-tabular">07:30 • 22/12/2026</span>
+</div>
+</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<span class="text-error font-body-sm italic">Thu hồi vị trí</span>
+</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<span class="inline-flex items-center gap-1 bg-rose-50 text-rose-800 px-space-xs py-0.5 rounded-full font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
+                  Cấm thi (Vắng 28%)
+                </span>
+</td>
+<td class="py-table-cell-padding-y px-space-sm text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1 rounded text-error hover:bg-error-container transition-colors" title="Xem lý do cấm">
+<span class="material-symbols-outlined text-[18px]">info</span>
+</button>
+<button class="p-1 rounded text-outline hover:text-primary hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">edit_note</span>
+</button>
+<button class="p-1 rounded text-outline hover:text-primary hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">calendar_month</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4: Chờ duyệt hoãn thi -->
+<tr class="bg-surface-container-lowest hover:bg-surface-container transition-colors cursor-pointer">
+<td class="py-table-cell-padding-y px-space-sm text-center">
+<input class="w-4 h-4 rounded text-primary accent-primary" type="checkbox"/>
+</td>
+<td class="py-table-cell-padding-y px-space-sm text-center font-data-tabular text-outline">04</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<span class="font-data-tabular text-data-tabular bg-surface-container-high text-primary px-space-xs py-0.5 rounded font-bold tracking-wide">SBD-CS201-004</span>
+</td>
+<td class="py-table-cell-padding-y px-space-sm font-data-tabular font-medium text-primary">20210203</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<div class="flex items-center gap-space-2xs">
+<span class="text-on-surface">Vũ Đình</span>
+<span class="font-bold text-primary text-[14px]">Bình</span>
+</div>
+</td>
+<td class="py-table-cell-padding-y px-space-sm font-data-tabular text-outline">K65-HTTT1</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<div class="flex flex-col">
+<span class="font-medium text-on-surface">CS201 - Ca 1</span>
+<span class="text-[11px] text-outline font-data-tabular">07:30 • 22/12/2026</span>
+</div>
+</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<div class="flex items-center gap-1">
+<span class="font-semibold text-primary">A101</span>
+<span class="text-outline">/</span>
+<span class="bg-surface-container-high px-1.5 py-0.5 rounded text-[11px] font-data-tabular font-bold text-on-surface">Bàn 04</span>
+</div>
+</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<span class="inline-flex items-center gap-1 bg-amber-50 text-amber-800 px-space-xs py-0.5 rounded-full font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                  Chờ duyệt hoãn
+                </span>
+</td>
+<td class="py-table-cell-padding-y px-space-sm text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1 rounded text-outline hover:text-primary hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">edit_note</span>
+</button>
+<button class="p-1 rounded text-outline hover:text-secondary hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">swap_horiz</span>
+</button>
+<button class="p-1 rounded text-outline hover:text-primary hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">calendar_month</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="bg-surface-container-lowest hover:bg-surface-container transition-colors cursor-pointer">
+<td class="py-table-cell-padding-y px-space-sm text-center">
+<input class="w-4 h-4 rounded text-primary accent-primary" type="checkbox"/>
+</td>
+<td class="py-table-cell-padding-y px-space-sm text-center font-data-tabular text-outline">05</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<span class="font-data-tabular text-data-tabular bg-surface-container-high text-primary px-space-xs py-0.5 rounded font-bold tracking-wide">SBD-CS201-005</span>
+</td>
+<td class="py-table-cell-padding-y px-space-sm font-data-tabular font-medium text-primary">20210291</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<div class="flex items-center gap-space-2xs">
+<span class="text-on-surface">Đỗ Minh</span>
+<span class="font-bold text-primary text-[14px]">Chiến</span>
+</div>
+</td>
+<td class="py-table-cell-padding-y px-space-sm font-data-tabular text-outline">K65-KHMT</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<div class="flex flex-col">
+<span class="font-medium text-on-surface">CS201 - Ca 1</span>
+<span class="text-[11px] text-outline font-data-tabular">07:30 • 22/12/2026</span>
+</div>
+</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<div class="flex items-center gap-1">
+<span class="font-semibold text-primary">A101</span>
+<span class="text-outline">/</span>
+<span class="bg-surface-container-high px-1.5 py-0.5 rounded text-[11px] font-data-tabular font-bold text-on-surface">Bàn 05</span>
+</div>
+</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 px-space-xs py-0.5 rounded-full font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                  Hợp lệ
+                </span>
+</td>
+<td class="py-table-cell-padding-y px-space-sm text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1 rounded text-outline hover:text-primary hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">edit_note</span>
+</button>
+<button class="p-1 rounded text-outline hover:text-secondary hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">swap_horiz</span>
+</button>
+<button class="p-1 rounded text-outline hover:text-primary hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">calendar_month</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 6 -->
+<tr class="bg-surface-container-lowest hover:bg-surface-container transition-colors cursor-pointer">
+<td class="py-table-cell-padding-y px-space-sm text-center">
+<input class="w-4 h-4 rounded text-primary accent-primary" type="checkbox"/>
+</td>
+<td class="py-table-cell-padding-y px-space-sm text-center font-data-tabular text-outline">06</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<span class="font-data-tabular text-data-tabular bg-surface-container-high text-primary px-space-xs py-0.5 rounded font-bold tracking-wide">SBD-CS201-006</span>
+</td>
+<td class="py-table-cell-padding-y px-space-sm font-data-tabular font-medium text-primary">20210355</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<div class="flex items-center gap-space-2xs">
+<span class="text-on-surface">Phạm Thị Thùy</span>
+<span class="font-bold text-primary text-[14px]">Dương</span>
+</div>
+</td>
+<td class="py-table-cell-padding-y px-space-sm font-data-tabular text-outline">K65-CNTT2</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<div class="flex flex-col">
+<span class="font-medium text-on-surface">CS201 - Ca 1</span>
+<span class="text-[11px] text-outline font-data-tabular">07:30 • 22/12/2026</span>
+</div>
+</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<div class="flex items-center gap-1">
+<span class="font-semibold text-primary">A101</span>
+<span class="text-outline">/</span>
+<span class="bg-surface-container-high px-1.5 py-0.5 rounded text-[11px] font-data-tabular font-bold text-on-surface">Bàn 06</span>
+</div>
+</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 px-space-xs py-0.5 rounded-full font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                  Hợp lệ
+                </span>
+</td>
+<td class="py-table-cell-padding-y px-space-sm text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1 rounded text-outline hover:text-primary hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">edit_note</span>
+</button>
+<button class="p-1 rounded text-outline hover:text-secondary hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">swap_horiz</span>
+</button>
+<button class="p-1 rounded text-outline hover:text-primary hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">calendar_month</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 7: Miễn thi -->
+<tr class="bg-surface-container-lowest hover:bg-surface-container transition-colors cursor-pointer">
+<td class="py-table-cell-padding-y px-space-sm text-center">
+<input class="w-4 h-4 rounded text-primary accent-primary" type="checkbox"/>
+</td>
+<td class="py-table-cell-padding-y px-space-sm text-center font-data-tabular text-outline">07</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<span class="font-data-tabular text-data-tabular bg-secondary-container text-on-secondary-container px-space-xs py-0.5 rounded font-bold tracking-wide">MIEN-THI</span>
+</td>
+<td class="py-table-cell-padding-y px-space-sm font-data-tabular font-medium text-primary">20210412</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<div class="flex items-center gap-space-2xs">
+<span class="text-on-surface">Hoàng Văn</span>
+<span class="font-bold text-primary text-[14px]">Đạt</span>
+</div>
+</td>
+<td class="py-table-cell-padding-y px-space-sm font-data-tabular text-outline">K65-CNTT1</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<div class="flex flex-col">
+<span class="font-medium text-on-surface">CS201 - Cơ sở dữ liệu</span>
+<span class="text-[11px] text-secondary font-data-tabular">Điểm A+ Olympic Tin học</span>
+</div>
+</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<span class="text-outline text-body-sm italic">Không xếp chỗ</span>
+</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<span class="inline-flex items-center gap-1 bg-teal-50 text-teal-800 px-space-xs py-0.5 rounded-full font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>
+                  Miễn thi (A+)
+                </span>
+</td>
+<td class="py-table-cell-padding-y px-space-sm text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1 rounded text-outline hover:text-primary hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">edit_note</span>
+</button>
+<button class="p-1 rounded text-outline hover:text-secondary hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">swap_horiz</span>
+</button>
+<button class="p-1 rounded text-outline hover:text-primary hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">calendar_month</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 8 -->
+<tr class="bg-surface-container-lowest hover:bg-surface-container transition-colors cursor-pointer">
+<td class="py-table-cell-padding-y px-space-sm text-center">
+<input class="w-4 h-4 rounded text-primary accent-primary" type="checkbox"/>
+</td>
+<td class="py-table-cell-padding-y px-space-sm text-center font-data-tabular text-outline">08</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<span class="font-data-tabular text-data-tabular bg-surface-container-high text-primary px-space-xs py-0.5 rounded font-bold tracking-wide">SBD-CS201-007</span>
+</td>
+<td class="py-table-cell-padding-y px-space-sm font-data-tabular font-medium text-primary">20210499</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<div class="flex items-center gap-space-2xs">
+<span class="text-on-surface">Lương Tiến</span>
+<span class="font-bold text-primary text-[14px]">Dũng</span>
+</div>
+</td>
+<td class="py-table-cell-padding-y px-space-sm font-data-tabular text-outline">K65-HTTT2</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<div class="flex flex-col">
+<span class="font-medium text-on-surface">CS201 - Ca 1</span>
+<span class="text-[11px] text-outline font-data-tabular">07:30 • 22/12/2026</span>
+</div>
+</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<div class="flex items-center gap-1">
+<span class="font-semibold text-primary">A101</span>
+<span class="text-outline">/</span>
+<span class="bg-surface-container-high px-1.5 py-0.5 rounded text-[11px] font-data-tabular font-bold text-on-surface">Bàn 07</span>
+</div>
+</td>
+<td class="py-table-cell-padding-y px-space-sm">
+<span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 px-space-xs py-0.5 rounded-full font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                  Hợp lệ
+                </span>
+</td>
+<td class="py-table-cell-padding-y px-space-sm text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1 rounded text-outline hover:text-primary hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">edit_note</span>
+</button>
+<button class="p-1 rounded text-outline hover:text-secondary hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">swap_horiz</span>
+</button>
+<button class="p-1 rounded text-outline hover:text-primary hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">calendar_month</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination Controls Footer -->
+<div class="px-space-md py-space-sm bg-surface-container-lowest flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="font-body-sm text-body-sm text-outline">Số hàng mỗi trang:</span>
+<select class="bg-surface-container-low text-on-surface font-body-sm text-body-sm px-2 py-1 rounded outline-none cursor-pointer">
+<option>10 hàng</option>
+<option>25 hàng</option>
+<option>50 hàng</option>
+<option>100 hàng</option>
+</select>
+</div>
+<div class="flex items-center gap-1">
+<button class="w-8 h-8 flex items-center justify-center rounded-lg text-outline/50 cursor-not-allowed" disabled="">
+<span class="material-symbols-outlined text-[18px]">keyboard_double_arrow_left</span>
+</button>
+<button class="w-8 h-8 flex items-center justify-center rounded-lg text-outline/50 cursor-not-allowed" disabled="">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<button class="w-8 h-8 flex items-center justify-center rounded-lg bg-primary text-on-primary font-data-tabular text-label-md font-semibold shadow-sm">1</button>
+<button class="w-8 h-8 flex items-center justify-center rounded-lg text-on-surface hover:bg-surface-container font-data-tabular text-label-md transition-colors">2</button>
+<button class="w-8 h-8 flex items-center justify-center rounded-lg text-on-surface hover:bg-surface-container font-data-tabular text-label-md transition-colors">3</button>
+<span class="w-8 h-8 flex items-center justify-center text-outline font-data-tabular">...</span>
+<button class="w-8 h-8 flex items-center justify-center rounded-lg text-on-surface hover:bg-surface-container font-data-tabular text-label-md transition-colors">842</button>
+<button class="w-8 h-8 flex items-center justify-center rounded-lg text-on-surface hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+<button class="w-8 h-8 flex items-center justify-center rounded-lg text-on-surface hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">keyboard_double_arrow_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Right Summary Drawer / Detail Card (4 cols on XL) -->
+<div class="xl:col-span-4 space-y-space-md">
+<!-- Student Detailed Identification Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm space-y-space-md relative overflow-hidden">
+<!-- Accent Top Bar -->
+<div class="absolute top-0 left-0 right-0 h-1.5 bg-primary"></div>
+<div class="flex items-start justify-between pt-1">
+<div class="flex items-center gap-space-2xs">
+<span class="material-symbols-outlined text-primary text-[20px]">badge</span>
+<span class="font-headline-sm text-headline-sm text-primary">Hồ sơ Thí sinh</span>
+</div>
+<span class="bg-emerald-50 text-emerald-800 text-label-sm font-label-sm px-space-xs py-0.5 rounded-full font-bold">
+            Đủ điều kiện dự thi
+          </span>
+</div>
+<!-- Student ID Badge Box -->
+<div class="flex items-center gap-space-md bg-surface-container-low p-space-sm rounded-xl">
+<!-- Student Portrait Image Placeholder -->
+<div class="relative shrink-0">
+<img class="w-20 h-24 rounded-lg object-cover shadow-sm" data-alt="Close up professional portrait of a Vietnamese male college student wearing a crisp white polo shirt, clean lighting against a neutral academic studio background, sharp focus, professional university ID card aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB0o_S7-ijLAfeby31JNqpFBgmRZbEoh3IOCeRhL-kEUE2UiK1_hj0IgFT6esNJirj9eN-U0pjhfTlAxiDtJFI4b7dfjUYRe01PB_spdV5HHdZ2W9COky30C9xYVeHv11bwJgGSM3z4USGszuRxuJfvx2oyA07o8_EgjZIFD6pR76ssXEED9XlNqbrad8hTA-OHKlEsu8iULkiMPYzn9M2T7Ob4P6r0JDCq4oJWkbiDTgXlI0TTsFKB"/>
+<span class="absolute -bottom-1.5 -right-1.5 bg-secondary text-on-secondary w-5 h-5 rounded-full flex items-center justify-center shadow">
+<span class="material-symbols-outlined text-[12px]">verified</span>
+</span>
+</div>
+<div class="flex flex-col min-w-0 flex-1 space-y-1">
+<span class="font-headline-md text-headline-md text-primary font-bold truncate leading-tight">Nguyễn Hoàng An</span>
+<div class="flex items-center gap-space-xs text-on-surface-variant font-data-tabular text-body-sm">
+<span class="font-semibold text-on-surface">MSSV:</span>
+<span class="bg-surface-container-lowest px-1.5 py-0.5 rounded text-primary font-bold">20210045</span>
+</div>
+<div class="text-body-sm text-outline truncate">Lớp: K65-CNTT1 • Viện CNTT&amp;TT</div>
+<div class="text-[11px] text-outline font-data-tabular">CCCD: 001201019842</div>
+</div>
+</div>
+<!-- Registered Exam Session Meta -->
+<div class="bg-surface-container-lowest p-space-sm rounded-lg space-y-space-xs bg-gradient-to-br from-surface-container-low/40 to-transparent">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase text-outline">Môn thi hiện tại</span>
+<span class="font-data-tabular font-bold text-primary bg-primary-fixed px-space-xs py-0.5 rounded text-[12px]">CS201</span>
+</div>
+<div class="font-body-lg text-body-lg font-bold text-on-surface">Cơ sở dữ liệu nâng cao</div>
+<div class="grid grid-cols-2 gap-space-xs pt-1">
+<div class="bg-surface-container-lowest p-space-xs rounded-lg shadow-sm">
+<span class="font-label-sm text-label-sm text-outline block">Ca &amp; Thời gian</span>
+<span class="font-data-tabular font-semibold text-primary text-body-sm">Ca 1 • 07:30</span>
+<span class="block text-[11px] text-outline">Thứ 3, 22/12/2026</span>
+</div>
+<div class="bg-surface-container-lowest p-space-xs rounded-lg shadow-sm">
+<span class="font-label-sm text-label-sm text-outline block">Phòng &amp; Chỗ ngồi</span>
+<span class="font-data-tabular font-bold text-primary text-body-sm">Phòng A101</span>
+<span class="block text-[11px] text-secondary font-bold">Vị trí: Bàn 01</span>
+</div>
+</div>
+</div>
+<!-- Full Term Examination Matrix (Lịch sử môn thi trong kỳ) -->
+<div class="space-y-space-xs pt-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase text-outline tracking-wider">Lịch thi kỳ này (4 môn)</span>
+<span class="font-data-tabular text-[11px] text-secondary font-semibold">Tất cả hợp lệ</span>
+</div>
+<div class="space-y-1.5">
+<div class="flex items-center justify-between bg-surface-container-low p-space-xs rounded-lg text-body-sm">
+<div class="flex items-center gap-space-xs">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+<span class="font-semibold text-on-surface">CS201 - Cơ sở dữ liệu</span>
+</div>
+<span class="font-data-tabular text-[11px] text-primary font-bold">22/12 • Ca 1</span>
+</div>
+<div class="flex items-center justify-between bg-surface-container-low p-space-xs rounded-lg text-body-sm">
+<div class="flex items-center gap-space-xs">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+<span class="text-on-surface">IT301 - Mạng máy tính</span>
+</div>
+<span class="font-data-tabular text-[11px] text-outline">24/12 • Ca 2</span>
+</div>
+<div class="flex items-center justify-between bg-surface-container-low p-space-xs rounded-lg text-body-sm">
+<div class="flex items-center gap-space-xs">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+<span class="text-on-surface">SE214 - Phân tích thiết kế HT</span>
+</div>
+<span class="font-data-tabular text-[11px] text-outline">27/12 • Ca 3</span>
+</div>
+</div>
+</div>
+<!-- Action / Emergency Handling Toolbar -->
+<div class="pt-space-xs flex items-center gap-space-xs">
+<button class="flex-1 bg-surface-container hover:bg-surface-container-high text-primary font-label-md text-label-md py-2 rounded-lg transition-colors flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[16px]">badge</span>
+            Cấp lại thẻ SV
+          </button>
+<button class="flex-1 bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md py-2 rounded-lg transition-colors flex items-center justify-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[16px]">edit_calendar</span>
+            Hoãn thi môn này
+          </button>
+</div>
+</div>
+<!-- Real-time Audit Log & Supervisor Remarks -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm space-y-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-2xs">
+<span class="material-symbols-outlined text-outline text-[18px]">history</span>
+<span class="font-headline-sm text-headline-sm text-primary">Nhật ký Thao tác (Audit Log)</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Hệ thống v4.2</span>
+</div>
+<div class="relative pl-space-md space-y-space-sm before:content-[''] before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-surface-container-high">
+<!-- Log 1 -->
+<div class="relative space-y-0.5">
+<span class="absolute -left-[1.375rem] top-1 w-2.5 h-2.5 rounded-full bg-secondary ring-4 ring-surface-container-lowest"></span>
+<div class="flex items-center justify-between text-[11px] text-outline font-data-tabular">
+<span>Hôm nay 09:14</span>
+<span class="font-semibold text-secondary">Hợp lệ</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface">Đã xác nhận thanh toán học phí từ Cổng Kế toán.</p>
+</div>
+<!-- Log 2 -->
+<div class="relative space-y-0.5">
+<span class="absolute -left-[1.375rem] top-1 w-2.5 h-2.5 rounded-full bg-primary ring-4 ring-surface-container-lowest"></span>
+<div class="flex items-center justify-between text-[11px] text-outline font-data-tabular">
+<span>18/12/2026 15:30</span>
+<span class="text-primary font-semibold">Tự động</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface">Hệ thống phân phòng A101 và gán mã SBD-CS201-001.</p>
+</div>
+<!-- Log 3 -->
+<div class="relative space-y-0.5">
+<span class="absolute -left-[1.375rem] top-1 w-2.5 h-2.5 rounded-full bg-outline ring-4 ring-surface-container-lowest"></span>
+<div class="flex items-center justify-between text-[11px] text-outline font-data-tabular">
+<span>10/12/2026 10:00</span>
+<span>Import Excel</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface">Thêm vào danh sách môn CS201 từ lớp học phần K65.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Micro-interactions for candidate selection and row clicks
+  document.addEventListener('DOMContentLoaded', () => {
+    const rows = document.querySelectorAll('tbody tr');
+    rows.forEach(row => {
+      row.addEventListener('click', (e) => {
+        if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON' && !e.target.closest('button')) {
+          rows.forEach(r => {
+            if (!r.classList.contains('bg-error-container/20')) {
+              r.classList.remove('bg-surface-container-low');
+              r.classList.add('bg-surface-container-lowest');
+            }
+          });
+          if (!row.classList.contains('bg-error-container/20')) {
+            row.classList.remove('bg-surface-container-lowest');
+            row.classList.add('bg-surface-container-low');
+          }
+        }
+      });
+    });
+  });
+</script></main></div></body></html>

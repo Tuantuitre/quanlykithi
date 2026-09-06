@@ -1,0 +1,45 @@
+package com.truong.quanlykythi.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "phan_cong_coi_thi")
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+public class PhanCongCoiThi {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "giang_vien_id", nullable = false)
+    private GiangVien giangVien;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ca_thi_id", nullable = false)
+    private CaThi caThi;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "phong_thi_id", nullable = false)
+    private PhongThi phongThi;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "vai_tro", nullable = false)
+    private VaiTroGiamThi vaiTro = VaiTroGiamThi.GIAM_THI_1;
+
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt;
+
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+    }
+
+    public enum VaiTroGiamThi {
+        GIAM_THI_1,
+        GIAM_THI_2,
+        GIAM_SAT
+    }
+}

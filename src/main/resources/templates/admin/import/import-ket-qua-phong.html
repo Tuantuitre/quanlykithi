@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head><title>Kết quả Import & Chia phòng</title></head>
+<body>
+<div layout:fragment="content">
+<div class="flex flex-col w-full gap-space-lg">
+
+    <!-- Breadcrumb banner -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-2xs">
+        <div class="flex items-center gap-2 flex-wrap">
+            <a th:href="@{'/admin/ca-thi/' + ${caThi.id} + '/thi-sinh'}" class="flex items-center text-outline hover:text-primary transition-colors font-label-md font-medium">
+                <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                Danh sách thí sinh ca thi
+            </a>
+            <span class="text-outline">/</span>
+            <span class="font-label-md font-semibold text-on-surface">Kết quả Import</span>
+        </div>
+        <h1 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">
+            Kết quả Xếp phòng & Phân công Giám thị
+        </h1>
+        <p class="font-body-md text-outline"
+           th:text="${caThi.kyThiMonThi.monThi.maMon} + ' - ' + ${caThi.kyThiMonThi.monThi.tenMon} + ' | Ca ' + ${caThi.gioBatDau} + ' đến ' + ${caThi.gioKetThuc}">
+        </p>
+    </div>
+
+    <!-- Cảnh báo thành công -->
+    <div class="bg-primary-container text-on-primary-container p-space-md rounded-lg font-body-md flex items-center gap-2">
+        <span class="material-symbols-outlined">check_circle</span>
+        <span>Hệ thống đã tự động sắp xếp tên, chia phòng thi và phân công giám thị thành công. Dữ liệu đã được lưu vào cơ sở dữ liệu.</span>
+    </div>
+
+    <!-- Danh sách các phòng -->
+    <div class="flex flex-col gap-space-md">
+        <div th:each="entry : ${result.phongThiMap}" class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+            <!-- Header phòng -->
+            <div class="bg-surface-container-low p-space-md flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h2 class="font-headline-md font-bold text-on-surface" th:text="${entry.key.tenPhong}">Phòng A101</h2>
+                    <p class="font-body-sm text-outline mt-1" th:text="'Sức chứa: ' + ${entry.key.sucChua} + ' | Đã xếp: ' + ${#lists.size(entry.value)} + ' thí sinh'">
+                    </p>
+                </div>
+                <!-- Danh sách giám thị được gán cho phòng này -->
+                <div class="flex flex-col gap-1 bg-surface-container p-2 rounded-lg">
+                    <span class="font-label-sm text-outline text-[12px] uppercase tracking-wider font-semibold">Giám thị coi thi</span>
+                    <div th:if="${result.phanCongGvMap.get(entry.key) != null}" 
+                         th:each="gv, gvStat : ${result.phanCongGvMap.get(entry.key)}"
+                         class="font-body-sm font-semibold flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[16px] text-primary">person</span>
+                        <span th:text="${gv.hoTen} + ' (' + ${gv.maGv} + ')' + (${gvStat.index == 0} ? ' - Chức vụ: Chính' : ' - Chức vụ: Phụ')"></span>
+                    </div>
+                    <div th:if="${result.phanCongGvMap.get(entry.key) == null}">
+                        <span class="text-error font-body-sm">Chưa có Giám thị</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bảng thí sinh -->
+            <div class="p-space-lg overflow-x-auto">
+                <table class="w-full text-left font-body-md text-body-md border-collapse">
+                    <thead>
+                    <tr class="text-outline font-label-sm text-label-sm uppercase tracking-wider border-b border-outline-variant/30">
+                        <th class="py-space-xs px-space-sm pb-2">#</th>
+                        <th class="py-space-xs px-space-sm pb-2">Mã SV</th>
+                        <th class="py-space-xs px-space-sm pb-2">Họ và Tên</th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-outline-variant/30">
+                    <tr th:each="ts, stat : ${entry.value}" class="hover:bg-surface-container-low/50">
+                        <td class="py-space-sm px-space-sm font-data-tabular text-outline" th:text="${stat.index + 1}"></td>
+                        <td class="py-space-sm px-space-sm font-data-tabular" th:text="${ts.maSv}"></td>
+                        <td class="py-space-sm px-space-sm font-semibold" th:text="${ts.hoTen}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+</div>
+</body>
+</html>

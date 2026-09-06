@@ -1,0 +1,180 @@
+package com.truong.quanlykythi.controller;
+
+import com.truong.quanlykythi.entity.CaThi;
+import com.truong.quanlykythi.entity.CaThiPhongThi;
+import com.truong.quanlykythi.entity.KyThiMonThi;
+import com.truong.quanlykythi.entity.PhongThi;
+import com.truong.quanlykythi.repository.KyThiMonThiRepository;
+import com.truong.quanlykythi.service.CaThiService;
+import com.truong.quanlykythi.service.PhongThiService;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.time.LocalTime;
+import java.util.List;
+
+@Controller
+public class CaThiController {
+
+    private final CaThiService caThiService;
+    private final PhongThiService phongThiService;
+    private final KyThiMonThiRepository kyThiMonThiRepository;
+
+    public CaThiController(CaThiService caThiService,
+                           PhongThiService phongThiService,
+                           KyThiMonThiRepository kyThiMonThiRepository) {
+        this.caThiService = caThiService;
+        this.phongThiService = phongThiService;
+        this.kyThiMonThiRepository = kyThiMonThiRepository;
+    }
+
+    // ===================== CA THI (thuộc KyThiMonThi) =====================
+
+    /**
+     * GET /admin/ky-thi-mon-thi/{id}/ca-thi
+     * Xem danh sách ca thi + form tạo mới
+     */
+    @GetMapping("/admin/ky-thi-mon-thi/{kyThiMonThiId}/ca-thi")
+    public String listCaThi(@PathVariable Long kyThiMonThiId, Model model) {
+        KyThiMonThi ktmt = kyThiMonThiRepository.findById(kyThiMonThiId)
+                .orElseThrow(() -> new com.truong.quanlykythi.exception.BusinessException("KyThiMonThi không tồn tại."));
+        List<CaThi> caThiList = caThiService.findByKyThiMonThiId(kyThiMonThiId);
+
+        model.addAttribute("kyThiMonThi", ktmt);
+        model.addAttribute("kyThiMonThiId", kyThiMonThiId);
+        model.addAttribute("caThiList", caThiList);
+        model.addAttribute("activeMenu", "ky-thi");
+        return "admin/ca-thi/list";
+    }
+
+    /**
+     * POST /admin/ky-thi-mon-thi/{id}/ca-thi
+     * Tạo ca thi mới
+     */
+    @PostMapping("/admin/ky-thi-mon-thi/{kyThiMonThiId}/ca-thi")
+    public String createCaThi(@PathVariable Long kyThiMonThiId,
+                              @RequestParam @DateTimeFormat(pattern = "HH:mm") LocalTime gioBatDau,
+                              @RequestParam @DateTimeFormat(pattern = "HH:mm") LocalTime gioKetThuc,
+                              RedirectAttributes redirectAttributes) {
+        try {
+            caThiService.createCaThi(kyThiMonThiId, gioBatDau, gioKetThuc);
+            redirectAttributes.addFlashAttribute("successMessage", "Tạo ca thi thành công!");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/admin/ky-thi-mon-thi/" + kyThiMonThiId + "/ca-thi";
+    }
+
+    /**
+     * POST /admin/ca-thi/{id}/xoa  (hidden DELETE)
+     */
+    @PostMapping("/admin/ca-thi/{caThiId}/xoa")
+    public String deleteCaThi(@PathVariable Long caThiId,
+                              @RequestParam Long kyThiMonThiId,
+                              RedirectAttributes redirectAttributes) {
+        try {
+            caThiService.deleteCaThi(caThiId);
+            redirectAttributes.addFlashAttribute("successMessage", "Xoá ca thi thành công!");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/admin/ky-thi-mon-thi/" + kyThiMonThiId + "/ca-thi";
+    }
+
+    /**
+     * POST /admin/ca-thi/{id}/chot  — Chốt hoàn thành ca thi
+     */
+    @PostMapping("/admin/ca-thi/{caThiId}/chot")
+    public String chotCaThi(@PathVariable Long caThiId,
+                            @RequestParam Long kyThiMonThiId,
+                            RedirectAttributes redirectAttributes) {
+        try {
+            CaThi caThi = caThiService.findById(caThiId);
+            caThi.setTrangThai(CaThi.TrangThaiCaThi.HOAN_THANH);
+            caThiService.save(caThi);
+            redirectAttributes.addFlashAttribute("successMessage", "Đã chốt hoàn thành ca thi!");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/admin/ky-thi-mon-thi/" + kyThiMonThiId + "/ca-thi";
+    }
+
+    /**
+     * GET /admin/ca-thi/{id}/chi-tiet — Xem chi tiết ca thi
+     */
+    @GetMapping("/admin/ca-thi/{caThiId}/chi-tiet")
+    public String chiTietCaThi(@PathVariable Long caThiId, Model model) {
+        CaThi caThi = caThiService.findById(caThiId);
+        List<com.truong.quanlykythi.entity.ThiSinh> dsThiSinh = caThiService.getThiSinhByCaThi(caThiId);
+
+        long soBinhThuong = dsThiSinh.stream()
+            .filter(ts -> ts.getTrangThai() == com.truong.quanlykythi.entity.ThiSinh.TrangThaiThiSinh.BINH_THUONG)
+            .count();
+        long soCamThi = dsThiSinh.stream()
+            .filter(ts -> ts.getTrangThai() == com.truong.quanlykythi.entity.ThiSinh.TrangThaiThiSinh.CAM_THI)
+            .count();
+
+        model.addAttribute("caThi", caThi);
+        model.addAttribute("dsThiSinh", dsThiSinh);
+        model.addAttribute("soBinhThuong", soBinhThuong);
+        model.addAttribute("soCamThi", soCamThi);
+        model.addAttribute("activeMenu", "ky-thi");
+        return "admin/ca-thi/chi-tiet";
+    }
+
+    // ===================== PHONG THI CỦA CA THI =====================
+
+    /**
+     * GET /admin/ca-thi/{id}/phong-thi
+     * Cấu hình phòng thi cho ca thi
+     */
+    @GetMapping("/admin/ca-thi/{caThiId}/phong-thi")
+    public String phongThiConfig(@PathVariable Long caThiId, Model model) {
+        CaThi caThi = caThiService.findById(caThiId);
+        List<CaThiPhongThi> daGan = caThiService.findPhongThiOfCaThi(caThiId);
+        List<PhongThi> tatCaPhong = phongThiService.findAll();
+
+        model.addAttribute("caThi", caThi);
+        model.addAttribute("daGan", daGan);
+        model.addAttribute("tatCaPhong", tatCaPhong);
+        model.addAttribute("activeMenu", "ky-thi");
+        return "admin/ca-thi/phong-config";
+    }
+
+    /**
+     * POST /admin/ca-thi/{id}/phong-thi
+     * Gán phòng thi vào ca thi
+     */
+    @PostMapping("/admin/ca-thi/{caThiId}/phong-thi")
+    public String ganPhong(@PathVariable Long caThiId,
+                           @RequestParam Long phongThiId,
+                           RedirectAttributes redirectAttributes) {
+        try {
+            caThiService.ganPhongThi(caThiId, phongThiId);
+            redirectAttributes.addFlashAttribute("successMessage", "Gán phòng thi thành công!");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/admin/ca-thi/" + caThiId + "/phong-thi";
+    }
+
+    /**
+     * POST /admin/ca-thi/{id}/phong-thi/{ctptId}/xoa
+     * Gỡ phòng thi khỏi ca thi
+     */
+    @PostMapping("/admin/ca-thi/{caThiId}/phong-thi/{ctptId}/xoa")
+    public String goPhong(@PathVariable Long caThiId,
+                          @PathVariable Long ctptId,
+                          RedirectAttributes redirectAttributes) {
+        try {
+            caThiService.goPhongThi(ctptId);
+            redirectAttributes.addFlashAttribute("successMessage", "Gỡ phòng thi thành công!");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/admin/ca-thi/" + caThiId + "/phong-thi";
+    }
+}

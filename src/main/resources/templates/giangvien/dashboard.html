@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head><title>Dashboard Giảng viên</title></head>
+<body>
+<div layout:fragment="content">
+
+  <h2 style="font-size:20px;font-weight:700;margin-bottom:1.25rem;color:var(--text-primary);">
+    Xin chào, <span th:text="${giangVien.hoTen}"></span>!
+  </h2>
+
+  <div class="kpi-grid">
+    <div class="kpi-card teal">
+      <div class="kpi-label">Lịch coi thi được phân công</div>
+      <div class="kpi-value font-mono" th:text="${soLichCoiThi}">0</div>
+    </div>
+  </div>
+
+  <div class="section-card mb-4" style="max-width:600px;">
+    <div class="section-header"><span class="section-title">Thông tin hồ sơ</span></div>
+    <div class="section-body">
+      <table class="data-table">
+        <tbody>
+          <tr>
+            <td style="width:150px;font-weight:600;background:#f8fafc;">Mã giảng viên:</td>
+            <td class="font-mono"><strong th:text="${giangVien.maGV}"></strong></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600;background:#f8fafc;">Họ và tên:</td>
+            <td th:text="${giangVien.hoTen}"></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600;background:#f8fafc;">Khoa:</td>
+            <td th:text="${giangVien.khoa}"></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600;background:#f8fafc;">Môn giảng dạy chính:</td>
+            <td th:text="${giangVien.monGiangDayChinh}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="flex gap-3">
+    <a th:href="@{/giangvien/lich-coi-thi}" class="btn btn-primary">Xem lịch coi thi của tôi →</a>
+  </div>
+
+</div>
+</body>
+</html>

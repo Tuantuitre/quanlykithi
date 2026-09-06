@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title>Quản lý Phòng thi — Hệ thống Quản lý Kỳ thi</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="flex flex-col w-full space-y-space-lg pb-space-2xl">
+        <!-- BREADCRUMB & CONTEXT BANNER -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm bg-surface-container-lowest p-space-md rounded-xl shadow-sm">
+            <div class="flex flex-col space-y-space-2xs">
+                <nav class="flex items-center gap-space-2xs text-outline font-label-sm uppercase tracking-wider">
+                    <span class="hover:text-primary transition-colors cursor-pointer">Tổng quan</span>
+                    <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+                    <span class="hover:text-primary transition-colors cursor-pointer">Quản lý kỳ thi</span>
+                    <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+                    <span class="text-primary font-bold">Quản lý phòng thi</span>
+                </nav>
+                <div class="flex items-center gap-space-sm">
+                    <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight font-bold">Quản lý Danh mục &amp; Sức chứa Phòng thi</h1>
+                    <span class="bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm px-space-xs py-0.5 rounded-full font-bold uppercase hidden md:inline-block">Chuẩn Quốc Gia v2.4</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alert Messages -->
+        <div th:if="${successMessage}" class="bg-primary-container text-on-primary-container p-space-md rounded-lg font-body-md flex items-center shadow-sm">
+            <span class="material-symbols-outlined mr-2">check_circle</span>
+            <span th:text="${successMessage}"></span>
+        </div>
+        <div th:if="${errorMessage}" class="bg-error-container text-on-error-container p-space-md rounded-lg font-body-md flex items-center shadow-sm">
+            <span class="material-symbols-outlined mr-2">error</span>
+            <span th:text="${errorMessage}"></span>
+        </div>
+
+        <!-- MAIN OPERATIONAL WORKSPACE (SPLIT LAYOUT) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
+            <!-- LEFT & CENTER: DATA TABLE & FILTERS (8 COLS) -->
+            <div class="xl:col-span-8 flex flex-col space-y-space-md">
+                
+                <!-- INVENTORY TABLE CONTAINER -->
+                <div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
+                    <div class="p-space-md border-b border-surface-container flex justify-between items-center bg-surface-container-low/30">
+                        <h2 class="font-headline-md text-headline-md font-bold text-on-surface">Danh sách phòng thi hiện có</h2>
+                        <span class="font-label-sm text-label-sm bg-surface-container text-on-surface-variant px-space-sm py-1 rounded-full font-semibold" th:text="${phongThiPage.totalElements} + ' phòng'">0 phòng</span>
+                    </div>
+
+                    <div class="overflow-x-auto w-full">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                            <tr class="bg-surface-container-low text-outline font-label-sm text-label-sm uppercase tracking-wider">
+                                <th class="py-space-sm px-space-md font-semibold w-16 text-center">ID</th>
+                                <th class="py-space-sm px-space-md font-semibold">Tên phòng &amp; Phân loại</th>
+                                <th class="py-space-sm px-space-md font-semibold text-center">Sức chứa</th>
+                                <th class="py-space-sm px-space-md font-semibold text-right">Thao tác</th>
+                            </tr>
+                            </thead>
+                            <tbody class="divide-y divide-surface-container font-body-md text-body-md text-on-surface">
+                            
+                            <tr th:each="pt : ${phongThiPage.content}" class="hover:bg-surface-container-low/50 transition-colors group">
+                                <td class="py-table-cell-padding-y px-space-md text-center text-outline font-data-tabular" th:text="${pt.id}">1</td>
+                                
+                                <td class="py-table-cell-padding-y px-space-md">
+                                    <div class="flex items-center gap-space-xs">
+                                        <div class="w-9 h-9 rounded bg-surface-container flex items-center justify-center font-bold text-primary font-data-tabular uppercase" 
+                                             th:text="${#strings.length(pt.tenPhong) &gt; 4 ? #strings.substring(pt.tenPhong, 0, 4) : pt.tenPhong}">
+                                            A101
+                                        </div>
+                                        <div class="flex flex-col">
+                                            <span class="font-label-md text-label-md font-bold text-on-surface group-hover:text-primary transition-colors" th:text="${pt.tenPhong}">Phòng A1-101</span>
+                                            <span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5 inline-block w-fit bg-surface-container-low px-1.5 py-0.5 rounded">Phòng thi tiêu chuẩn</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                
+                                <td class="py-table-cell-padding-y px-space-md text-center">
+                                    <div class="inline-flex flex-col items-center">
+                                        <span class="font-data-tabular font-bold text-primary text-[15px]" th:text="${pt.sucChua} + ' chỗ'">40 chỗ</span>
+                                        <span class="font-body-sm text-[11px] text-outline">Quy chuẩn 1.2m</span>
+                                    </div>
+                                </td>
+                                
+                                <td class="py-table-cell-padding-y px-space-md text-right">
+                                    <div class="flex items-center justify-end gap-1">
+                                        <!-- Edit btn (Client-side JS populate modal) -->
+                                        <button type="button" class="p-1.5 rounded hover:bg-surface-container-high text-primary transition-colors"
+                                                th:data-id="${pt.id}" th:data-ten="${pt.tenPhong}" th:data-suc="${pt.sucChua}"
+                                                onclick="openEditModal(this)" title="Sửa thông tin phòng">
+                                            <span class="material-symbols-outlined text-[20px]">edit</span>
+                                        </button>
+                                        
+                                        <form th:action="@{/admin/phong-thi/{id}/xoa(id=${pt.id})}" method="post" class="inline-block" onsubmit="return confirm('Bạn có chắc chắn muốn xoá phòng thi này? (Sẽ báo lỗi nếu phòng đang được gán lịch thi)');">
+                                            <button type="submit" class="p-1.5 rounded hover:bg-error-container hover:text-on-error-container text-on-surface-variant transition-colors" title="Xoá phòng">
+                                                <span class="material-symbols-outlined text-[20px]">delete</span>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <tr th:if="${#lists.isEmpty(phongThiPage.content)}">
+                                <td colspan="4" class="py-space-xl text-center text-outline">
+                                    <span class="material-symbols-outlined text-[48px] mb-2">meeting_room</span>
+                                    <p>Chưa có phòng thi nào được khai báo.</p>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- PAGINATION -->
+                    <div class="flex flex-col sm:flex-row items-center justify-between px-space-md py-space-sm bg-surface-container-low/50 gap-space-sm" th:if="${phongThiPage.totalPages > 1}">
+                        <span class="font-body-sm text-body-sm text-on-surface-variant">
+                            Trang <strong class="text-on-surface" th:text="${phongThiPage.number + 1}">1</strong> / <strong class="text-on-surface" th:text="${phongThiPage.totalPages}">5</strong>
+                        </span>
+                        <div class="flex items-center gap-space-xs">
+                            <a th:href="@{/admin/phong-thi(page=${phongThiPage.number - 1})}"
+                               th:classappend="${phongThiPage.first} ? 'pointer-events-none opacity-40' : ''"
+                               class="p-1 rounded bg-surface-container text-outline hover:text-on-surface hover:bg-surface-container-high transition-colors">
+                                <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+                            </a>
+                            
+                            <a th:each="i : ${#numbers.sequence(0, phongThiPage.totalPages - 1)}"
+                               th:href="@{/admin/phong-thi(page=${i})}"
+                               th:class="${i == phongThiPage.number} ? 'px-space-sm py-0.5 rounded bg-primary text-on-primary font-label-sm text-label-sm font-semibold' : 'px-space-sm py-0.5 rounded hover:bg-surface-container text-on-surface font-label-sm text-label-sm transition-colors'"
+                               th:text="${i + 1}">1</a>
+                               
+                            <a th:href="@{/admin/phong-thi(page=${phongThiPage.number + 1})}"
+                               th:classappend="${phongThiPage.last} ? 'pointer-events-none opacity-40' : ''"
+                               class="p-1 rounded bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors">
+                                <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: FORM THÊM MỚI / SỬA (4 COLS) -->
+            <div class="xl:col-span-4 flex flex-col space-y-space-md">
+                <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col space-y-space-sm sticky top-24">
+                    <div class="flex items-center justify-between border-b border-surface-container pb-space-xs mb-space-xs">
+                        <div class="flex items-center gap-space-xs">
+                            <span class="material-symbols-outlined text-primary text-[22px]" id="formIcon">add_business</span>
+                            <h2 id="formTitle" class="font-headline-sm text-headline-sm text-on-surface font-bold">Thêm Phòng thi mới</h2>
+                        </div>
+                    </div>
+                    
+                    <form id="phongThiForm" th:action="@{/admin/phong-thi}" th:object="${phongThiDTO}" method="post" class="flex flex-col gap-space-md mt-2">
+                        <!-- Hidden inputs for Edit -->
+                        <input type="hidden" id="_method" name="_method" value="post" />
+                        <input type="hidden" id="formId" name="id" th:field="*{id}" />
+                        
+                        <div class="flex flex-col gap-space-2xs">
+                            <label for="tenPhong" class="font-label-sm text-label-sm font-semibold text-on-surface">Tên phòng định danh *</label>
+                            <input type="text" id="tenPhong" th:field="*{tenPhong}" class="px-space-sm py-2 rounded-lg bg-surface-container-low border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface transition-colors" placeholder="VD: B1-102" required>
+                            <span th:if="${#fields.hasErrors('tenPhong')}" th:errors="*{tenPhong}" class="text-error font-body-sm mt-1"></span>
+                        </div>
+                        
+                        <div class="flex flex-col gap-space-2xs">
+                            <label for="sucChua" class="font-label-sm text-label-sm font-semibold text-on-surface">Sức chứa tối đa (Thí sinh) *</label>
+                            <input type="number" id="sucChua" th:field="*{sucChua}" class="px-space-sm py-2 rounded-lg bg-surface-container-low border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface transition-colors" min="1" placeholder="VD: 40" required>
+                            <span th:if="${#fields.hasErrors('sucChua')}" th:errors="*{sucChua}" class="text-error font-body-sm mt-1"></span>
+                        </div>
+                        
+                        <!-- Helper note -->
+                        <div class="bg-surface-container p-space-sm rounded-lg flex items-start gap-space-xs mt-1">
+                            <span class="material-symbols-outlined text-outline text-[18px]">info</span>
+                            <span class="font-body-sm text-[12px] text-on-surface-variant leading-tight">Khi phân phòng, thuật toán sẽ dựa vào sức chứa này để tính toán số thí sinh tối đa được xếp vào phòng.</span>
+                        </div>
+
+                        <div class="flex gap-space-sm mt-space-sm pt-space-xs border-t border-surface-container">
+                            <button type="submit" id="btnSubmit" class="flex-1 bg-primary text-on-primary py-2 rounded-lg font-label-md font-semibold hover:bg-primary-container hover:text-on-primary-container shadow-sm transition-all active:scale-95">
+                                Lưu dữ liệu
+                            </button>
+                            <button type="button" id="btnCancel" onclick="resetForm()" class="hidden flex-1 bg-surface-container-high text-on-surface py-2 rounded-lg font-label-md font-semibold hover:bg-surface-container transition-all">
+                                Huỷ bỏ
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        function openEditModal(btn) {
+            var id = btn.getAttribute("data-id");
+            var ten = btn.getAttribute("data-ten");
+            var suc = btn.getAttribute("data-suc");
+            
+            document.getElementById("formTitle").innerText = "Sửa thông tin (ID: " + id + ")";
+            document.getElementById("formIcon").innerText = "edit_square";
+            
+            document.getElementById("formId").value = id;
+            document.getElementById("tenPhong").value = ten;
+            document.getElementById("sucChua").value = suc;
+            
+            // Change form action to PUT
+            document.getElementById("_method").value = "put";
+            document.getElementById("phongThiForm").action = "/admin/phong-thi/" + id;
+            
+            document.getElementById("btnSubmit").innerText = "Cập nhật";
+            document.getElementById("btnCancel").classList.remove("hidden");
+            
+            // Focus on tenPhong
+            document.getElementById("tenPhong").focus();
+        }
+
+        function resetForm() {
+            document.getElementById("formTitle").innerText = "Thêm Phòng thi mới";
+            document.getElementById("formIcon").innerText = "add_business";
+            
+            document.getElementById("formId").value = "";
+            document.getElementById("tenPhong").value = "";
+            document.getElementById("sucChua").value = "";
+            
+            document.getElementById("_method").value = "post";
+            document.getElementById("phongThiForm").action = "/admin/phong-thi";
+            
+            document.getElementById("btnSubmit").innerText = "Lưu dữ liệu";
+            document.getElementById("btnCancel").classList.add("hidden");
+        }
+        
+        // Auto-open edit mode if validation failed on an update
+        /*[[${showEditModalId} != null]]*/
+        var showEditId = /*[[${showEditModalId}]]*/ null;
+        if (showEditId) {
+            document.getElementById("formTitle").innerText = "Sửa thông tin (ID: " + showEditId + ")";
+            document.getElementById("formIcon").innerText = "edit_square";
+            document.getElementById("_method").value = "put";
+            document.getElementById("phongThiForm").action = "/admin/phong-thi/" + showEditId;
+            document.getElementById("btnSubmit").innerText = "Cập nhật";
+            document.getElementById("btnCancel").classList.remove("hidden");
+        }
+    </script>
+</div>
+</body>
+</html>

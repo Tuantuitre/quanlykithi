@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title>Thống Kê Kỳ Thi - Quản lý Kỳ thi</title>
+    <!-- Thêm CDN Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <div class="mb-6 flex items-center justify-between">
+        <div>
+            <h2 style="font-size:18px;font-weight:700;" class="mb-1">
+                Thống kê Kỳ thi: <span th:text="${kyThi.tenKyThi}" style="color:var(--primary-color);"></span>
+            </h2>
+            <div style="font-size:12px; color:var(--text-secondary);">
+                Từ <span th:text="${#temporals.format(kyThi.ngayBatDau, 'dd/MM/yyyy')}"></span>
+                đến <span th:text="${#temporals.format(kyThi.ngayKetThuc, 'dd/MM/yyyy')}"></span>
+            </div>
+        </div>
+        <div>
+            <a th:href="@{/admin/ky-thi}" class="btn btn-outline btn-sm">
+                Quay lại danh sách
+            </a>
+        </div>
+    </div>
+
+    <!-- Hàng thẻ số liệu -->
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px;">
+        <div class="section-card" style="padding: 24px; text-align: center;">
+            <div style="font-size:12px; font-weight:600; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.05em; margin-bottom: 8px;">Tổng số Ca Thi</div>
+            <div style="font-size:36px; font-weight:800; color:var(--text-main);" th:text="${thongKe.tongSoCaThi}">0</div>
+        </div>
+        <div class="section-card" style="padding: 24px; text-align: center;">
+            <div style="font-size:12px; font-weight:600; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.05em; margin-bottom: 8px;">Phòng thi đã xếp</div>
+            <div style="font-size:36px; font-weight:800; color:var(--text-main);" th:text="${thongKe.tongSoPhongThi}">0</div>
+        </div>
+        <div class="section-card" style="padding: 24px; text-align: center;">
+            <div style="font-size:12px; font-weight:600; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.05em; margin-bottom: 8px;">Tổng thí sinh</div>
+            <div style="font-size:36px; font-weight:800; color:var(--text-main);" th:text="${thongKe.tongSoThiSinh}">0</div>
+        </div>
+    </div>
+
+    <div class="section-card mb-6">
+        <h3 class="section-title">Thống kê Giám thị theo khối lượng công việc (Số ca thi)</h3>
+        <p style="font-size:13px; color:var(--text-secondary); margin-bottom: 16px;">
+            Giúp phát hiện sự phân bổ khối lượng không đồng đều giữa các giảng viên
+        </p>
+
+        <!-- Canvas để vẽ biểu đồ -->
+        <div style="width: 100%; height: 400px;">
+            <canvas id="giangVienChart"></canvas>
+        </div>
+    </div>
+    
+    <div class="section-card">
+        <h3 class="section-title">Chi tiết Giám thị</h3>
+        <div class="data-table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th style="width: 60px;">STT</th>
+                        <th>Mã GV</th>
+                        <th>Tên Giảng Viên</th>
+                        <th style="text-align: right;">Số ca coi thi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="gv, iter : ${thongKe.giamThiThongKes}">
+                        <td th:text="${iter.index + 1}"></td>
+                        <td class="font-mono" th:text="${gv.maGv}"></td>
+                        <td th:text="${gv.tenGv}"></td>
+                        <td style="text-align: right; font-weight: 700; color: var(--primary-color);" th:text="${gv.soCaCoiThi}"></td>
+                    </tr>
+                    <tr th:if="${thongKe.giamThiThongKes.isEmpty()}">
+                        <td colspan="4" class="text-center" style="padding:2rem;color:var(--text-muted);">
+                            Chưa có dữ liệu phân công giám thị cho kỳ thi này.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Script render biểu đồ với DTO được truyền vào model -->
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const listGiamThi = /*[[${thongKe.giamThiThongKes}]]*/ [];
+        
+        if (listGiamThi && listGiamThi.length > 0) {
+            const labels = listGiamThi.map(item => item.tenGv + ' (' + item.maGv + ')');
+            const data = listGiamThi.map(item => item.soCaCoiThi);
+            
+            const ctx = document.getElementById('giangVienChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Số ca coi thi',
+                        data: data,
+                        backgroundColor: 'rgba(84, 59, 219, 0.6)', // var(--primary-color) 60% opacity
+                        borderColor: 'rgba(84, 59, 219, 1)',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+        /*]]>*/
+    </script>
+</div>
+</body>
+</html>

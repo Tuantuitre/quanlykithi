@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title>Dashboard — Quản lý Kỳ thi</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="flex flex-col w-full gap-space-lg">
+        <!-- TOP CONTEXT BANNER & ACTION TOOLBAR -->
+        <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+            <div class="flex flex-col gap-space-2xs min-w-0">
+                <div class="flex items-center flex-wrap gap-space-xs">
+                    <span class="inline-flex items-center gap-1.5 px-space-xs py-0.5 rounded-full font-label-sm text-label-sm bg-secondary-container text-on-secondary-container font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+                        Đang hoạt động
+                    </span>
+                    <span class="font-data-tabular text-body-sm text-on-surface-variant flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[16px] text-outline">calendar_today</span>
+                        Năm học hiện tại
+                    </span>
+                    <span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container-high text-primary font-medium">
+                        Hệ thống Quản lý
+                    </span>
+                </div>
+                <div class="flex items-baseline gap-space-sm flex-wrap mt-1">
+                    <h1 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">
+                        Tổng quan Kỳ thi Tập trung
+                    </h1>
+                </div>
+            </div>
+            <!-- Quick Action Controls -->
+            <div class="flex items-center flex-wrap gap-space-xs shrink-0">
+                <button class="flex items-center gap-1.5 px-space-sm py-2 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high font-label-md text-label-md font-semibold transition-all">
+                    <span class="material-symbols-outlined text-[18px] text-primary">download</span>
+                    Xuất file &amp; Báo cáo
+                </button>
+                <a href="javascript:alert('Tính năng Import & Xếp tự động được tích hợp bên trong từng Ca thi. Vui lòng vào Danh sách Kỳ thi -> Môn thi -> Ca thi để sử dụng.')" class="flex items-center gap-1.5 px-space-sm py-2 rounded-lg bg-secondary text-on-secondary hover:opacity-95 font-label-md text-label-md font-semibold shadow-sm transition-all">
+                    <span class="material-symbols-outlined text-[18px]">bolt</span>
+                    Import &amp; Xếp tự động
+                </a>
+                <a th:href="@{/admin/ky-thi/tao-moi}" class="flex items-center gap-1.5 px-space-sm py-2 rounded-lg bg-primary-container text-on-primary hover:bg-primary transition-all font-label-md text-label-md font-semibold shadow-sm">
+                    <span class="material-symbols-outlined text-[18px]">add_circle</span>
+                    Tạo kỳ thi mới
+                </a>
+            </div>
+        </div>
+
+        <!-- KPI SUMMARY STRIP (5 CARDS) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-space-sm">
+            <!-- KPI 1 -->
+            <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-space-xs">
+                    <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Kỳ thi quản lý</span>
+                    <div class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-primary">
+                        <span class="material-symbols-outlined text-[18px]">assignment_turned_in</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-baseline gap-1.5">
+                        <span class="font-display-lg text-display-lg font-bold text-on-surface tracking-tight" th:text="${tongKyThi != null ? tongKyThi : 0}">0</span>
+                        <span class="font-label-md text-label-md text-outline">kỳ thi</span>
+                    </div>
+                    <div class="mt-1 flex items-center gap-2 text-body-sm font-data-tabular">
+                        <span class="text-secondary font-semibold"><span th:text="${dangToChuc != null ? dangToChuc : 0}">0</span> đang mở</span>
+                        <span class="text-outline">•</span>
+                        <span class="text-outline"><span th:text="${nhap != null ? nhap : 0}">0</span> nháp</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- KPI 2 -->
+            <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-space-xs">
+                    <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Tổng Ca Thi Đã Lập</span>
+                    <div class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-primary">
+                        <span class="material-symbols-outlined text-[18px]">schedule</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-baseline gap-1.5">
+                        <span class="font-display-lg text-display-lg font-bold text-on-surface tracking-tight">--</span>
+                        <span class="font-label-md text-label-md text-outline">ca thi</span>
+                    </div>
+                    <div class="mt-1 flex items-center gap-1 font-body-sm text-body-sm text-secondary font-medium">
+                        <span class="material-symbols-outlined text-[14px]">today</span>
+                        <span>Đang chờ dữ liệu Phase 2</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- KPI 3 -->
+            <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-space-xs">
+                    <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Lượt thí sinh</span>
+                    <div class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-primary">
+                        <span class="material-symbols-outlined text-[18px]">groups</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-baseline gap-1.5">
+                        <span class="font-display-lg text-display-lg font-bold text-on-surface tracking-tight">--</span>
+                        <span class="font-label-md text-label-md text-outline">lượt</span>
+                    </div>
+                    <div class="mt-1 flex items-center gap-1 text-body-sm font-data-tabular">
+                        <span class="inline-block w-2 h-2 rounded-full bg-secondary"></span>
+                        <span class="text-on-surface font-semibold">Chờ chạy thuật toán</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- KPI 4 -->
+            <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-space-xs">
+                    <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Phòng thi mở</span>
+                    <div class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-primary">
+                        <span class="material-symbols-outlined text-[18px]">meeting_room</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-baseline gap-1.5">
+                        <span class="font-display-lg text-display-lg font-bold text-on-surface tracking-tight">--</span>
+                        <span class="font-label-md text-label-md text-outline">phòng/ngày</span>
+                    </div>
+                    <div class="mt-1 flex items-center gap-1 text-body-sm font-data-tabular">
+                        <span class="text-primary font-semibold">--%</span>
+                        <span class="text-outline">công suất</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- KPI 5 -->
+            <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-space-xs">
+                    <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Cán bộ coi thi</span>
+                    <div class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-primary">
+                        <span class="material-symbols-outlined text-[18px]">how_to_reg</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-baseline gap-1.5">
+                        <span class="font-display-lg text-display-lg font-bold text-on-surface tracking-tight">--/--</span>
+                        <span class="font-label-md text-label-md text-outline">lượt</span>
+                    </div>
+                    <div class="mt-1 flex items-center gap-1 text-body-sm font-data-tabular text-secondary font-semibold">
+                        <span class="material-symbols-outlined text-[15px]">verified</span>
+                        <span>Đang chờ dữ liệu phân công</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg">
+            <!-- LEFT PANEL: KY THI GAN DAY (8 COLS) -->
+            <div class="xl:col-span-8 flex flex-col gap-space-md">
+                <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md h-full">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm border-b pb-2">
+                        <div>
+                            <h2 class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight">Kỳ thi gần đây</h2>
+                            <span class="font-body-sm text-body-sm text-outline">Dữ liệu thực tế từ Database</span>
+                        </div>
+                        <div class="flex items-center gap-space-xs flex-wrap">
+                            <a th:href="@{/admin/ky-thi}" class="flex items-center gap-1.5 px-space-sm py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface transition-all font-label-md text-label-md font-semibold">
+                                Xem tất cả
+                            </a>
+                        </div>
+                    </div>
+              
+                    <!-- Data Table Container -->
+                    <div class="overflow-x-auto w-full">
+                        <table class="w-full text-left font-body-md text-body-md">
+                            <thead>
+                                <tr class="bg-surface-container-low text-outline font-label-sm text-label-sm uppercase tracking-wider">
+                                    <th class="py-space-xs px-space-sm rounded-l-lg">Tên kỳ thi</th>
+                                    <th class="py-space-xs px-space-sm">Thời gian</th>
+                                    <th class="py-space-xs px-space-sm">Trạng thái</th>
+                                    <th class="py-space-xs px-space-sm text-right rounded-r-lg">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y-0 font-body-md">
+                                <tr th:each="kt : ${kyThiGanDay}" class="hover:bg-surface-container-low/50 transition-colors">
+                                    <td class="py-space-sm px-space-sm">
+                                        <span class="font-headline-sm text-headline-sm font-semibold text-primary" th:text="${kt.tenKyThi}">Tên kỳ thi</span>
+                                    </td>
+                                    <td class="py-space-sm px-space-sm font-data-tabular">
+                                        <div class="flex flex-col">
+                                            <span class="text-on-surface" th:text="${#temporals.format(kt.ngayBatDau, 'dd/MM/yyyy')} + ' - ' + ${#temporals.format(kt.ngayKetThuc, 'dd/MM/yyyy')}">15/12 - 30/12</span>
+                                        </div>
+                                    </td>
+                                    <td class="py-space-sm px-space-sm">
+                                        <span th:switch="${kt.trangThai.name()}">
+                                            <span th:case="'NHAP'" class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded-full font-label-sm text-label-sm bg-surface-container text-on-surface-variant font-medium">Nháp</span>
+                                            <span th:case="'DANG_TO_CHUC'" class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded-full font-label-sm text-label-sm bg-secondary-container text-on-secondary-container font-semibold">Đang tổ chức</span>
+                                            <span th:case="'DA_KET_THUC'" class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded-full font-label-sm text-label-sm bg-surface-container text-outline font-medium">Đã kết thúc</span>
+                                        </span>
+                                    </td>
+                                    <td class="py-space-sm px-space-sm text-right">
+                                        <a th:href="@{'/admin/ky-thi/' + ${kt.id} + '/thong-ke'}" class="p-1 text-on-surface-variant hover:text-primary rounded hover:bg-surface-container font-label-md text-label-md" title="Thống kê">
+                                            Thống kê
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(kyThiGanDay)}">
+                                    <td colspan="4" class="py-space-lg text-center text-outline">
+                                        Chưa có kỳ thi nào. <a th:href="@{/admin/ky-thi/tao-moi}" class="text-primary hover:underline">Tạo kỳ thi đầu tiên</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: THONG BAO & EMERGENCY -->
+            <div class="xl:col-span-4 flex flex-col gap-space-md">
+                <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm">
+                    <div class="flex items-center justify-between border-b-0 pb-1">
+                        <div class="flex items-center gap-space-xs">
+                            <span class="material-symbols-outlined text-secondary text-[22px]">health_and_safety</span>
+                            <span class="font-headline-sm text-headline-sm font-bold text-on-surface">Cảnh báo hệ thống</span>
+                        </div>
+                    </div>
+                    <p class="font-body-sm text-body-sm text-on-surface-variant">
+                        Tính năng kiểm tra xung đột tự động sẽ được kích hoạt ở Phase 2 (Phân công lịch thi).
+                    </p>
+                    <div class="p-space-xs bg-surface-container-low rounded-lg flex items-start gap-space-xs">
+                        <span class="material-symbols-outlined text-outline text-[18px] shrink-0 mt-0.5">info</span>
+                        <div class="flex flex-col">
+                            <span class="font-label-md text-label-md font-semibold text-on-surface">Chờ dữ liệu</span>
+                            <span class="font-body-sm text-body-sm text-outline leading-tight mt-0.5">
+                                Các thuật toán báo cáo trùng lịch và kiểm tra sẽ hiển thị tại đây sau khi bạn tải lên danh sách sinh viên.
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-primary-container text-on-primary rounded-xl p-space-md shadow-sm flex flex-col gap-space-xs">
+                    <div class="flex items-center gap-space-xs">
+                        <span class="material-symbols-outlined text-[20px] text-secondary-fixed">support_agent</span>
+                        <span class="font-label-md text-label-md font-bold uppercase tracking-wider">Trực ban Hội đồng Thi</span>
+                    </div>
+                    <div class="flex items-baseline justify-between mt-1">
+                        <span class="font-headline-lg text-headline-lg font-bold font-data-tabular">024.3754.7899</span>
+                        <span class="font-label-sm text-label-sm bg-on-primary/10 px-2 py-0.5 rounded text-on-primary font-medium">Nội bộ: 102</span>
+                    </div>
+                    <p class="font-body-sm text-body-sm text-on-primary/80 mt-0.5 leading-relaxed">
+                        Tổ Thư ký &amp; Kỹ thuật mạng túc trực 24/7 tại Phòng Hội đồng P.105 Tòa Nhà Điều Hành.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
