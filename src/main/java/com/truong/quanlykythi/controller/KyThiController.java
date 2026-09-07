@@ -25,9 +25,19 @@ public class KyThiController {
     }
 
     @GetMapping
-    public String listKyThi(@RequestParam(defaultValue = "0") int page, Model model) {
+    public String listKyThi(@RequestParam(defaultValue = "0") int page, 
+                            @RequestParam(required = false) String keyword,
+                            Model model) {
         Pageable pageable = PageRequest.of(page, 10);
-        Page<KyThi> kyThiPage = kyThiService.findAll(pageable);
+        Page<KyThi> kyThiPage;
+        
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            kyThiPage = kyThiService.search(keyword, pageable);
+            model.addAttribute("keyword", keyword);
+        } else {
+            kyThiPage = kyThiService.findAll(pageable);
+        }
+        
         model.addAttribute("kyThiPage", kyThiPage);
         model.addAttribute("currentPage", page);
         return "admin/ky-thi/list";
@@ -48,54 +58,40 @@ public class KyThiController {
         }
         try {
             kyThiService.save(kyThiDTO);
-            redirectAttributes.addFlashAttribute("successMessage", "Tạo kỳ thi thành công!");
-            return "redirect:/admin/ky-thi";
+            redirectAttributes.addFlashAttribute("successMsg", "Lưu kỳ thi thành công!");
         } catch (Exception e) {
-            result.rejectValue("globalError", "error.kyThi", e.getMessage());
-            return "admin/ky-thi/form";
+            redirectAttributes.addFlashAttribute("errorMsg", "Có lỗi xảy ra: " + e.getMessage());
         }
+        return "redirect:/admin/ky-thi";
     }
 
-    @GetMapping("/{id}/chinh-sua")
-    public String editForm(@PathVariable Long id, Model model) {
-        KyThi kyThi = kyThiService.findById(id);
-        KyThiDTO dto = new KyThiDTO();
-        dto.setId(kyThi.getId());
-        dto.setTenKyThi(kyThi.getTenKyThi());
-        dto.setNgayBatDau(kyThi.getNgayBatDau());
-        dto.setNgayKetThuc(kyThi.getNgayKetThuc());
-        dto.setMoTa(kyThi.getMoTa());
-        dto.setTrangThai(kyThi.getTrangThai());
-        model.addAttribute("kyThi", dto);
-        return "admin/ky-thi/form";
-    }
-
-    @PutMapping("/{id}")
-    public String updateKyThi(@PathVariable Long id,
-                              @Valid @ModelAttribute("kyThi") KyThiDTO kyThiDTO,
-                              BindingResult result,
-                              RedirectAttributes redirectAttributes) {
-        kyThiDTO.setId(id);
-        if (result.hasErrors()) {
-            return "admin/ky-thi/form";
-        }
+    @GetMapping("/{id}/edit")
+    public String editForm(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
         try {
-            kyThiService.save(kyThiDTO);
-            redirectAttributes.addFlashAttribute("successMessage", "Cập nhật kỳ thi thành công!");
-            return "redirect:/admin/ky-thi";
-        } catch (Exception e) {
-            result.rejectValue("globalError", "error.kyThi", e.getMessage());
+            KyThi kyThi = kyThiService.findById(id);
+            KyThiDTO dto = new KyThiDTO();
+            dto.setId(kyThi.getId());
+            dto.setTenKyThi(kyThi.getTenKyThi());
+            dto.setNgayBatDau(kyThi.getNgayBatDau());
+            dto.setNgayKetThuc(kyThi.getNgayKetThuc());
+            dto.setMoTa(kyThi.getMoTa());
+            dto.setTrangThai(kyThi.getTrangThai());
+            
+            model.addAttribute("kyThi", dto);
             return "admin/ky-thi/form";
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMsg", "Không tìm thấy kỳ thi!");
+            return "redirect:/admin/ky-thi";
         }
     }
 
-    @PostMapping("/{id}/xoa")
+    @GetMapping("/{id}/delete")
     public String deleteKyThi(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
-            kyThiService.delete(id);
-            redirectAttributes.addFlashAttribute("successMessage", "Xoá kỳ thi thành công!");
+            kyThiService.deleteById(id);
+            redirectAttributes.addFlashAttribute("successMsg", "Xóa kỳ thi thành công!");
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            redirectAttributes.addFlashAttribute("errorMsg", "Không thể xóa kỳ thi đang có dữ liệu liên quan!");
         }
         return "redirect:/admin/ky-thi";
     }

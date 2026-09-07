@@ -81,12 +81,12 @@
                 </div>
                 <div>
                     <div class="flex items-baseline gap-1.5">
-                        <span class="font-display-lg text-display-lg font-bold text-on-surface tracking-tight">--</span>
+                        <span class="font-display-lg text-display-lg font-bold text-on-surface tracking-tight" th:text="${tongCaThi != null ? tongCaThi : 0}">0</span>
                         <span class="font-label-md text-label-md text-outline">ca thi</span>
                     </div>
                     <div class="mt-1 flex items-center gap-1 font-body-sm text-body-sm text-secondary font-medium">
                         <span class="material-symbols-outlined text-[14px]">today</span>
-                        <span>Đang chờ dữ liệu Phase 2</span>
+                        <span>Đã lập lịch</span>
                     </div>
                 </div>
             </div>
@@ -101,12 +101,12 @@
                 </div>
                 <div>
                     <div class="flex items-baseline gap-1.5">
-                        <span class="font-display-lg text-display-lg font-bold text-on-surface tracking-tight">--</span>
-                        <span class="font-label-md text-label-md text-outline">lượt</span>
+                        <span class="font-display-lg text-display-lg font-bold text-on-surface tracking-tight" th:text="${tongThiSinh != null ? tongThiSinh : 0}">0</span>
+                        <span class="font-label-md text-label-md text-outline">thí sinh</span>
                     </div>
                     <div class="mt-1 flex items-center gap-1 text-body-sm font-data-tabular">
                         <span class="inline-block w-2 h-2 rounded-full bg-secondary"></span>
-                        <span class="text-on-surface font-semibold">Chờ chạy thuật toán</span>
+                        <span class="text-on-surface font-semibold">Tổng số thí sinh</span>
                     </div>
                 </div>
             </div>
@@ -121,12 +121,12 @@
                 </div>
                 <div>
                     <div class="flex items-baseline gap-1.5">
-                        <span class="font-display-lg text-display-lg font-bold text-on-surface tracking-tight">--</span>
-                        <span class="font-label-md text-label-md text-outline">phòng/ngày</span>
+                        <span class="font-display-lg text-display-lg font-bold text-on-surface tracking-tight" th:text="${tongPhongThi != null ? tongPhongThi : 0}">0</span>
+                        <span class="font-label-md text-label-md text-outline">phòng thi</span>
                     </div>
                     <div class="mt-1 flex items-center gap-1 text-body-sm font-data-tabular">
-                        <span class="text-primary font-semibold">--%</span>
-                        <span class="text-outline">công suất</span>
+                        <span class="text-primary font-semibold">Tổng số</span>
+                        <span class="text-outline">phòng thi</span>
                     </div>
                 </div>
             </div>
@@ -141,12 +141,12 @@
                 </div>
                 <div>
                     <div class="flex items-baseline gap-1.5">
-                        <span class="font-display-lg text-display-lg font-bold text-on-surface tracking-tight">--/--</span>
+                        <span class="font-display-lg text-display-lg font-bold text-on-surface tracking-tight" th:text="${tongPhanCong + '/' + tongGiangVien}">0/0</span>
                         <span class="font-label-md text-label-md text-outline">lượt</span>
                     </div>
                     <div class="mt-1 flex items-center gap-1 text-body-sm font-data-tabular text-secondary font-semibold">
                         <span class="material-symbols-outlined text-[15px]">verified</span>
-                        <span>Đang chờ dữ liệu phân công</span>
+                        <span>Lượt phân công / Tổng cán bộ</span>
                     </div>
                 </div>
             </div>

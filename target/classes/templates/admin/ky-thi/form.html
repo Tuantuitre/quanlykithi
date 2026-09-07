@@ -28,83 +28,65 @@
             </a>
         </div>
 
-        <div class="max-w-2xl bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
-            <!-- Form Header -->
-            <div class="bg-surface-container-low/50 px-space-md py-space-sm border-b border-surface-container flex items-center gap-space-xs">
-                <span class="material-symbols-outlined text-secondary" th:text="${kyThi.id != null ? 'edit_document' : 'add_circle'}">edit</span>
-                <span class="font-headline-sm text-headline-sm font-bold text-on-surface">Điền thông tin kỳ thi</span>
-            </div>
-
-            <!-- Create: POST /admin/ky-thi -->
-            <!-- Update: POST /admin/ky-thi/{id} with _method=PUT -->
-            <form th:action="${kyThi.id != null ? '/admin/ky-thi/' + kyThi.id : '/admin/ky-thi'}"
-                  method="post" id="ky-thi-form" class="p-space-lg flex flex-col gap-space-md">
+        <div class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm border border-outline-variant/30 max-w-3xl">
+            <form th:action="@{/admin/ky-thi}" th:object="${kyThi}" method="post" class="flex flex-col gap-space-lg">
+                <input type="hidden" th:field="*{id}" />
                 
-                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                <input th:if="${kyThi.id != null}" type="hidden" name="_method" value="PUT"/>
-
-                <!-- Error Messages (BindingResult) -->
-                <div th:if="${#fields.hasErrors('*')}" class="bg-error-container text-on-error-container p-space-sm rounded-lg font-body-sm mb-2 flex flex-col gap-1">
-                    <div class="font-bold flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">error</span> Có lỗi xảy ra:</div>
-                    <ul class="list-disc list-inside">
-                        <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
-                    </ul>
+                <!-- Hiển thị lỗi chung -->
+                <div th:if="${#fields.hasGlobalErrors()}" class="p-space-sm bg-error-container text-on-error-container rounded-lg mb-4">
+                    <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
                 </div>
-
-                <!-- Tên kỳ thi -->
-                <div class="flex flex-col gap-space-2xs">
-                    <label class="font-label-md text-label-md font-semibold text-on-surface" for="tenKyThi">
-                        Tên đợt thi <span class="text-error">*</span>
-                    </label>
-                    <input id="tenKyThi" type="text" name="tenKyThi" class="px-space-sm py-2.5 rounded-lg bg-surface-container-low border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface transition-colors shadow-inner"
-                           placeholder="VD: Thi cuối kỳ HK1 2026-2027"
-                           th:value="${kyThi.tenKyThi}" required/>
+                
+                <div>
+                    <label for="tenKyThi" class="block text-sm font-medium text-on-surface mb-2">Tên kỳ thi <span class="text-error">*</span></label>
+                    <input type="text" id="tenKyThi" th:field="*{tenKyThi}" required
+                           placeholder="Nhập tên kỳ thi (VD: Kỳ thi cuối kỳ I năm 2026-2027)"
+                           class="w-full px-4 py-2 bg-surface rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary/20 focus:border-primary text-on-surface">
+                    <p th:if="${#fields.hasErrors('tenKyThi')}" th:errors="*{tenKyThi}" class="mt-1 text-sm text-error"></p>
                 </div>
-
-                <!-- Ngày bắt đầu & kết thúc -->
+                
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
-                    <div class="flex flex-col gap-space-2xs">
-                        <label class="font-label-md text-label-md font-semibold text-on-surface" for="ngayBatDau">
-                            Ngày bắt đầu <span class="text-error">*</span>
-                        </label>
-                        <input id="ngayBatDau" type="date" name="ngayBatDau" class="px-space-sm py-2.5 rounded-lg bg-surface-container-low border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface transition-colors shadow-inner"
-                               th:value="${kyThi.ngayBatDau}" required/>
+                    <div>
+                        <label for="ngayBatDau" class="block text-sm font-medium text-on-surface mb-2">Ngày bắt đầu <span class="text-error">*</span></label>
+                        <input type="date" id="ngayBatDau" th:field="*{ngayBatDau}" required
+                               class="w-full px-4 py-2 bg-surface rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary/20 focus:border-primary text-on-surface">
+                        <p th:if="${#fields.hasErrors('ngayBatDau')}" th:errors="*{ngayBatDau}" class="mt-1 text-sm text-error"></p>
                     </div>
                     
-                    <div class="flex flex-col gap-space-2xs">
-                        <label class="font-label-md text-label-md font-semibold text-on-surface" for="ngayKetThuc">
-                            Ngày kết thúc <span class="text-error">*</span>
-                        </label>
-                        <input id="ngayKetThuc" type="date" name="ngayKetThuc" class="px-space-sm py-2.5 rounded-lg bg-surface-container-low border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface transition-colors shadow-inner"
-                               th:value="${kyThi.ngayKetThuc}" required/>
+                    <div>
+                        <label for="ngayKetThuc" class="block text-sm font-medium text-on-surface mb-2">Ngày kết thúc <span class="text-error">*</span></label>
+                        <input type="date" id="ngayKetThuc" th:field="*{ngayKetThuc}" required
+                               class="w-full px-4 py-2 bg-surface rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary/20 focus:border-primary text-on-surface">
+                        <p th:if="${#fields.hasErrors('ngayKetThuc')}" th:errors="*{ngayKetThuc}" class="mt-1 text-sm text-error"></p>
                     </div>
                 </div>
-                <div class="bg-surface-container p-space-sm rounded-lg flex items-start gap-space-xs mt-[-8px]">
-                    <span class="material-symbols-outlined text-secondary text-[18px]">calendar_month</span>
-                    <span class="font-body-sm text-[12px] text-on-surface-variant leading-tight">Thời gian tổ chức sẽ quyết định khoảng thời gian mà các môn thi, ca thi có thể được lên lịch.</span>
+                
+                <div>
+                    <label for="trangThai" class="block text-sm font-medium text-on-surface mb-2">Trạng thái</label>
+                    <select id="trangThai" th:field="*{trangThai}"
+                            class="w-full px-4 py-2 bg-surface rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary/20 focus:border-primary text-on-surface">
+                        <option value="NHAP">Bản nháp</option>
+                        <option value="DANG_TO_CHUC">Đang tổ chức</option>
+                        <option value="DA_KET_THUC">Đã kết thúc</option>
+                    </select>
                 </div>
-
-                <!-- Mô tả -->
-                <div class="flex flex-col gap-space-2xs mt-2">
-                    <label class="font-label-md text-label-md font-semibold text-on-surface" for="moTa">
-                        Mô tả (Tuỳ chọn)
-                    </label>
-                    <textarea id="moTa" name="moTa" class="px-space-sm py-2.5 rounded-lg bg-surface-container-low border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface transition-colors shadow-inner min-h-[100px]"
-                              placeholder="Ghi chú bổ sung..."
-                              th:text="${kyThi.moTa}"></textarea>
+                
+                <div>
+                    <label for="moTa" class="block text-sm font-medium text-on-surface mb-2">Mô tả thêm</label>
+                    <textarea id="moTa" th:field="*{moTa}" rows="4"
+                              placeholder="Ghi chú hoặc mô tả về đợt thi..."
+                              class="w-full px-4 py-2 bg-surface rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary/20 focus:border-primary text-on-surface"></textarea>
+                    <p th:if="${#fields.hasErrors('moTa')}" th:errors="*{moTa}" class="mt-1 text-sm text-error"></p>
                 </div>
-
-                <!-- Actions -->
-                <div class="flex gap-space-sm mt-space-md pt-space-md border-t border-surface-container">
-                    <button type="submit" class="px-space-lg py-2.5 bg-primary text-on-primary rounded-lg font-label-md font-semibold hover:bg-primary-container hover:text-on-primary-container transition-colors shadow-sm flex items-center gap-2" id="btn-submit-form">
-                        <span class="material-symbols-outlined text-[18px]">save</span>
-                        <span th:text="${kyThi.id != null ? 'Lưu thay đổi' : 'Tạo mới kỳ thi'}">Lưu</span>
+                
+                <div class="flex items-center gap-space-sm pt-space-md border-t border-outline-variant/30">
+                    <button type="submit" class="px-space-lg py-2.5 bg-primary text-on-primary font-semibold rounded-lg hover:opacity-90 transition-opacity">
+                        <span th:text="${kyThi.id != null ? 'Lưu thay đổi' : 'Tạo kỳ thi'}">Lưu</span>
                     </button>
-                    <a th:href="@{/admin/ky-thi}" class="px-space-md py-2.5 bg-surface-container-high hover:bg-surface-container-highest text-on-surface rounded-lg font-label-md font-semibold transition-colors">
-                        Huỷ bỏ
+                    <a th:href="@{/admin/ky-thi}" class="px-space-lg py-2.5 bg-surface-container text-on-surface-variant font-semibold rounded-lg hover:bg-surface-container-high transition-colors">
+                        Hủy
                     </a>
                 </div>
-
             </form>
         </div>
     </div>

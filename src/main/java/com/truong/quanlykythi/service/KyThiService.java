@@ -24,6 +24,13 @@ public class KyThiService {
     public Page<KyThi> findAll(Pageable pageable) {
         return kyThiRepository.findAll(pageable);
     }
+    
+    public Page<KyThi> search(String keyword, Pageable pageable) {
+        if (keyword == null || keyword.trim().isEmpty()) {
+            return kyThiRepository.findAll(pageable);
+        }
+        return kyThiRepository.findByTenKyThiContainingIgnoreCase(keyword.trim(), pageable);
+    }
 
     public KyThi findById(Long id) {
         return kyThiRepository.findById(id)
@@ -31,36 +38,23 @@ public class KyThiService {
     }
 
     public void save(KyThiDTO dto) {
-        if (dto.getNgayKetThuc().isBefore(dto.getNgayBatDau())) {
-            throw new BusinessException("Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu!");
-        }
-
         KyThi kyThi;
         if (dto.getId() != null) {
             kyThi = findById(dto.getId());
-            if (kyThi.getTrangThai() != KyThi.TrangThai.NHAP) {
-                // Technically, you might allow updates if it's not DA_KET_THUC, but based on specs:
-                // "Không được sửa/xoá kỳ thi đã có thí sinh gán vào (chỉ được sửa khi trangThai = NHAP)"
-                throw new BusinessException("Chỉ có thể sửa thông tin kỳ thi ở trạng thái NHÁP!");
-            }
         } else {
             kyThi = new KyThi();
-            kyThi.setTrangThai(KyThi.TrangThai.NHAP);
         }
 
         kyThi.setTenKyThi(dto.getTenKyThi());
         kyThi.setNgayBatDau(dto.getNgayBatDau());
         kyThi.setNgayKetThuc(dto.getNgayKetThuc());
         kyThi.setMoTa(dto.getMoTa());
+        kyThi.setTrangThai(dto.getTrangThai() != null ? dto.getTrangThai() : KyThi.TrangThai.NHAP);
 
         kyThiRepository.save(kyThi);
     }
 
-    public void delete(Long id) {
-        KyThi kyThi = findById(id);
-        if (kyThi.getTrangThai() != KyThi.TrangThai.NHAP) {
-            throw new BusinessException("Chỉ có thể xoá kỳ thi ở trạng thái NHÁP!");
-        }
-        kyThiRepository.delete(kyThi);
+    public void deleteById(Long id) {
+        kyThiRepository.deleteById(id);
     }
 }
