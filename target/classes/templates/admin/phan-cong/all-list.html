@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title>Phân công giám thị tổng thể</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="flex flex-col w-full gap-space-lg">
+
+        <!-- Header & Breadcrumb -->
+        <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+            <div class="flex flex-col gap-space-2xs">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-outline font-label-md">Xử lý nghiệp vụ</span>
+                    <span class="text-outline">/</span>
+                    <span class="font-label-md font-semibold text-on-surface">Phân công giám thị</span>
+                </div>
+                <h1 class="font-display-sm text-display-sm font-semibold text-on-surface">
+                    Phân công giám thị
+                </h1>
+                <p class="text-on-surface-variant font-body-md mt-1">Danh sách các ca thi và trạng thái phân công giảng viên coi thi.</p>
+            </div>
+            
+            <div class="flex gap-space-sm items-center">
+                <form action="/admin/phan-cong/all" method="get" class="relative">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+                    <input type="text" name="keyword" th:value="${keyword}" placeholder="Tìm kiếm ca thi, môn thi..." 
+                           class="pl-10 pr-4 py-2 bg-surface-container-low border border-outline-variant/30 rounded-full focus:outline-none focus:ring-2 focus:ring-primary/20 w-64 text-sm">
+                    <button type="submit" class="hidden">Tìm</button>
+                </form>
+            </div>
+        </div>
+
+        <div th:if="${caThiPage.totalElements == 0}" class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm border border-outline-variant/30 text-center flex flex-col items-center justify-center py-20">
+            <span class="material-symbols-outlined text-[64px] text-outline-variant/50 mb-4">how_to_reg</span>
+            <h3 class="font-title-lg font-semibold text-on-surface mb-2">Chưa có phân công giám thị nào</h3>
+            <p class="text-on-surface-variant max-w-md">Hiện tại chưa có ca thi nào cần phân công giám thị hoặc không tìm thấy kết quả phù hợp.</p>
+        </div>
+
+        <div th:if="${caThiPage.totalElements > 0}" class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-outline-variant/30 bg-surface-container-low/50">
+                            <th class="py-space-sm px-space-md font-label-md text-on-surface-variant uppercase tracking-wider font-semibold">Ca Thi</th>
+                            <th class="py-space-sm px-space-md font-label-md text-on-surface-variant uppercase tracking-wider font-semibold">Môn Thi</th>
+                            <th class="py-space-sm px-space-md font-label-md text-on-surface-variant uppercase tracking-wider font-semibold">Ngày Thi</th>
+                            <th class="py-space-sm px-space-md font-label-md text-on-surface-variant uppercase tracking-wider font-semibold">Thời Gian</th>
+                            <th class="py-space-sm px-space-md font-label-md text-on-surface-variant uppercase tracking-wider font-semibold">Phòng Thi</th>
+                            <th class="py-space-sm px-space-md font-label-md text-on-surface-variant uppercase tracking-wider font-semibold text-center">Trạng Thái</th>
+                            <th class="py-space-sm px-space-md font-label-md text-on-surface-variant uppercase tracking-wider font-semibold text-right">Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="caThi : ${caThiPage.content}" class="border-b border-outline-variant/20 hover:bg-surface-container-lowest transition-colors">
+                            <td class="py-space-md px-space-md font-medium text-on-surface" th:text="${caThi.id}"></td>
+                            <td class="py-space-md px-space-md text-primary font-medium" th:text="${caThi.kyThiMonThi.monThi.tenMon}"></td>
+                            <td class="py-space-md px-space-md text-on-surface font-medium" th:text="${#temporals.format(caThi.kyThiMonThi.ngayThi, 'dd/MM/yyyy')}"></td>
+                            <td class="py-space-md px-space-md text-on-surface-variant">
+                                <span th:text="${#temporals.format(caThi.gioBatDau, 'HH:mm')} + ' - ' + ${#temporals.format(caThi.gioKetThuc, 'HH:mm')}"></span>
+                            </td>
+                            <td class="py-space-md px-space-md text-on-surface font-medium">
+                                <span th:text="${caThi.trangThai.name()}"></span>
+                            </td>
+                            <td class="py-space-md px-space-md text-center">
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-secondary-container text-on-secondary-container text-xs font-semibold">Chờ phân công</span>
+                            </td>
+                            <td class="py-space-md px-space-md text-right">
+                                <a th:href="@{/admin/ky-thi-mon-thi/{id}/ca-thi(id=${caThi.kyThiMonThi.id})}" 
+                                   class="inline-flex items-center gap-1 text-sm font-medium text-primary hover:text-primary-container transition-colors">
+                                    <span class="material-symbols-outlined text-[18px]">edit</span>
+                                    Phân công
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-space-lg flex items-center justify-between border-t border-outline-variant/30 pt-space-md" th:if="${caThiPage.totalPages > 1}">
+                <div class="text-sm text-on-surface-variant">
+                    Hiển thị <span class="font-medium text-on-surface" th:text="${caThiPage.number * caThiPage.size + 1}"></span>
+                    đến <span class="font-medium text-on-surface" th:text="${(caThiPage.number + 1) * caThiPage.size < caThiPage.totalElements ? (caThiPage.number + 1) * caThiPage.size : caThiPage.totalElements}"></span>
+                    trong số <span class="font-medium text-on-surface" th:text="${caThiPage.totalElements}"></span>
+                </div>
+                
+                <div class="flex items-center gap-1">
+                    <a th:if="${caThiPage.hasPrevious()}" 
+                       th:href="@{/admin/phan-cong/all(page=${caThiPage.number - 1}, keyword=${keyword})}" 
+                       class="w-8 h-8 flex items-center justify-center rounded-lg border border-outline-variant hover:bg-surface-container text-on-surface">
+                        <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+                    </a>
+                    
+                    <th:block th:each="i : ${#numbers.sequence(0, caThiPage.totalPages - 1)}">
+                        <a th:href="@{/admin/phan-cong/all(page=${i}, keyword=${keyword})}"
+                           th:text="${i + 1}"
+                           th:class="${i == caThiPage.number ? 'w-8 h-8 flex items-center justify-center rounded-lg bg-primary text-on-primary font-medium' : 'w-8 h-8 flex items-center justify-center rounded-lg border border-outline-variant hover:bg-surface-container text-on-surface'}">
+                        </a>
+                    </th:block>
+                    
+                    <a th:if="${caThiPage.hasNext()}" 
+                       th:href="@{/admin/phan-cong/all(page=${caThiPage.number + 1}, keyword=${keyword})}" 
+                       class="w-8 h-8 flex items-center justify-center rounded-lg border border-outline-variant hover:bg-surface-container text-on-surface">
+                        <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

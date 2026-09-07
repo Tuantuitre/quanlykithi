@@ -18,6 +18,17 @@ import java.util.List;
 @Controller
 @RequestMapping("/admin")
 public class PhanCongCoiThiController {
+    // ===================== DANH SÁCH PHÂN CÔNG TỔNG =====================
+    @GetMapping("/phan-cong/all")
+    public String listAllPhanCong(@RequestParam(defaultValue = "0") int page,
+                                  @RequestParam(defaultValue = "20") int size, Model model) {
+        org.springframework.data.domain.Page<com.truong.quanlykythi.entity.CaThi> caThiPage = caThiRepository.findAll(org.springframework.data.domain.PageRequest.of(page, size, org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "kyThiMonThi.ngayThi")));
+        model.addAttribute("caThiPage", caThiPage);
+        model.addAttribute("activeMenu", "phan-cong");
+        return "admin/phan-cong/all-list";
+    }
+
+
 
     private final PhanCongCoiThiService phanCongCoiThiService;
     private final CaThiRepository caThiRepository;

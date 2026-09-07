@@ -1,4 +1,4 @@
-﻿package com.truong.quanlykythi.controller;
+package com.truong.quanlykythi.controller;
 
 import com.truong.quanlykythi.dto.ThiSinhDTO;
 import com.truong.quanlykythi.entity.CaThi;

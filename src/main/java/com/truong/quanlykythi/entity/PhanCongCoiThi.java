@@ -1,4 +1,4 @@
-﻿package com.truong.quanlykythi.entity;
+package com.truong.quanlykythi.entity;
 
 import jakarta.persistence.*;
 import lombok.*;

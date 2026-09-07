@@ -32,6 +32,11 @@ public class PhanCongCoiThiService {
         this.phongThiRepository = phongThiRepository;
     }
 
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public org.springframework.data.domain.Page<PhanCongCoiThi> findAll(org.springframework.data.domain.Pageable pageable) {
+        return phanCongCoiThiRepository.findAll(pageable);
+    }
+    
     public List<PhanCongCoiThi> getPhanCongByCaThi(Long caThiId) {
         return phanCongCoiThiRepository.findByCaThiId(caThiId);
     }
@@ -42,8 +47,8 @@ public class PhanCongCoiThiService {
         PhongThi phongThi = phongThiRepository.findById(phongThiId).orElseThrow();
         GiangVien giangVien = giangVienRepository.findById(giangVienId).orElseThrow();
 
-        // Kiểm tra xem phòng/ca thi đó đã có vai trò này chưa?
-        // (Nếu cần có thể thêm logic validation ở đây)
+        // Kiá»ƒm tra xem phÃ²ng/ca thi Ä‘Ã³ Ä‘Ã£ cÃ³ vai trÃ² nÃ y chÆ°a?
+        // (Náº¿u cáº§n cÃ³ thá»ƒ thÃªm logic validation á»Ÿ Ä‘Ã¢y)
         
         PhanCongCoiThi pc = new PhanCongCoiThi();
         pc.setCaThi(caThi);

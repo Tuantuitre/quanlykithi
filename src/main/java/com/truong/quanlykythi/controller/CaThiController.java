@@ -31,6 +31,17 @@ public class CaThiController {
         this.kyThiMonThiRepository = kyThiMonThiRepository;
     }
 
+    
+    // ===================== LỊCH THI TỔNG THỂ =====================
+    @GetMapping("/admin/ca-thi/all")
+    public String listAllCaThi(@RequestParam(defaultValue = "0") int page,
+                               @RequestParam(defaultValue = "20") int size, Model model) {
+        org.springframework.data.domain.Page<CaThi> caThiPage = caThiService.findAll(org.springframework.data.domain.PageRequest.of(page, size, org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "kyThiMonThi.ngayThi")));
+        model.addAttribute("caThiPage", caThiPage);
+        model.addAttribute("activeMenu", "lich-thi-tong-the");
+        return "admin/ca-thi/all-list";
+    }
+
     // ===================== CA THI (thuộc KyThiMonThi) =====================
 
     /**

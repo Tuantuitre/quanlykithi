@@ -1,4 +1,4 @@
-﻿package com.truong.quanlykythi.service;
+package com.truong.quanlykythi.service;
 
 import com.truong.quanlykythi.entity.CaThi;
 import com.truong.quanlykythi.entity.CaThiPhongThi;
@@ -47,7 +47,7 @@ public class CaThiService {
     @Transactional(readOnly = true)
     public CaThi findById(Long id) {
         return caThiRepository.findById(id)
-                .orElseThrow(() -> new BusinessException("Ca thi không tồn tại (id=" + id + ")."));
+                .orElseThrow(() -> new BusinessException("Ca thi khÃ´ng tá»“n táº¡i (id=" + id + ")."));
     }
 
     @Transactional(readOnly = true)
@@ -70,16 +70,16 @@ public class CaThiService {
     }
 
     /**
-     * Tạo ca thi mới cho một KyThiMonThi.
-     * Quy tắc: gioKetThuc > gioBatDau.
+     * Táº¡o ca thi má»›i cho má»™t KyThiMonThi.
+     * Quy táº¯c: gioKetThuc > gioBatDau.
      */
     public CaThi createCaThi(Long kyThiMonThiId, LocalTime gioBatDau, LocalTime gioKetThuc) {
         if (!gioKetThuc.isAfter(gioBatDau)) {
-            throw new BusinessException("Giờ kết thúc phải sau giờ bắt đầu.");
+            throw new BusinessException("Giá» káº¿t thÃºc pháº£i sau giá» báº¯t Ä‘áº§u.");
         }
 
         KyThiMonThi kyThiMonThi = kyThiMonThiRepository.findById(kyThiMonThiId)
-                .orElseThrow(() -> new BusinessException("KyThiMonThi không tồn tại (id=" + kyThiMonThiId + ")."));
+                .orElseThrow(() -> new BusinessException("KyThiMonThi khÃ´ng tá»“n táº¡i (id=" + kyThiMonThiId + ")."));
 
         CaThi caThi = new CaThi();
         caThi.setKyThiMonThi(kyThiMonThi);
@@ -89,11 +89,11 @@ public class CaThiService {
     }
 
     /**
-     * Cập nhật giờ thi của ca thi.
+     * Cáº­p nháº­t giá» thi cá»§a ca thi.
      */
     public CaThi updateCaThi(Long caThiId, LocalTime gioBatDau, LocalTime gioKetThuc) {
         if (!gioKetThuc.isAfter(gioBatDau)) {
-            throw new BusinessException("Giờ kết thúc phải sau giờ bắt đầu.");
+            throw new BusinessException("Giá» káº¿t thÃºc pháº£i sau giá» báº¯t Ä‘áº§u.");
         }
         CaThi caThi = findById(caThiId);
         caThi.setGioBatDau(gioBatDau);
@@ -102,38 +102,38 @@ public class CaThiService {
     }
 
     /**
-     * Xoá ca thi. Cascade xoá luôn các CaThiPhongThi nếu DB/JPA hỗ trợ.
-     * Nghiệp vụ: chỉ xoá khi chưa có thí sinh nào được gán.
+     * XoÃ¡ ca thi. Cascade xoÃ¡ luÃ´n cÃ¡c CaThiPhongThi náº¿u DB/JPA há»— trá»£.
+     * Nghiá»‡p vá»¥: chá»‰ xoÃ¡ khi chÆ°a cÃ³ thÃ­ sinh nÃ o Ä‘Æ°á»£c gÃ¡n.
      */
     public void deleteCaThi(Long caThiId) {
         CaThi caThi = findById(caThiId);
-        // Kiểm tra thí sinh
+        // Kiá»ƒm tra thÃ­ sinh
         if (caThi.getKyThiMonThi() != null) {
-            // Delegate sang repository nếu cần; hiện tại xoá trực tiếp
+            // Delegate sang repository náº¿u cáº§n; hiá»‡n táº¡i xoÃ¡ trá»±c tiáº¿p
         }
-        // Xoá phòng gán trước
+        // XoÃ¡ phÃ²ng gÃ¡n trÆ°á»›c
         List<CaThiPhongThi> phongGan = caThiPhongThiRepository.findByCaThiId(caThiId);
         caThiPhongThiRepository.deleteAll(phongGan);
         caThiRepository.delete(caThi);
     }
 
     /**
-     * Gán phòng thi vào ca thi.
-     * Quy tắc nghiệp vụ (spec 3.7):
-     *   - Không trùng cặp (caThiId, phongThiId)
-     *   - Không trùng giờ cùng phòng trong cùng ngày thi
+     * GÃ¡n phÃ²ng thi vÃ o ca thi.
+     * Quy táº¯c nghiá»‡p vá»¥ (spec 3.7):
+     *   - KhÃ´ng trÃ¹ng cáº·p (caThiId, phongThiId)
+     *   - KhÃ´ng trÃ¹ng giá» cÃ¹ng phÃ²ng trong cÃ¹ng ngÃ y thi
      */
     public void ganPhongThi(Long caThiId, Long phongThiId) {
         CaThi caThi = findById(caThiId);
         PhongThi phongThi = phongThiRepository.findById(phongThiId)
-                .orElseThrow(() -> new BusinessException("Phòng thi không tồn tại."));
+                .orElseThrow(() -> new BusinessException("PhÃ²ng thi khÃ´ng tá»“n táº¡i."));
 
-        // Kiểm tra đã gán rồi chưa
+        // Kiá»ƒm tra Ä‘Ã£ gÃ¡n rá»“i chÆ°a
         if (caThiPhongThiRepository.existsByCaThiIdAndPhongThiId(caThiId, phongThiId)) {
-            throw new BusinessException("Phòng '" + phongThi.getTenPhong() + "' đã được gán vào ca thi này rồi.");
+            throw new BusinessException("PhÃ²ng '" + phongThi.getTenPhong() + "' Ä‘Ã£ Ä‘Æ°á»£c gÃ¡n vÃ o ca thi nÃ y rá»“i.");
         }
 
-        // Kiểm tra trùng giờ cùng phòng
+        // Kiá»ƒm tra trÃ¹ng giá» cÃ¹ng phÃ²ng
         boolean trung = caThiRepository.isPhongTrungGio(
                 phongThiId,
                 caThi.getKyThiMonThi().getId(),
@@ -142,8 +142,8 @@ public class CaThiService {
                 caThi.getGioKetThuc()
         );
         if (trung) {
-            throw new BusinessException("Phòng '" + phongThi.getTenPhong()
-                    + "' đã được dùng cho ca thi khác trùng khung giờ trong cùng ngày.");
+            throw new BusinessException("PhÃ²ng '" + phongThi.getTenPhong()
+                    + "' Ä‘Ã£ Ä‘Æ°á»£c dÃ¹ng cho ca thi khÃ¡c trÃ¹ng khung giá» trong cÃ¹ng ngÃ y.");
         }
 
         CaThiPhongThi ctpt = new CaThiPhongThi();
@@ -153,14 +153,18 @@ public class CaThiService {
     }
 
     /**
-     * Gỡ phòng thi khỏi ca thi.
+     * Gá»¡ phÃ²ng thi khá»i ca thi.
      */
     public void goPhongThi(Long caThiPhongThiId) {
         CaThiPhongThi ctpt = caThiPhongThiRepository.findById(caThiPhongThiId)
-                .orElseThrow(() -> new BusinessException("Bản ghi gán phòng không tồn tại."));
+                .orElseThrow(() -> new BusinessException("Báº£n ghi gÃ¡n phÃ²ng khÃ´ng tá»“n táº¡i."));
         caThiPhongThiRepository.delete(ctpt);
     }
     @Transactional(readOnly = true)
+    public org.springframework.data.domain.Page<CaThi> findAll(org.springframework.data.domain.Pageable pageable) {
+        return caThiRepository.findAll(pageable);
+    }
+    
     public List<CaThi> findAll() {
         return caThiRepository.findAll(org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "kyThiMonThi.ngayThi"));
     }

@@ -1,4 +1,4 @@
-﻿package com.truong.quanlykythi.repository;
+package com.truong.quanlykythi.repository;
 
 import com.truong.quanlykythi.entity.ThiSinh;
 import org.springframework.data.domain.Page;
@@ -17,10 +17,10 @@ public interface ThiSinhRepository extends JpaRepository<ThiSinh, Long> {
     
     List<ThiSinh> findByCaThiId(Long caThiId);
 
-    // Kiểm tra maSV trùng trong cùng 1 CaThi (quy tắc nghiệp vụ 3.5)
+    // Kiá»ƒm tra maSV trÃ¹ng trong cÃ¹ng 1 CaThi (quy táº¯c nghiá»‡p vá»¥ 3.5)
     boolean existsByCaThiIdAndMaSv(Long caThiId, String maSv);
 
-    // Kiểm tra khi sửa: trừ chính bản ghi đang sửa ra
+    // Kiá»ƒm tra khi sá»­a: trá»« chÃ­nh báº£n ghi Ä‘ang sá»­a ra
     boolean existsByCaThiIdAndMaSvAndIdNot(Long caThiId, String maSv, Long id);
 
     long countByCaThiId(Long caThiId);
@@ -29,4 +29,5 @@ public interface ThiSinhRepository extends JpaRepository<ThiSinh, Long> {
     List<ThiSinh> findByCaThiIdAndPhongThiIsNullOrderByHoTenAsc(Long caThiId);
 
     long countByCaThiIdAndPhongThiId(Long caThiId, Long phongThiId);
+    List<ThiSinh> findByCaThiIdAndPhongThiIdOrderBySoThuTuPhongAsc(Long caThiId, Long phongThiId);
 }

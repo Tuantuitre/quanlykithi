@@ -14,6 +14,6 @@ public class ThiSinhImportDTO {
     private boolean loi = false;
     private String chiTietLoi = "";
     
-    // Thuộc tính để xử lý sau khi import
-    private String firstName; // Tên (từ cuối cùng của họ tên) để sort
+    //
+    private String firstName; //
 }

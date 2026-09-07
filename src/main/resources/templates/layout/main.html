@@ -56,7 +56,7 @@
                     <span class="font-label-sm text-label-sm uppercase text-outline tracking-wider font-semibold">Tổng quan</span>
                 </div>
                 <a th:href="@{/admin}" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
-                   th:classappend="${activeMenu == 'dashboard'} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
+                   th:classappend="${currentUri == '/admin' or currentUri == '/admin/dashboard'} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
                     <span class="material-symbols-outlined text-[20px]">dashboard</span>
                     <span class="font-label-md text-label-md">Bàn làm việc</span>
                 </a>
@@ -71,31 +71,31 @@
                     <span class="font-label-sm text-label-sm uppercase text-outline tracking-wider font-semibold">Quản lý kỳ thi</span>
                 </div>
                 <a th:href="@{/admin/ky-thi}" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
-                   th:classappend="${activeMenu == 'ky-thi'} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
+                   th:classappend="${currentUri.startsWith('/admin/ky-thi') and !currentUri.startsWith('/admin/ky-thi-mon-thi')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
                     <span class="material-symbols-outlined text-[20px]">assignment</span>
                     <span class="font-label-md text-label-md">Danh sách kỳ thi</span>
                 </a>
                 
                 <a href="javascript:alert('Vui lòng chọn một Kỳ thi cụ thể từ Danh sách Kỳ thi để xem Môn thi & Ca thi.')" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
-                   th:classappend="${activeMenu == 'mon-thi'} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
+                   th:classappend="${currentUri.startsWith('/admin/ky-thi-mon-thi')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
                     <span class="material-symbols-outlined text-[20px]">schedule</span>
                     <span class="font-label-md text-label-md">Môn thi &amp; Ca thi</span>
                 </a>
                 
                 <a th:href="@{/admin/phong-thi}" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
-                   th:classappend="${activeMenu == 'phong-thi'} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
+                   th:classappend="${currentUri.startsWith('/admin/phong-thi')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
                     <span class="material-symbols-outlined text-[20px]">meeting_room</span>
                     <span class="font-label-md text-label-md">Quản lý phòng thi</span>
                 </a>
                 
                 <a th:href="@{/admin/thi-sinh}" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
-                   th:classappend="${activeMenu == 'thi-sinh'} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
+                   th:classappend="${currentUri.startsWith('/admin/thi-sinh')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
                     <span class="material-symbols-outlined text-[20px]">badge</span>
                     <span class="font-label-md text-label-md">Quản lý thí sinh</span>
                 </a>
                 
                 <a th:href="@{/admin/giang-vien}" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
-                   th:classappend="${activeMenu == 'giang-vien'} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
+                   th:classappend="${currentUri.startsWith('/admin/giang-vien')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
                     <span class="material-symbols-outlined text-[20px]">school</span>
                     <span class="font-label-md text-label-md">Hồ sơ Giảng viên</span>
                 </a>
@@ -106,7 +106,7 @@
                 </div>
                 
                 <a href="javascript:alert('Tính năng Import Excel được tích hợp vào từng Ca thi. Vui lòng vào Danh sách Kỳ thi -> Môn thi -> Ca thi để sử dụng.')" class="flex items-center justify-between px-space-sm py-space-xs rounded-lg transition-colors"
-                   th:classappend="${activeMenu == 'import'} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
+                   th:classappend="${currentUri.startsWith('/admin/import')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
                     <div class="flex items-center gap-space-xs">
                         <span class="material-symbols-outlined text-[20px]">upload_file</span>
                         <span class="font-label-md text-label-md">Import &amp; Xếp phòng</span>
@@ -114,12 +114,12 @@
                     <span class="font-label-sm text-label-sm bg-secondary-container text-on-secondary-container px-space-xs py-0.5 rounded-full font-bold">Mới</span>
                 </a>
                 
-                <a href="javascript:alert('Tính năng Phân công Giám thị được tích hợp vào từng Ca thi. Vui lòng vào Danh sách Kỳ thi -> Môn thi -> Ca thi để sử dụng.')" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors">
+                <a th:href="@{/admin/phan-cong/all}" th:classappend="${currentUri.startsWith('/admin/phan-cong')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors">
                     <span class="material-symbols-outlined text-[20px]">how_to_reg</span>
                     <span class="font-label-md text-label-md">Phân công giám thị</span>
                 </a>
                 
-                <a href="javascript:alert('Tính năng Báo cáo (Tải Excel) được hiển thị dạng Nút bấm trong Danh sách Kỳ thi và Danh sách Ca thi.')" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors">
+                <a th:href="@{/admin/bao-cao}" th:classappend="${currentUri.startsWith('/admin/bao-cao')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors">
                     <span class="material-symbols-outlined text-[20px]">print</span>
                     <span class="font-label-md text-label-md">Tra cứu &amp; In ấn</span>
                 </a>

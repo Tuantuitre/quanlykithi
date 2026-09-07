@@ -22,4 +22,5 @@ public interface PhanCongCoiThiRepository extends JpaRepository<PhanCongCoiThi, 
     List<PhanCongCoiThi> findByGiangVienMaGv(@Param("maGv") String maGv);
 
     List<PhanCongCoiThi> findByCaThiId(Long caThiId);
+    List<PhanCongCoiThi> findByCaThiIdAndPhongThiId(Long caThiId, Long phongThiId);
 }

@@ -33,4 +33,6 @@ public interface CaThiRepository extends JpaRepository<CaThi, Long> {
                             @Param("gioKetThuc") LocalTime gioKetThuc);
                             
     long countByKyThiMonThiKyThiId(Long kyThiId);
+
+    List<CaThi> findByKyThiMonThiKyThiId(Long kyThiId);
 }

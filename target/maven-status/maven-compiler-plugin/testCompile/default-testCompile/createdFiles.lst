@@ -1,5 +1,6 @@
-com\truong\quanlykythi\HashGenerator.class
 CheckPassword.class
+com\truong\quanlykythi\GenerateExcel.class
+com\truong\quanlykythi\HashGenerator.class
 com\truong\quanlykythi\ExcelImportServiceTest.class
 com\truong\quanlykythi\CheckPasswordTest.class
 com\truong\quanlykythi\PasswordEncoderTest.class
