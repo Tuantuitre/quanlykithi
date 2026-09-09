@@ -41,10 +41,10 @@
                 </div>
                 <div>
                     <p class="text-on-surface-variant font-label-md mb-1">Trạng thái:</p>
-                    <span th:if="${kyThi.trangThai.name() == 'NHAP'}" class="px-space-sm py-space-xs rounded-full bg-surface-container text-on-surface text-label-sm inline-block">Nháp</span>
-                    <span th:if="${kyThi.trangThai.name() == 'DANG_TO_CHUC'}" class="px-space-sm py-space-xs rounded-full bg-primary/10 text-primary text-label-sm inline-block">Đang tổ chức</span>
-                    <span th:if="${kyThi.trangThai.name() == 'DA_KET_THUC'}" class="px-space-sm py-space-xs rounded-full bg-secondary/10 text-secondary text-label-sm inline-block">Đã kết thúc</span>
-                    <span th:if="${kyThi.trangThai.name() == 'DA_HUY'}" class="px-space-sm py-space-xs rounded-full bg-error/10 text-error text-label-sm inline-block">Đã hủy</span>
+                    <span th:if="${kyThi.trangThaiThucTe.name() == 'NHAP'}" class="px-space-sm py-space-xs rounded-full bg-surface-container text-on-surface text-label-sm inline-block">Nháp</span>
+                    <span th:if="${kyThi.trangThaiThucTe.name() == 'DANG_TO_CHUC'}" class="px-space-sm py-space-xs rounded-full bg-primary/10 text-primary text-label-sm inline-block">Đang tổ chức</span>
+                    <span th:if="${kyThi.trangThaiThucTe.name() == 'DA_KET_THUC'}" class="px-space-sm py-space-xs rounded-full bg-secondary/10 text-secondary text-label-sm inline-block">Đã kết thúc</span>
+                    <span th:if="${kyThi.trangThaiThucTe.name() == 'DA_HUY'}" class="px-space-sm py-space-xs rounded-full bg-error/10 text-error text-label-sm inline-block">Đã hủy</span>
                 </div>
                 <div class="col-span-2" th:if="${kyThi.moTa != null && !kyThi.moTa.isEmpty()}">
                     <p class="text-on-surface-variant font-label-md mb-1">Mô tả:</p>
@@ -66,8 +66,8 @@
             <div class="bg-surface-container-low p-space-md border-b border-outline flex justify-between items-center cursor-pointer" th:onclick="'toggleAccordion(\'cathi-' + ${caThi.id} + '\')'">
                 <div>
                     <h3 class="font-title-sm text-title-sm text-on-surface mb-1">
-                        <span th:text="${caThi.kyThiMonThi.monThi.tenMonThi}">Môn thi</span> - 
-                        <span th:text="${#temporals.format(caThi.kyThiMonThi.ngayThi, 'dd/MM/yyyy')}">Ngày thi</span>
+                        <span th:text="${caThi.kyThiMonThi?.monThi?.tenMon} ?: 'Chưa rõ môn thi'">Môn thi</span> - 
+                        <span th:text="${caThi.kyThiMonThi?.ngayThi != null} ? ${#temporals.format(caThi.kyThiMonThi.ngayThi, 'dd/MM/yyyy')} : '—'">Ngày thi</span>
                     </h3>
                     <p class="text-label-md text-on-surface-variant">
                         <span class="material-symbols-outlined text-[16px] align-middle mr-1">schedule</span>
@@ -84,8 +84,8 @@
                     <div th:if="${#lists.isEmpty(phongThiMap.get(caThi.id))}" class="text-on-surface-variant italic text-body-sm">Chưa xếp phòng thi cho ca thi này.</div>
                     <ul th:unless="${#lists.isEmpty(phongThiMap.get(caThi.id))}" class="list-disc list-inside text-body-md text-on-surface">
                         <li th:each="ctpt : ${phongThiMap.get(caThi.id)}">
-                            <span class="font-medium" th:text="${ctpt.phongThi.tenPhong}"></span> -
-                            Sức chứa: <span th:text="${ctpt.phongThi.sucChua}"></span>
+                            <span class="font-medium" th:text="${ctpt.phongThi?.tenPhong} ?: '—'"></span> -
+                            Sức chứa: <span th:text="${ctpt.phongThi?.sucChua} ?: '—'"></span>
                         </li>
                     </ul>
                 </div>
@@ -94,9 +94,9 @@
                     <div th:if="${#lists.isEmpty(caThi.danhSachPhanCong)}" class="text-on-surface-variant italic text-body-sm">Chưa phân công giảng viên coi thi.</div>
                     <ul th:unless="${#lists.isEmpty(caThi.danhSachPhanCong)}" class="list-disc list-inside text-body-md text-on-surface">
                         <li th:each="pc : ${caThi.danhSachPhanCong}">
-                            <span class="font-medium" th:text="${pc.giangVien.hoTen}"></span> (<span th:text="${pc.giangVien.maGv}"></span>) - 
-                            Vai trò: <span th:text="${pc.vaiTro.name()}"></span> - 
-                            Phòng: <span th:text="${pc.phongThi.tenPhong}"></span>
+                            <span class="font-medium" th:text="${pc.giangVien?.hoTen} ?: '—'"></span> (<span th:text="${pc.giangVien?.maGv} ?: '—'"></span>) - 
+                            Vai trò: <span th:text="${pc.vaiTro?.name()} ?: '—'"></span> - 
+                            Phòng: <span th:text="${pc.phongThi?.tenPhong} ?: '—'"></span>
                         </li>
                     </ul>
                 </div>

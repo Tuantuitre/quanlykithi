@@ -30,4 +30,16 @@ public interface ThiSinhRepository extends JpaRepository<ThiSinh, Long> {
 
     long countByCaThiIdAndPhongThiId(Long caThiId, Long phongThiId);
     List<ThiSinh> findByCaThiIdAndPhongThiIdOrderBySoThuTuPhongAsc(Long caThiId, Long phongThiId);
+
+    // Toàn bộ lượt đăng ký dự thi (mỗi ca thi 1 dòng) của 1 mã sinh viên, mới nhất trước
+    // — dùng để kiểm tra trùng ca thi và để hiển thị "lịch sử thi" của thí sinh.
+    List<ThiSinh> findByMaSvOrderByCaThiIdDesc(String maSv);
+
+    // Toàn bộ thí sinh thuộc 1 kỳ thi (qua ca_thi -> ky_thi_mon_thi -> ky_thi) — dùng khi
+    // kỳ thi kết thúc để tự động dọn trạng thái xếp phòng, hoặc khi xếp phòng tự động
+    // theo kỳ thi được chọn.
+    List<ThiSinh> findByCaThi_KyThiMonThi_KyThi_Id(Long kyThiId);
+
+    // Xem lịch sử thi theo kỳ thi (màn "Lịch sử thi" trong Quản lý thí sinh)
+    Page<ThiSinh> findByCaThi_KyThiMonThi_KyThi_IdOrderByHoTenAsc(Long kyThiId, Pageable pageable);
 }

@@ -53,4 +53,30 @@ public class KyThi {
     public enum TrangThai {
         NHAP, DANG_TO_CHUC, DA_KET_THUC, DA_HUY
     }
+
+    /**
+     * Trạng thái thực tế tính theo thời gian hiện tại (real-time), dùng để hiển thị.
+     * - Nếu đã bị hủy thủ công (DA_HUY) thì luôn giữ nguyên, không tự suy ra từ ngày.
+     * - Nếu hôm nay còn trước ngày bắt đầu -> vẫn là Nháp/Chưa diễn ra.
+     * - Nếu hôm nay trong khoảng [ngayBatDau, ngayKetThuc] -> Đang tổ chức.
+     * - Nếu hôm nay đã qua ngày kết thúc -> Đã kết thúc.
+     * Không ghi đè xuống CSDL, chỉ dùng để hiển thị realtime trên các màn hình danh sách/chi tiết.
+     */
+    @Transient
+    public TrangThai getTrangThaiThucTe() {
+        if (this.trangThai == TrangThai.DA_HUY) {
+            return TrangThai.DA_HUY;
+        }
+        LocalDate homNay = LocalDate.now();
+        if (this.ngayBatDau == null || this.ngayKetThuc == null) {
+            return this.trangThai;
+        }
+        if (homNay.isBefore(this.ngayBatDau)) {
+            return TrangThai.NHAP;
+        }
+        if (!homNay.isAfter(this.ngayKetThuc)) {
+            return TrangThai.DANG_TO_CHUC;
+        }
+        return TrangThai.DA_KET_THUC;
+    }
 }

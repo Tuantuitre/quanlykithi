@@ -32,7 +32,7 @@
         <table class="w-full text-left border-collapse">
             <thead>
                 <tr class="bg-surface-container-low border-b border-outline">
-                    <th class="py-space-md px-space-lg font-title-sm text-title-sm text-on-surface-variant">Mã Kỳ Thi</th>
+                    <th class="py-space-md px-space-lg font-title-sm text-title-sm text-on-surface-variant w-16 text-center">STT</th>
                     <th class="py-space-md px-space-lg font-title-sm text-title-sm text-on-surface-variant">Tên Kỳ Thi</th>
                     <th class="py-space-md px-space-lg font-title-sm text-title-sm text-on-surface-variant">Thời Gian</th>
                     <th class="py-space-md px-space-lg font-title-sm text-title-sm text-on-surface-variant">Trạng Thái</th>
@@ -40,18 +40,18 @@
                 </tr>
             </thead>
             <tbody>
-                <tr th:each="kyThi : ${kyThiPage.content}" class="border-b border-outline last:border-0 hover:bg-surface-container-lowest transition-colors">
-                    <td class="py-space-md px-space-lg font-body-md text-body-md text-on-surface" th:text="${kyThi.id}">1</td>
+                <tr th:each="kyThi, stat : ${kyThiPage.content}" class="border-b border-outline last:border-0 hover:bg-surface-container-lowest transition-colors">
+                    <td class="py-space-md px-space-lg font-body-md text-body-md text-on-surface text-center" th:text="${stat.index + 1 + (currentPage * pageSize)}">1</td>
                     <td class="py-space-md px-space-lg font-body-md text-body-md text-on-surface font-medium" th:text="${kyThi.tenKyThi}">Học kỳ 1</td>
                     <td class="py-space-md px-space-lg font-body-md text-body-md text-on-surface">
                         <span th:text="${#temporals.format(kyThi.ngayBatDau, 'dd/MM/yyyy')}"></span> - 
                         <span th:text="${#temporals.format(kyThi.ngayKetThuc, 'dd/MM/yyyy')}"></span>
                     </td>
                     <td class="py-space-md px-space-lg font-body-md text-body-md">
-                        <span th:if="${kyThi.trangThai.name() == 'NHAP'}" class="px-space-sm py-space-xs rounded-full bg-surface-container text-on-surface text-label-sm">Nháp</span>
-                        <span th:if="${kyThi.trangThai.name() == 'DANG_TO_CHUC'}" class="px-space-sm py-space-xs rounded-full bg-primary/10 text-primary text-label-sm">Đang tổ chức</span>
-                        <span th:if="${kyThi.trangThai.name() == 'DA_KET_THUC'}" class="px-space-sm py-space-xs rounded-full bg-secondary/10 text-secondary text-label-sm">Đã kết thúc</span>
-                        <span th:if="${kyThi.trangThai.name() == 'DA_HUY'}" class="px-space-sm py-space-xs rounded-full bg-error/10 text-error text-label-sm">Đã hủy</span>
+                        <span th:if="${kyThi.trangThaiThucTe.name() == 'NHAP'}" class="px-space-sm py-space-xs rounded-full bg-surface-container text-on-surface text-label-sm">Nháp</span>
+                        <span th:if="${kyThi.trangThaiThucTe.name() == 'DANG_TO_CHUC'}" class="px-space-sm py-space-xs rounded-full bg-primary/10 text-primary text-label-sm">Đang tổ chức</span>
+                        <span th:if="${kyThi.trangThaiThucTe.name() == 'DA_KET_THUC'}" class="px-space-sm py-space-xs rounded-full bg-secondary/10 text-secondary text-label-sm">Đã kết thúc</span>
+                        <span th:if="${kyThi.trangThaiThucTe.name() == 'DA_HUY'}" class="px-space-sm py-space-xs rounded-full bg-error/10 text-error text-label-sm">Đã hủy</span>
                     </td>
                     <td class="py-space-md px-space-lg text-right">
                         <a th:href="@{/admin/lich-thi-tong-the/{id}(id=${kyThi.id})}" class="inline-flex items-center justify-center w-10 h-10 rounded-full hover:bg-surface-container text-primary transition-colors" title="Xem chi tiết">

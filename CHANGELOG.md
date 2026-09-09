@@ -25,6 +25,62 @@ tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - `docs/04-chuc-nang-mo-rong-import-excel.md`: cập nhật bước chia phòng để tham chiếu
   đúng `CaThiPhongThi` thay vì mô tả chung chung "phòng đã cấu hình".
 
+## [0.6.0] - 2026-09-10
+### Fixed
+- **Lỗi trắng trang khi "Xem chi tiết" ở Lịch thi tổng thể** cho các kỳ thi đang tổ chức
+  / đã kết thúc: `admin/lich-thi-tong-the/detail.html` và `admin/lich-thi/index.html`
+  tham chiếu sai thuộc tính `monThi.tenMonThi` (không tồn tại trên entity `MonThi` —
+  tên đúng là `tenMon`), khiến Thymeleaf ném lỗi giữa lúc render và trả về trang bị cắt
+  cụt (trắng). Kỳ thi ở trạng thái "Nháp" không lỗi vì chưa có ca thi để lặp qua nên
+  không chạm dòng lỗi. Đã sửa toàn bộ về `tenMon` và bọc thêm điều hướng an toàn
+  (`?.`) cho các quan hệ lồng nhau (`phongThi`, `giangVien`) để tránh lỗi tương tự nếu
+  dữ liệu thiếu quan hệ.
+- Thứ tự Danh sách kỳ thi / Lịch thi tổng thể không theo năm: `KyThiService.findAll` /
+  `search` không áp dụng sắp xếp, phụ thuộc thứ tự chèn của CSDL. Nay luôn sắp xếp
+  `ngayBatDau DESC, id DESC` (kỳ thi mới nhất lên đầu trang), STT tự tính lại theo thứ
+  tự hiển thị thay vì hiển thị `id` thô.
+- Dữ liệu mẫu (`sql/00-database.sql`) dùng tên giả "Sinh viên 1"..."Sinh viên 50" cho cả
+  bảng `nguoi_dung` và `thi_sinh` — đã thay bằng danh sách 50 họ tên tiếng Việt hợp lệ,
+  giữ đúng ánh xạ mã SV ⇄ họ tên giữa 2 bảng.
+- "Môn thi & Ca thi" ở menu trái chỉ là `javascript:alert(...)`, không phải trang thật —
+  nay trỏ tới `/admin/mon-thi`, trang chọn kỳ thi rồi mới vào chi tiết môn thi/ca thi của
+  kỳ đó (`/admin/ky-thi/{id}/mon-thi`).
+
+### Added
+- `KyThi.getTrangThaiThucTe()`: trạng thái kỳ thi tính theo thời gian thực (so ngày hiện
+  tại với `ngayBatDau`/`ngayKetThuc`), theo đúng mẫu đã có sẵn ở `CaThi.getTrangThaiHienTai()`.
+  Các màn hiển thị trạng thái kỳ thi (Danh sách kỳ thi, Lịch thi tổng thể) nay dùng giá
+  trị này thay cho cột `trang_thai` tĩnh trong CSDL (chỉ giữ nguyên khi bị hủy thủ công —
+  `DA_HUY`).
+- **Xếp phòng tự động theo kỳ thi**: `POST /admin/thi-sinh/auto-assign` nay bắt buộc chọn
+  1 kỳ thi (modal chọn kỳ thi trước khi xếp), chỉ xếp phòng cho thí sinh trong phạm vi kỳ
+  thi đó (`CaThiRepository.findByKyThiMonThiKyThiId`) thay vì toàn bộ `ca_thi` trong hệ
+  thống.
+- **Thêm sinh viên thủ công** ở Quản lý thí sinh (`/admin/thi-sinh`): modal nhập tay
+  mã SV/họ tên/ngày sinh/lớp (không cần có sẵn tài khoản Người dùng), chọn 1 kỳ thi rồi
+  chọn nhiều môn thi/ca thi cùng lúc. Hệ thống tự kiểm tra và chặn nếu ca thi được chọn
+  trùng giờ với ca thi khác đang chọn hoặc với các lượt đã đăng ký trước đó của sinh
+  viên (`ThiSinhService.themThuCongNhieuCaThi`).
+- **Tự động dọn xếp phòng khi kỳ thi kết thúc**: khi trạng thái kỳ thi chuyển sang
+  "Đã kết thúc" (`KyThiService.save`), toàn bộ thí sinh của kỳ thi đó được trả phòng về
+  "chưa xếp" (`ThiSinhService.xoaXepPhongTheoKyThi`) để phòng thi sẵn sàng cho kỳ sau.
+  Lịch sử môn thi/ca thi đã đăng ký của thí sinh KHÔNG bị xoá, vẫn tra cứu được ở mục
+  "Lịch sử thi".
+- **Xem chi tiết thí sinh** (`/admin/thi-sinh/{id}/chi-tiet`): thông tin thí sinh + toàn
+  bộ lịch sử các môn thi/kỳ thi đã đăng ký (theo mã SV).
+- **Lịch sử thi theo kỳ thi** (`/admin/thi-sinh/lich-su`): chọn 1 kỳ thi, xem danh sách
+  toàn bộ thí sinh đã dự thi trong kỳ thi đó.
+- **Phân công giám thị bắt buộc chọn kỳ thi trước**: `/admin/phan-cong/all` nay yêu cầu
+  chọn 1 kỳ thi trước khi hiển thị danh sách ca thi để chọn phòng/phân công giám thị,
+  tránh liệt kê lẫn ca thi của nhiều kỳ thi khác nhau.
+
+### Known limitations (chưa xử lý trong bản này)
+- Ô tìm kiếm theo từ khoá ở `/admin/phan-cong/all` hiển thị trên giao diện nhưng
+  controller chưa nhận/tham số `keyword` để lọc dữ liệu (hạn chế có từ trước, chưa thuộc
+  phạm vi các yêu cầu lần này).
+- "Import & Xếp phòng" ở menu trái vẫn là `javascript:alert(...)` (không thuộc danh sách
+  yêu cầu lần này).
+
 ## [0.5.0] - 2026-09-06
 ### Added
 - **Phân công Giám thị (Thủ công)** theo `docs/chuc-nang/3.8-phan-cong-coi-thi.md`:

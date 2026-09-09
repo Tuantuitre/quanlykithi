@@ -35,4 +35,7 @@ public interface CaThiRepository extends JpaRepository<CaThi, Long> {
     long countByKyThiMonThiKyThiId(Long kyThiId);
 
     List<CaThi> findByKyThiMonThiKyThiId(Long kyThiId);
+
+    // Dùng cho màn "Phân công giám thị tổng thể" khi đã chọn 1 kỳ thi cụ thể.
+    org.springframework.data.domain.Page<CaThi> findByKyThiMonThiKyThiId(Long kyThiId, org.springframework.data.domain.Pageable pageable);
 }

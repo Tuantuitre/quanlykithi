@@ -77,13 +77,13 @@
                     <span class="font-label-sm text-label-sm uppercase text-outline tracking-wider font-semibold">Quản lý kỳ thi</span>
                 </div>
                 <a th:href="@{/admin/ky-thi}" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
-                   th:classappend="${currentUri.startsWith('/admin/ky-thi') and !currentUri.startsWith('/admin/ky-thi-mon-thi')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
+                   th:classappend="${currentUri.startsWith('/admin/ky-thi') and !currentUri.contains('/mon-thi')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
                     <span class="material-symbols-outlined text-[20px]">assignment</span>
                     <span class="font-label-md text-label-md">Danh sách kỳ thi</span>
                 </a>
                 
-                <a href="javascript:alert('Vui lòng chọn một Kỳ thi cụ thể từ Danh sách Kỳ thi để xem Môn thi & Ca thi.')" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
-                   th:classappend="${currentUri.startsWith('/admin/ky-thi-mon-thi')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
+                <a th:href="@{/admin/mon-thi}" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
+                   th:classappend="${currentUri.startsWith('/admin/mon-thi') or currentUri.contains('/mon-thi')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
                     <span class="material-symbols-outlined text-[20px]">schedule</span>
                     <span class="font-label-md text-label-md">Môn thi &amp; Ca thi</span>
                 </a>

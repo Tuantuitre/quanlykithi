@@ -9,7 +9,6 @@ import com.truong.quanlykythi.service.KyThiService;
 import com.truong.quanlykythi.service.ThiSinhService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -41,10 +40,12 @@ public class LichThiTongTheController {
                        @RequestParam(defaultValue = "10") int size,
                        @RequestParam(defaultValue = "") String keyword) {
         
-        Page<KyThi> kyThiPage = kyThiService.search(keyword, PageRequest.of(page, size, Sort.by("id").descending()));
+        Page<KyThi> kyThiPage = kyThiService.search(keyword, PageRequest.of(page, size));
         
         model.addAttribute("kyThiPage", kyThiPage);
         model.addAttribute("keyword", keyword);
+        model.addAttribute("currentPage", page);
+        model.addAttribute("pageSize", size);
         return "admin/lich-thi-tong-the/list";
     }
 

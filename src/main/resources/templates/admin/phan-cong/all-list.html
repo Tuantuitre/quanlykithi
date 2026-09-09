@@ -24,8 +24,16 @@
                 <p class="text-on-surface-variant font-body-md mt-1">Danh sách các ca thi và trạng thái phân công giảng viên coi thi.</p>
             </div>
             
-            <div class="flex gap-space-sm items-center">
-                <form action="/admin/phan-cong/all" method="get" class="relative">
+            <div class="flex gap-space-sm items-center flex-wrap">
+                <form action="/admin/phan-cong/all" method="get" class="flex items-center gap-2">
+                    <label class="text-label-md font-medium text-on-surface-variant whitespace-nowrap">Kỳ thi:</label>
+                    <select name="kyThiId" onchange="this.form.submit()" class="px-3 py-2 bg-surface-container-low border border-outline-variant/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm min-w-[220px]">
+                        <option value="">-- Chọn kỳ thi --</option>
+                        <option th:each="kt : ${kyThiList}" th:value="${kt.id}" th:text="${kt.tenKyThi}" th:selected="${kyThiId != null and kyThiId == kt.id}"></option>
+                    </select>
+                </form>
+                <form action="/admin/phan-cong/all" method="get" class="relative" th:if="${kyThiId != null}">
+                    <input type="hidden" name="kyThiId" th:value="${kyThiId}">
                     <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
                     <input type="text" name="keyword" th:value="${keyword}" placeholder="Tìm kiếm ca thi, môn thi..." 
                            class="pl-10 pr-4 py-2 bg-surface-container-low border border-outline-variant/30 rounded-full focus:outline-none focus:ring-2 focus:ring-primary/20 w-64 text-sm">
@@ -34,13 +42,20 @@
             </div>
         </div>
 
-        <div th:if="${caThiPage.totalElements == 0}" class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm border border-outline-variant/30 text-center flex flex-col items-center justify-center py-20">
-            <span class="material-symbols-outlined text-[64px] text-outline-variant/50 mb-4">how_to_reg</span>
-            <h3 class="font-title-lg font-semibold text-on-surface mb-2">Chưa có phân công giám thị nào</h3>
-            <p class="text-on-surface-variant max-w-md">Hiện tại chưa có ca thi nào cần phân công giám thị hoặc không tìm thấy kết quả phù hợp.</p>
+        <!-- Chưa chọn kỳ thi: yêu cầu chọn trước khi được chọn phòng/phân công -->
+        <div th:if="${kyThiId == null}" class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm border border-outline-variant/30 text-center flex flex-col items-center justify-center py-20">
+            <span class="material-symbols-outlined text-[64px] text-outline-variant/50 mb-4">calendar_month</span>
+            <h3 class="font-title-lg font-semibold text-on-surface mb-2">Vui lòng chọn kỳ thi</h3>
+            <p class="text-on-surface-variant max-w-md">Chọn 1 kỳ thi ở trên để xem danh sách ca thi và tiến hành phân công giám thị / chọn phòng.</p>
         </div>
 
-        <div th:if="${caThiPage.totalElements > 0}" class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30 overflow-hidden">
+        <div th:if="${kyThiId != null and caThiPage.totalElements == 0}" class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm border border-outline-variant/30 text-center flex flex-col items-center justify-center py-20">
+            <span class="material-symbols-outlined text-[64px] text-outline-variant/50 mb-4">how_to_reg</span>
+            <h3 class="font-title-lg font-semibold text-on-surface mb-2">Chưa có phân công giám thị nào</h3>
+            <p class="text-on-surface-variant max-w-md">Kỳ thi này chưa có ca thi nào cần phân công giám thị hoặc không tìm thấy kết quả phù hợp.</p>
+        </div>
+
+        <div th:if="${kyThiId != null and caThiPage.totalElements > 0}" class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30 overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
@@ -89,20 +104,20 @@
                 
                 <div class="flex items-center gap-1">
                     <a th:if="${caThiPage.hasPrevious()}" 
-                       th:href="@{/admin/phan-cong/all(page=${caThiPage.number - 1}, keyword=${keyword})}" 
+                       th:href="@{/admin/phan-cong/all(page=${caThiPage.number - 1}, keyword=${keyword}, kyThiId=${kyThiId})}" 
                        class="w-8 h-8 flex items-center justify-center rounded-lg border border-outline-variant hover:bg-surface-container text-on-surface">
                         <span class="material-symbols-outlined text-[20px]">chevron_left</span>
                     </a>
                     
                     <th:block th:each="i : ${#numbers.sequence(0, caThiPage.totalPages - 1)}">
-                        <a th:href="@{/admin/phan-cong/all(page=${i}, keyword=${keyword})}"
+                        <a th:href="@{/admin/phan-cong/all(page=${i}, keyword=${keyword}, kyThiId=${kyThiId})}"
                            th:text="${i + 1}"
                            th:class="${i == caThiPage.number ? 'w-8 h-8 flex items-center justify-center rounded-lg bg-primary text-on-primary font-medium' : 'w-8 h-8 flex items-center justify-center rounded-lg border border-outline-variant hover:bg-surface-container text-on-surface'}">
                         </a>
                     </th:block>
                     
                     <a th:if="${caThiPage.hasNext()}" 
-                       th:href="@{/admin/phan-cong/all(page=${caThiPage.number + 1}, keyword=${keyword})}" 
+                       th:href="@{/admin/phan-cong/all(page=${caThiPage.number + 1}, keyword=${keyword}, kyThiId=${kyThiId})}" 
                        class="w-8 h-8 flex items-center justify-center rounded-lg border border-outline-variant hover:bg-surface-container text-on-surface">
                         <span class="material-symbols-outlined text-[20px]">chevron_right</span>
                     </a>

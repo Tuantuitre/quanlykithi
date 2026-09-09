@@ -157,10 +157,20 @@ public class ThiSinhService {
         return thiSinhRepository.findAll(pageable);
     }
 
-    public int autoAssignRooms() {
+    /**
+     * Xếp phòng tự động — CHỈ trong phạm vi 1 kỳ thi được chọn trước (bắt buộc), tránh
+     * xếp nhầm/xếp lẫn thí sinh của các kỳ thi khác nhau vào cùng một đợt xếp phòng.
+     */
+    public int autoAssignRooms(Long kyThiId) {
+        if (kyThiId == null) {
+            throw new BusinessException("Vui lòng chọn kỳ thi trước khi xếp phòng tự động.");
+        }
         int assignedCount = 0;
-        java.util.List<CaThi> allCaThi = caThiRepository.findAll();
-        
+        java.util.List<CaThi> allCaThi = caThiRepository.findByKyThiMonThiKyThiId(kyThiId);
+        if (allCaThi.isEmpty()) {
+            throw new BusinessException("Kỳ thi này chưa có ca thi nào để xếp phòng.");
+        }
+
         for (CaThi caThi : allCaThi) {
             java.util.List<ThiSinh> unassignedStudents = thiSinhRepository.findByCaThiIdAndPhongThiIsNullOrderByHoTenAsc(caThi.getId());
             if (unassignedStudents.isEmpty()) continue;
@@ -190,5 +200,118 @@ public class ThiSinhService {
         }
         
         return assignedCount;
+    }
+
+    // =====================================================================
+    // Thêm thí sinh thủ công (không cần tài khoản người dùng có sẵn) — cho phép
+    // chọn nhiều môn thi/ca thi cùng lúc cho 1 thí sinh, miễn không trùng giờ.
+    // =====================================================================
+    @Transactional
+    public java.util.List<ThiSinh> themThuCongNhieuCaThi(com.truong.quanlykythi.dto.ThiSinhManualAddDTO dto) {
+        if (dto.getCaThiIds() == null || dto.getCaThiIds().isEmpty()) {
+            throw new BusinessException("Vui lòng chọn ít nhất 1 môn thi/ca thi cho thí sinh.");
+        }
+        String maSv = dto.getMaSv() == null ? null : dto.getMaSv().trim();
+        if (maSv == null || maSv.isEmpty()) {
+            throw new BusinessException("Mã sinh viên không được để trống.");
+        }
+
+        // Nạp các ca thi được chọn (loại trùng id nếu người dùng chọn lặp)
+        java.util.LinkedHashSet<Long> caThiIdSet = new java.util.LinkedHashSet<>(dto.getCaThiIds());
+        java.util.List<CaThi> caThiDuocChon = new java.util.ArrayList<>();
+        for (Long caThiId : caThiIdSet) {
+            CaThi caThi = caThiRepository.findById(caThiId)
+                    .orElseThrow(() -> new BusinessException("Ca thi không tồn tại (id=" + caThiId + ")."));
+            if (thiSinhRepository.existsByCaThiIdAndMaSv(caThiId, maSv)) {
+                throw new BusinessException("Sinh viên '" + maSv + "' đã có trong ca thi này rồi.");
+            }
+            caThiDuocChon.add(caThi);
+        }
+
+        // Lấy toàn bộ ca thi mà sinh viên này ĐÃ đăng ký ở các lượt trước, để kiểm tra
+        // trùng giờ chéo với các lượt cũ, không chỉ trong các lượt đang chọn.
+        java.util.List<ThiSinh> daDangKyTruocDo = thiSinhRepository.findByMaSvOrderByCaThiIdDesc(maSv);
+        java.util.List<CaThi> tatCaCaThiCanKiemTra = new java.util.ArrayList<>(caThiDuocChon);
+        for (ThiSinh ts : daDangKyTruocDo) {
+            tatCaCaThiCanKiemTra.add(ts.getCaThi());
+        }
+
+        // Kiểm tra trùng giờ theo cặp (cùng ngày thi, khoảng giờ giao nhau)
+        for (int i = 0; i < tatCaCaThiCanKiemTra.size(); i++) {
+            for (int j = i + 1; j < tatCaCaThiCanKiemTra.size(); j++) {
+                CaThi a = tatCaCaThiCanKiemTra.get(i);
+                CaThi b = tatCaCaThiCanKiemTra.get(j);
+                if (a.getId().equals(b.getId())) continue;
+                if (biTrungGio(a, b)) {
+                    String tenMonA = a.getKyThiMonThi() != null && a.getKyThiMonThi().getMonThi() != null
+                            ? a.getKyThiMonThi().getMonThi().getTenMon() : ("ca thi #" + a.getId());
+                    String tenMonB = b.getKyThiMonThi() != null && b.getKyThiMonThi().getMonThi() != null
+                            ? b.getKyThiMonThi().getMonThi().getTenMon() : ("ca thi #" + b.getId());
+                    throw new BusinessException("Không thể đăng ký: môn '" + tenMonA + "' và môn '" + tenMonB
+                            + "' bị trùng ca thi (cùng ngày, giao giờ thi) cho sinh viên " + maSv + ".");
+                }
+            }
+        }
+
+        java.util.List<ThiSinh> daTao = new java.util.ArrayList<>();
+        for (CaThi caThi : caThiDuocChon) {
+            ThiSinh thiSinh = new ThiSinh();
+            thiSinh.setCaThi(caThi);
+            thiSinh.setMaSv(maSv);
+            thiSinh.setHoTen(dto.getHoTen());
+            thiSinh.setNgaySinh(dto.getNgaySinh());
+            thiSinh.setLop(dto.getLop());
+            thiSinh.setTrangThai(ThiSinh.TrangThaiThiSinh.BINH_THUONG);
+            daTao.add(thiSinhRepository.save(thiSinh));
+        }
+        return daTao;
+    }
+
+    private boolean biTrungGio(CaThi a, CaThi b) {
+        if (a.getKyThiMonThi() == null || b.getKyThiMonThi() == null) return false;
+        LocalDate ngayA = a.getKyThiMonThi().getNgayThi();
+        LocalDate ngayB = b.getKyThiMonThi().getNgayThi();
+        if (ngayA == null || ngayB == null || !ngayA.equals(ngayB)) return false;
+        LocalTime batDauA = a.getGioBatDau();
+        LocalTime ketThucA = a.getGioKetThuc();
+        LocalTime batDauB = b.getGioBatDau();
+        LocalTime ketThucB = b.getGioKetThuc();
+        if (batDauA == null || ketThucA == null || batDauB == null || ketThucB == null) return false;
+        return batDauA.isBefore(ketThucB) && batDauB.isBefore(ketThucA);
+    }
+
+    // =====================================================================
+    // Khi kỳ thi kết thúc: trả trạng thái xếp phòng của toàn bộ thí sinh thuộc kỳ thi
+    // đó về "chưa xếp" (không xoá lịch sử môn thi/ca thi đã đăng ký).
+    // =====================================================================
+    @Transactional
+    public int xoaXepPhongTheoKyThi(Long kyThiId) {
+        java.util.List<ThiSinh> danhSach = thiSinhRepository.findByCaThi_KyThiMonThi_KyThi_Id(kyThiId);
+        int count = 0;
+        for (ThiSinh ts : danhSach) {
+            if (ts.getPhongThi() != null || ts.getSoThuTuPhong() != null) {
+                ts.setPhongThi(null);
+                ts.setSoThuTuPhong(null);
+                thiSinhRepository.save(ts);
+                count++;
+            }
+        }
+        return count;
+    }
+
+    // =====================================================================
+    // Chi tiết thí sinh: thông tin hiện tại + lịch sử thi các kỳ trước (theo mã SV).
+    // =====================================================================
+    @Transactional(readOnly = true)
+    public java.util.List<ThiSinh> findLichSuTheoMaSv(String maSv) {
+        return thiSinhRepository.findByMaSvOrderByCaThiIdDesc(maSv);
+    }
+
+    // =====================================================================
+    // Lịch sử thi theo kỳ thi: toàn bộ thí sinh đã dự thi trong 1 kỳ thi được chọn.
+    // =====================================================================
+    @Transactional(readOnly = true)
+    public Page<ThiSinh> findByKyThiId(Long kyThiId, Pageable pageable) {
+        return thiSinhRepository.findByCaThi_KyThiMonThi_KyThi_IdOrderByHoTenAsc(kyThiId, pageable);
     }
 }

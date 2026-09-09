@@ -1,0 +1,339 @@
+# 3.1. Đăng nhập / Phân quyền
+
+## Mục đích
+Xác thực người dùng, phân quyền theo `VaiTro` (ADMIN / GIANG_VIEN) bằng Spring Security.
+
+## Actor
+ADMIN, GIANG_VIEN.
+
+## Input
+Email, mật khẩu.
+
+## Luồng xử lý
+1. Người dùng nhập email/mật khẩu tại `/login`.
+2. `AuthenticationManager` xác thực dựa trên `NguoiDung` (mật khẩu so khớp bằng
+   `BCryptPasswordEncoder`).
+3. Tạo `Session`/`SecurityContext`.
+4. Redirect theo vai trò: ADMIN → `/admin/dashboard`, GIANG_VIEN → `/giangvien/dashboard`.
+
+## Quy tắc nghiệp vụ
+- Mật khẩu **luôn** mã hoá bằng `BCryptPasswordEncoder`, không lưu plain text.
+- Sai mật khẩu quá N lần liên tiếp → khoá tài khoản tạm thời (tuỳ chọn, có thể bỏ qua ở
+  bản đầu).
+- Route `/admin/**` chỉ ADMIN truy cập được; `/giangvien/**` chỉ GIANG_VIEN.
+
+## Entity liên quan
+`NguoiDung`, `VaiTro` (enum: `ADMIN`, `GIANG_VIEN`).
+
+## Endpoint
+| Method | Endpoint | Ghi chú |
+|---|---|---|
+| GET/POST | `/login` | Trang & xử lý đăng nhập (Spring Security form login) |
+| GET | `/logout` | Đăng xuất |
+
+## Thymeleaf view
+`login.html`
+# 3.10. Thống kê báo cáo
+
+## Mục đích
+Dashboard thống kê số thí sinh/phòng/môn, số ca coi thi mỗi giảng viên — dùng để kiểm
+tra công bằng khối lượng coi thi và tổng quan tổ chức thi.
+
+## Actor
+ADMIN.
+
+## Input
+Chọn kỳ thi cần xem thống kê.
+
+## Luồng xử lý
+1. Admin chọn 1 `KyThi`.
+2. Hệ thống tính & hiển thị: tổng số thí sinh, số phòng đã dùng, số ca thi, biểu đồ số
+   lần coi thi theo từng giảng viên (để phát hiện phân bổ không đều).
+
+## Quy tắc nghiệp vụ
+- Số liệu tính real-time từ dữ liệu hiện có (không cache dài hạn ở bản đầu).
+
+## Entity liên quan
+Đọc tổng hợp từ `ThiSinh`, `PhanCongCoiThi`, `CaThi`, `PhongThi` (chỉ đọc).
+
+## Endpoint
+| Method | Endpoint |
+|---|---|
+| GET | `/admin/ky-thi/{id}/thong-ke` |
+
+## Thymeleaf view
+`dashboard.html` (có thể dùng Chart.js qua Thymeleaf để vẽ biểu đồ).
+# 3.2. Quản lý kỳ thi
+
+## Mục đích
+CRUD các kỳ thi (VD: "Thi cuối kỳ HK1 2026-2027").
+
+## Actor
+ADMIN.
+
+## Input
+Tên kỳ thi, ngày bắt đầu, ngày kết thúc.
+
+## Luồng xử lý
+1. Admin tạo kỳ thi mới → chọn trạng thái mặc định `NHAP`.
+2. Sau khi thêm môn thi vào kỳ thi (xem `3.3-quan-ly-mon-thi.md`), Admin có thể chuyển
+   trạng thái sang `DANG_TO_CHUC`.
+3. Khi kỳ thi hoàn tất, chuyển sang `DA_KET_THUC`.
+
+## Quy tắc nghiệp vụ
+- Không được sửa/xoá kỳ thi đã có thí sinh gán vào (chỉ được sửa khi `trangThai = NHAP`).
+- `ngayKetThuc >= ngayBatDau`.
+
+## Entity liên quan
+`KyThi`.
+
+## Endpoint
+| Method | Endpoint | Ghi chú |
+|---|---|---|
+| GET | `/admin/ky-thi` | Danh sách kỳ thi |
+| POST | `/admin/ky-thi` | Tạo mới |
+| PUT | `/admin/ky-thi/{id}` | Cập nhật |
+| DELETE | `/admin/ky-thi/{id}` | Xoá (chỉ khi `trangThai = NHAP`) |
+
+## Thymeleaf view
+`ky-thi/list.html`, `ky-thi/form.html`
+# 3.3. Quản lý môn thi
+
+## Mục đích
+Quản lý danh mục môn học và gán môn vào từng kỳ thi cụ thể kèm ngày thi, thời lượng.
+
+## Actor
+ADMIN.
+
+## Input
+Môn học (chọn từ danh mục hoặc tạo mới), ngày thi, thời lượng (phút).
+
+## Luồng xử lý
+1. Admin chọn 1 kỳ thi (từ `3.2-quan-ly-ky-thi.md`).
+2. Bấm "Thêm môn thi" → chọn `MonThi` có sẵn hoặc tạo mới.
+3. Nhập ngày thi → lưu thành bản ghi `KyThiMonThi`.
+
+## Quy tắc nghiệp vụ
+- 1 môn học không được thêm 2 lần vào cùng 1 kỳ thi.
+- Ngày thi của môn phải nằm trong khoảng `ngayBatDau`–`ngayKetThuc` của `KyThi`.
+
+## Entity liên quan
+`MonThi`, `KyThiMonThi`.
+
+## Endpoint
+| Method | Endpoint | Ghi chú |
+|---|---|---|
+| GET | `/admin/ky-thi/{id}/mon-thi` | Danh sách môn thi trong kỳ thi |
+| POST | `/admin/ky-thi/{id}/mon-thi` | Thêm môn thi vào kỳ thi |
+| DELETE | `/admin/ky-thi/{id}/mon-thi/{monThiId}` | Xoá môn thi khỏi kỳ thi |
+
+## Thymeleaf view
+`mon-thi/list.html`
+# 3.4. Quản lý phòng thi
+
+## Mục đích
+Quản lý danh mục phòng thi (tên phòng, sức chứa) dùng chung cho toàn hệ thống.
+
+## Actor
+ADMIN.
+
+## Input
+Tên phòng, sức chứa.
+
+## Luồng xử lý
+CRUD thông thường: thêm/sửa/xoá phòng thi trong danh mục dùng chung.
+
+## Quy tắc nghiệp vụ
+- `sucChua > 0`.
+- Không xoá phòng đang được cấu hình (`CaThiPhongThi`) cho 1 `CaThi` chưa `DA_KET_THUC`.
+
+## Entity liên quan
+`PhongThi`, `CaThiPhongThi` (chỉ đọc, để kiểm tra ràng buộc xoá).
+
+## Endpoint
+| Method | Endpoint |
+|---|---|
+| GET | `/admin/phong-thi` |
+| POST | `/admin/phong-thi` |
+| PUT | `/admin/phong-thi/{id}` |
+| DELETE | `/admin/phong-thi/{id}` |
+
+## Thymeleaf view
+`phong-thi/list.html`
+# 3.5. Quản lý thí sinh
+
+## Mục đích
+Xem/sửa/xoá thủ công thí sinh trong 1 ca thi — dùng để bổ sung/đính chính sau khi đã
+import Excel (xem `04-chuc-nang-mo-rong-import-excel.md`).
+
+## Actor
+ADMIN.
+
+## Input
+Mã SV, họ tên, ngày sinh, lớp (khi sửa thủ công).
+
+## Luồng xử lý
+1. Admin chọn 1 `CaThi` → xem danh sách thí sinh đã có (từ import Excel hoặc nhập tay).
+2. Sửa thông tin 1 thí sinh, hoặc xoá khỏi ca thi, hoặc thêm thủ công 1 thí sinh lẻ.
+
+## Quy tắc nghiệp vụ
+- `maSV` không trùng trong cùng 1 `CaThi`.
+- Sửa/xoá thí sinh không tự động re-sort/chia lại phòng — nếu cần chia lại, dùng lại
+  luồng ở mục 4.
+
+## Entity liên quan
+`ThiSinh`.
+
+## Endpoint
+| Method | Endpoint |
+|---|---|
+| GET | `/admin/ca-thi/{id}/thi-sinh` |
+| POST | `/admin/ca-thi/{id}/thi-sinh` |
+| PUT | `/admin/thi-sinh/{id}` |
+| DELETE | `/admin/thi-sinh/{id}` |
+
+## Thymeleaf view
+`thi-sinh/list.html`
+# 3.6. Quản lý giảng viên
+
+## Mục đích
+Quản lý hồ sơ giảng viên — dùng làm nguồn dữ liệu để phân công coi thi (thủ công ở mục
+3.8, hoặc tự động ở mục 4).
+
+## Actor
+ADMIN.
+
+## Input
+Mã GV, họ tên, khoa, môn giảng dạy chính.
+
+## Luồng xử lý
+CRUD thông thường cho hồ sơ giảng viên.
+
+## Quy tắc nghiệp vụ
+- Trường `monGiangDayChinh` **bắt buộc** phải điền đúng — được dùng để loại trừ xung
+  đột lợi ích khi phân công coi thi tự động (mục 4.4.c).
+- 1 giảng viên có thể liên kết với 1 tài khoản `NguoiDung` (để đăng nhập xem lịch coi
+  thi của mình).
+
+## Entity liên quan
+`GiangVien`.
+
+## Endpoint
+| Method | Endpoint |
+|---|---|
+| GET | `/admin/giang-vien` |
+| POST | `/admin/giang-vien` |
+| PUT | `/admin/giang-vien/{id}` |
+| DELETE | `/admin/giang-vien/{id}` |
+
+## Thymeleaf view
+`giang-vien/list.html`
+# 3.7. Xếp lịch / ca thi
+
+## Mục đích
+Với mỗi môn thi trong kỳ thi (`KyThiMonThi`), tạo ra một hoặc nhiều ca thi (ngày, giờ
+bắt đầu–kết thúc).
+
+## Actor
+ADMIN.
+
+## Input
+Ngày thi, giờ bắt đầu, giờ kết thúc, danh sách phòng thi sẽ dùng cho ca thi này.
+
+## Luồng xử lý
+1. Admin chọn 1 `KyThiMonThi`.
+2. Tạo `CaThi` mới: nhập giờ bắt đầu/kết thúc.
+3. Gán các `PhongThi` sẽ dùng cho ca thi này → lưu thành các bản ghi `CaThiPhongThi`
+   (dữ liệu này được `04-chuc-nang-mo-rong-import-excel.md` dùng làm căn cứ chia phòng).
+
+## Quy tắc nghiệp vụ
+- Không trùng giờ 2 ca thi cùng phòng.
+- `gioKetThuc > gioBatDau`, và độ dài ca thi nên khớp `MonThi.thoiLuongPhut` (cảnh báo
+  nếu lệch, không bắt buộc chặn).
+- Không gán trùng 1 `PhongThi` 2 lần cho cùng 1 `CaThi` (ràng buộc unique trên cặp
+  `caThi_id`/`phongThi_id` ở `CaThiPhongThi`, xem `02-thiet-ke-csdl.md`).
+
+## Entity liên quan
+`CaThi`, `CaThiPhongThi`.
+
+## Endpoint
+| Method | Endpoint |
+|---|---|
+| GET | `/admin/ky-thi-mon-thi/{id}/ca-thi` |
+| POST | `/admin/ky-thi-mon-thi/{id}/ca-thi` |
+| PUT | `/admin/ca-thi/{id}` |
+| DELETE | `/admin/ca-thi/{id}` |
+| POST | `/admin/ca-thi/{id}/phong-thi` (gán phòng — tạo `CaThiPhongThi`) |
+| DELETE | `/admin/ca-thi/{id}/phong-thi/{phongThiId}` (bỏ gán phòng) |
+
+## Thymeleaf view
+`ca-thi/list.html`
+# 3.8. Phân công coi thi (thủ công)
+
+## Mục đích
+Gán giảng viên vào phòng+ca thi bằng tay — dùng khi không đi qua luồng import Excel tự
+động ở mục 4 (hoặc để chỉnh sửa kết quả tự động đó).
+
+## Actor
+ADMIN.
+
+## Input
+Chọn `CaThi` → `PhongThi` → chọn `GiangVien` từ danh sách khả dụng.
+
+## Luồng xử lý
+1. Admin chọn 1 `CaThi`.
+2. Với mỗi `PhongThi` thuộc ca thi đó, chọn 1–2 giảng viên (chính/phụ) từ dropdown chỉ
+   hiển thị giảng viên **rảnh** trong khung giờ đó.
+3. Lưu `PhanCongCoiThi`.
+
+## Quy tắc nghiệp vụ
+- 1 giảng viên không được coi 2 phòng trùng khung giờ.
+- Mỗi phòng cần đủ số giám thị theo cấu hình (VD 2 người/phòng: 1 chính + 1 phụ).
+
+## Entity liên quan
+`PhanCongCoiThi`.
+
+## Endpoint
+| Method | Endpoint |
+|---|---|
+| GET | `/admin/ca-thi/{id}/phan-cong` |
+| POST | `/admin/ca-thi/{id}/phan-cong` |
+| DELETE | `/admin/phan-cong/{id}` |
+
+## Thymeleaf view
+`phan-cong/form.html`
+# 3.9. Tra cứu & In ấn
+
+## Mục đích
+Xuất giấy báo dự thi (theo thí sinh), danh sách phòng thi (dán tại phòng), bảng phân
+công coi thi (theo giảng viên).
+
+## Actor
+ADMIN (xuất file), GIANG_VIEN (xem lịch coi thi của mình).
+
+## Input
+Chọn `CaThi` cần xuất, hoặc chọn 1 giảng viên/thí sinh cụ thể để tra cứu.
+
+## Luồng xử lý
+1. Admin chọn `CaThi` → chọn loại xuất (danh sách phòng / giấy báo thi / phân công GV).
+2. Hệ thống sinh file (Excel bằng Apache POI, hoặc PDF bằng OpenPDF/iText) → trả về
+   cho người dùng tải xuống.
+
+## Quy tắc nghiệp vụ
+- Giấy báo thi phải có đủ: họ tên, mã SV, môn thi, ngày giờ thi, phòng thi, số thứ tự
+  trong phòng.
+- Danh sách phòng thi sắp xếp theo `soThuTuPhong` tăng dần (đã được tính ở mục 4).
+
+## Entity liên quan
+`ThiSinh`, `PhanCongCoiThi`, `CaThi`, `PhongThi` (chỉ đọc, không ghi).
+
+## Endpoint
+| Method | Endpoint |
+|---|---|
+| GET | `/admin/ca-thi/{id}/xuat/danh-sach-phong` |
+| GET | `/admin/ca-thi/{id}/xuat/giay-bao-thi` |
+| GET | `/admin/ca-thi/{id}/xuat/phan-cong-coi-thi` |
+| GET | `/giangvien/lich-coi-thi` |
+
+## Thymeleaf view
+`tra-cuu/xuat-file.html`, `giangvien/lich-coi-thi.html`

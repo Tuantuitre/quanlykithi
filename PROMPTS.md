@@ -128,3 +128,35 @@ Follow spec-driven-development: liệt kê case test sẽ viết (Plan) trước
 Cập nhật CHANGELOG.md: thêm 1 mục mới mô tả chức năng vừa hoàn thành, link tới file đặc
 tả tương ứng trong docs/.
 ```
+
+## 10. Bảo trì & sửa lỗi sau khi đã có bản chạy thật (batch 2026-09-10)
+Khi hệ thống đã chạy thật với dữ liệu (không còn ở giai đoạn dựng khung ban đầu), các
+prompt sửa lỗi/bổ sung tính năng theo phản hồi thực tế nên đi theo mẫu dưới đây — LUÔN
+xác định rõ bug ở tầng nào (entity/service/controller/template) trước khi sửa, tránh sửa
+"đại khái" ở template khi lỗi thật ra nằm ở service.
+
+```
+Đọc CHANGELOG.md mục [0.6.0] để biết các thay đổi gần nhất đã áp dụng cho hệ thống này.
+
+Khi báo lỗi "trang trắng" / "trang trống" ở 1 màn hình cụ thể:
+1. Xác định controller + template đang render màn đó.
+2. Kiểm tra MỌI thuộc tính lồng nhau (a.b.c) trong template có khớp đúng tên field/getter
+   trên entity thật không (không đoán theo tên hiển thị tiếng Việt) — đây là nguyên nhân
+   phổ biến nhất gây lỗi giữa lúc render (SpelEvaluationException), vì response đã gửi
+   một phần nên trình duyệt hiện trang trắng/cắt cụt thay vì trang lỗi rõ ràng.
+3. Chỉ khi bước 2 không tìm ra bug mới xét tới nguyên nhân khác (lazy-loading ngoài
+   transaction, dữ liệu NULL không được kiểm tra...).
+
+Khi báo lỗi "trạng thái/số thứ tự không đúng thực tế":
+- Ưu tiên tính theo thời gian thực (so ngày/giờ hiện tại) thay vì đọc cột trạng thái tĩnh
+  đã lưu, theo đúng mẫu KyThi.getTrangThaiThucTe() / CaThi.getTrangThaiHienTai() đã có
+  trong project — KHÔNG tạo thêm cơ chế tính trạng thái mới nếu 1 trong 2 mẫu trên đã đủ
+  dùng.
+- Với thứ tự hiển thị (STT, sắp xếp danh sách): sửa ở tầng Service (áp Sort cố định),
+  không sửa bằng cách chèn dữ liệu theo thứ tự mong muốn hoặc sửa riêng ở từng Controller
+  gọi Service đó — tránh out-of-sync giữa các màn cùng dùng 1 Service.
+
+Sau khi sửa xong TỪNG hạng mục trong danh sách yêu cầu, cập nhật CHANGELOG.md ngay (không
+dồn lại cập nhật 1 lần ở cuối) để tránh quên mục đã làm khi danh sách yêu cầu dài.
+```
+

@@ -7,6 +7,7 @@ import com.truong.quanlykythi.entity.PhanCongCoiThi.VaiTroGiamThi;
 import com.truong.quanlykythi.repository.CaThiPhongThiRepository;
 import com.truong.quanlykythi.repository.CaThiRepository;
 import com.truong.quanlykythi.repository.GiangVienRepository;
+import com.truong.quanlykythi.service.KyThiService;
 import com.truong.quanlykythi.service.PhanCongCoiThiService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -19,12 +20,23 @@ import java.util.List;
 @RequestMapping("/admin")
 public class PhanCongCoiThiController {
     // ===================== DANH SÁCH PHÂN CÔNG TỔNG =====================
+    // Bắt buộc chọn kỳ thi trước khi xem/chọn phòng để phân công giám thị — tránh
+    // liệt kê lẫn ca thi của nhiều kỳ thi khác nhau trong cùng 1 danh sách.
     @GetMapping("/phan-cong/all")
-    public String listAllPhanCong(@RequestParam(defaultValue = "0") int page,
+    public String listAllPhanCong(@RequestParam(required = false) Long kyThiId,
+                                  @RequestParam(defaultValue = "0") int page,
                                   @RequestParam(defaultValue = "20") int size, Model model) {
-        org.springframework.data.domain.Page<com.truong.quanlykythi.entity.CaThi> caThiPage = caThiRepository.findAll(org.springframework.data.domain.PageRequest.of(page, size, org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "kyThiMonThi.ngayThi")));
-        model.addAttribute("caThiPage", caThiPage);
+        model.addAttribute("kyThiList", kyThiService.findAllSapXep());
+        model.addAttribute("kyThiId", kyThiId);
         model.addAttribute("activeMenu", "phan-cong");
+
+        if (kyThiId != null) {
+            org.springframework.data.domain.Page<com.truong.quanlykythi.entity.CaThi> caThiPage =
+                    caThiRepository.findByKyThiMonThiKyThiId(kyThiId,
+                            org.springframework.data.domain.PageRequest.of(page, size,
+                                    org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "kyThiMonThi.ngayThi")));
+            model.addAttribute("caThiPage", caThiPage);
+        }
         return "admin/phan-cong/all-list";
     }
 
@@ -34,15 +46,18 @@ public class PhanCongCoiThiController {
     private final CaThiRepository caThiRepository;
     private final CaThiPhongThiRepository caThiPhongThiRepository;
     private final GiangVienRepository giangVienRepository;
+    private final KyThiService kyThiService;
 
     public PhanCongCoiThiController(PhanCongCoiThiService phanCongCoiThiService,
                                     CaThiRepository caThiRepository,
                                     CaThiPhongThiRepository caThiPhongThiRepository,
-                                    GiangVienRepository giangVienRepository) {
+                                    GiangVienRepository giangVienRepository,
+                                    KyThiService kyThiService) {
         this.phanCongCoiThiService = phanCongCoiThiService;
         this.caThiRepository = caThiRepository;
         this.caThiPhongThiRepository = caThiPhongThiRepository;
         this.giangVienRepository = giangVienRepository;
+        this.kyThiService = kyThiService;
     }
 
     @GetMapping("/ca-thi/{caThiId}/phan-cong")

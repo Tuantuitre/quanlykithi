@@ -57,6 +57,22 @@ thẳng vào tính năng.
 - Không bỏ qua bước Plan để nhảy thẳng vào code với các tính năng chạm nhiều file.
 - Không tự ý push/commit lên remote repository nếu người dùng chưa yêu cầu.
 
+## Bảo trì hệ thống đang chạy thật (rút ra từ đợt sửa lỗi 2026-09-10)
+- Khi người dùng báo "trang trắng"/"trang trống" ở 1 màn hình cụ thể: nghi ngờ đầu tiên
+  là template Thymeleaf tham chiếu SAI tên field/getter trên entity (VD: gõ nhầm
+  `monThi.tenMonThi` trong khi entity `MonThi` chỉ có field `tenMon`). Lỗi này ném ra
+  giữa lúc render nên response đã gửi 1 phần → trình duyệt hiện trang trắng/cắt cụt thay
+  vì trang lỗi rõ ràng, và chỉ xảy ra khi dữ liệu thực sự đi qua đúng dòng lỗi đó (nên có
+  thể "chỗ này lỗi, chỗ khác giống vậy lại không lỗi" tuỳ dữ liệu). Luôn `grep` tên field
+  trong entity thật trước khi kết luận nguyên nhân khác (lazy-loading, transaction...).
+- Trạng thái hiển thị (kỳ thi, ca thi...) nên tính theo thời gian thực (so ngày/giờ hiện
+  tại) thay vì chỉ đọc cột trạng thái tĩnh trong CSDL — xem mẫu đã có sẵn:
+  `KyThi.getTrangThaiThucTe()`, `CaThi.getTrangThaiHienTai()`. Khi cần trạng thái thực tế
+  ở 1 entity khác, tái dùng đúng mẫu này, không phát sinh cách tính mới.
+- Thứ tự sắp xếp danh sách (STT, kỳ thi mới nhất lên đầu...) phải sửa ở tầng Service bằng
+  `Sort` cố định, không sửa lẻ ở từng Controller — nhiều Controller có thể cùng gọi 1
+  Service, sửa lẻ sẽ gây lệch thứ tự giữa các màn hình dùng chung dữ liệu.
+
 ## Sau khi hoàn thành 1 chức năng
 Thêm 1 mục mới vào `CHANGELOG.md` theo định dạng Keep a Changelog, ghi rõ chức năng nào
 vừa hoàn thành và link tới file đặc tả tương ứng trong `docs/`.
