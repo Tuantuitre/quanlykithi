@@ -29,6 +29,12 @@ public class PhanCongCoiThi {
     @Column(name = "vai_tro", nullable = false, columnDefinition = "VARCHAR(50)")
     private VaiTroGiamThi vaiTro = VaiTroGiamThi.GIAM_THI_1;
 
+    @Column(name = "trang_thai", nullable = false, columnDefinition = "VARCHAR(50)")
+    private TrangThaiGiamThi trangThai = TrangThaiGiamThi.CHUA_XAC_NHAN;
+
+    @Column(name = "ly_do", columnDefinition = "TEXT")
+    private String lyDo;
+
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
@@ -42,5 +48,10 @@ public class PhanCongCoiThi {
         GIAM_THI_2,
         GIAM_SAT
     }
-}
 
+    public enum TrangThaiGiamThi {
+        CHUA_XAC_NHAN,
+        DA_HOAN_THANH,
+        THAT_BAI
+    }
+}

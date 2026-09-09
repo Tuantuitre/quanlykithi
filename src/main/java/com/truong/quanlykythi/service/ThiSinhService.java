@@ -42,6 +42,10 @@ public class ThiSinhService {
     }
 
     @Transactional(readOnly = true)
+    public java.util.List<ThiSinh> findByCaThiId(Long caThiId) {
+        return thiSinhRepository.findByCaThiId(caThiId);
+    }
+
     public Page<ThiSinh> findByCaThiId(Long caThiId, Pageable pageable) {
         return thiSinhRepository.findByCaThiId(caThiId, pageable);
     }

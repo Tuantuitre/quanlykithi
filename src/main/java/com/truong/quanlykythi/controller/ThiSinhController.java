@@ -15,6 +15,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import com.truong.quanlykythi.service.ThongBaoService;
+import com.truong.quanlykythi.entity.ThongBao;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
@@ -23,6 +25,7 @@ import java.util.List;
 public class ThiSinhController {
 
     private final ThiSinhService thiSinhService;
+    private ThongBaoService thongBaoService;
     private final CaThiService caThiService;
 
     public ThiSinhController(ThiSinhService thiSinhService, CaThiService caThiService) {

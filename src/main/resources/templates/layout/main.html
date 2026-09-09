@@ -55,16 +55,22 @@
                 <div class="px-space-xs pt-space-xs pb-space-2xs">
                     <span class="font-label-sm text-label-sm uppercase text-outline tracking-wider font-semibold">Tổng quan</span>
                 </div>
-                <a th:href="@{/admin}" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
+                <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
                    th:classappend="${currentUri == '/admin' or currentUri == '/admin/dashboard'} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
                     <span class="material-symbols-outlined text-[20px]">dashboard</span>
                     <span class="font-label-md text-label-md">Bàn làm việc</span>
                 </a>
-                
-                <a href="#" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors">
-                    <span class="material-symbols-outlined text-[20px]">calendar_month</span>
-                    <span class="font-label-md text-label-md">Lịch thi tổng thể</span>
+                <a sec:authorize="hasRole('GIANG_VIEN')" th:href="@{/giang-vien}" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
+                   th:classappend="${currentUri == '/giang-vien' or currentUri == '/giang-vien/'} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
+                    <span class="material-symbols-outlined text-[20px]">dashboard</span>
+                    <span class="font-label-md text-label-md">Bàn làm việc</span>
                 </a>
+
+                <th:block sec:authorize="hasRole('ADMIN')">
+                <a href="/admin/lich-thi-tong-the" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors">
+                      <span class="material-symbols-outlined text-[20px]">calendar_month</span>
+                      <span class="font-label-md text-label-md">Lịch thi tổng thể</span>
+                  </a>
 
                 <!-- Quản lý kỳ thi -->
                 <div class="px-space-xs pt-space-sm pb-space-2xs">
@@ -123,6 +129,19 @@
                     <span class="material-symbols-outlined text-[20px]">print</span>
                     <span class="font-label-md text-label-md">Tra cứu &amp; In ấn</span>
                 </a>
+                </th:block>
+
+                <!-- Riêng của Giảng viên -->
+                <th:block sec:authorize="hasRole('GIANG_VIEN')">
+                <div class="px-space-xs pt-space-sm pb-space-2xs">
+                    <span class="font-label-sm text-label-sm uppercase text-outline tracking-wider font-semibold">Tài khoản</span>
+                </div>
+                <a th:href="@{/giang-vien/doi-mat-khau}" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
+                   th:classappend="${currentUri.startsWith('/giang-vien/doi-mat-khau')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
+                    <span class="material-symbols-outlined text-[20px]">lock</span>
+                    <span class="font-label-md text-label-md">Đổi mật khẩu</span>
+                </a>
+                </th:block>
             </nav>
         </div>
         
@@ -156,10 +175,103 @@
                     <kbd class="font-data-tabular text-[10px] bg-surface-container-lowest px-1.5 py-0.5 rounded text-outline shadow-sm shrink-0">⌘K</kbd>
                 </div>
                 
-                <button aria-label="Thông báo" class="relative p-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors shrink-0">
-                    <span class="material-symbols-outlined text-[22px]">notifications</span>
-                    <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error"></span>
-                </button>
+                <div class="relative" id="notification-container">
+                    <button id="notification-btn" aria-label="Thông báo" class="relative p-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors shrink-0" onclick="toggleNotifications()">
+                        <span class="material-symbols-outlined text-[22px]">notifications</span>
+                        <span id="notification-badge" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error hidden"></span>
+                    </button>
+                    <!-- Dropdown -->
+                    <div id="notification-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-surface-container-lowest rounded-xl shadow-lg border border-outline-variant/30 overflow-hidden z-50">
+                        <div class="p-4 border-b border-outline-variant/30 flex justify-between items-center bg-surface">
+                            <h3 class="font-bold text-on-surface">Thông báo</h3>
+                            <button onclick="markAllAsRead()" class="text-xs text-primary hover:underline">Đánh dấu tất cả đã đọc</button>
+                        </div>
+                        <div id="notification-list" class="max-h-96 overflow-y-auto">
+                            <!-- Items will be injected here -->
+                            <div class="p-4 text-center text-on-surface-variant text-sm">Đang tải...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <script>
+                    let csrfToken = document.querySelector('input[name="_csrf"]')?.value || '';
+                    if(!csrfToken) {
+                        const csrfMeta = document.querySelector('meta[name="_csrf"]');
+                        if(csrfMeta) csrfToken = csrfMeta.content;
+                    }
+                    
+                    function fetchNotifications() {
+                        fetch('/api/thong-bao')
+                            .then(res => res.json())
+                            .then(data => {
+                                const badge = document.getElementById('notification-badge');
+                                if(data.unreadCount > 0) {
+                                    badge.classList.remove('hidden');
+                                } else {
+                                    badge.classList.add('hidden');
+                                }
+                                
+                                const list = document.getElementById('notification-list');
+                                list.innerHTML = '';
+                                if(data.notifications && data.notifications.length > 0) {
+                                    data.notifications.forEach(tb => {
+                                        const div = document.createElement('div');
+                                        div.className = 'p-3 border-b border-outline-variant/20 cursor-pointer hover:bg-surface-container ' + (!tb.daDoc ? 'bg-surface-container-low font-medium' : '');
+                                        div.innerHTML = '<div class="text-sm text-on-surface whitespace-normal">' + tb.tieuDe + '</div><div class="text-xs text-on-surface-variant mt-1">' + tb.noiDung + '</div>';
+                                        div.onclick = () => {
+                                            if(!tb.daDoc) {
+                                                fetch('/api/thong-bao/mark-read/' + tb.id, {
+                                                    method: 'POST',
+                                                    headers: { 'X-CSRF-TOKEN': csrfToken }
+                                                }).then(() => {
+                                                    tb.daDoc = true;
+                                                    div.classList.remove('bg-surface-container-low', 'font-medium');
+                                                    fetchNotifications();
+                                                });
+                                            }
+                                        };
+                                        list.appendChild(div);
+                                    });
+                                } else {
+                                    list.innerHTML = '<div class="p-4 text-center text-on-surface-variant text-sm">Không có thông báo nào.</div>';
+                                }
+                            });
+                    }
+
+                    function toggleNotifications() {
+                        const dropdown = document.getElementById('notification-dropdown');
+                        dropdown.classList.toggle('hidden');
+                        if(!dropdown.classList.contains('hidden')) {
+                            fetchNotifications();
+                        }
+                    }
+
+                    function markAllAsRead() {
+                        fetch('/api/thong-bao/mark-all-read', {
+                            method: 'POST',
+                            headers: { 'X-CSRF-TOKEN': csrfToken }
+                        }).then(() => {
+                            fetchNotifications();
+                        });
+                    }
+
+                    document.addEventListener('click', function(event) {
+                        const container = document.getElementById('notification-container');
+                        if (container && !container.contains(event.target)) {
+                            document.getElementById('notification-dropdown').classList.add('hidden');
+                        }
+                    });
+
+                    document.addEventListener('DOMContentLoaded', () => {
+                        const form = document.querySelector('form[action="/logout"]');
+                        if (form) {
+                            const input = form.querySelector('input[name="_csrf"]');
+                            if (input) csrfToken = input.value;
+                        }
+                        fetchNotifications();
+                        setInterval(fetchNotifications, 30000);
+                    });
+                </script>
                 
                 <div class="flex items-center gap-space-2xs bg-surface-container-low px-space-xs py-1 rounded-lg text-on-surface-variant shrink-0">
                     <span class="material-symbols-outlined text-[18px]">language</span>
@@ -174,7 +286,10 @@
                     </div>
                     <div class="hidden lg:flex flex-col text-left max-w-[120px]">
                         <span class="font-label-md text-label-md font-semibold text-on-surface leading-tight truncate" sec:authentication="name" title="Tên người dùng">Tên người dùng</span>
-                        <span class="font-body-sm text-body-sm text-on-surface-variant leading-tight truncate">Quản trị viên</span>
+                        <span class="font-body-sm text-body-sm text-on-surface-variant leading-tight truncate">
+                            <span sec:authorize="hasRole('ADMIN')">Quản trị viên</span>
+                            <span sec:authorize="hasRole('GIANG_VIEN')">Giảng viên</span>
+                        </span>
                     </div>
                     
                     <form th:action="@{/logout}" method="post" class="shrink-0">
@@ -197,3 +312,4 @@
     <th:block layout:fragment="scripts"></th:block>
 </body>
 </html>
+

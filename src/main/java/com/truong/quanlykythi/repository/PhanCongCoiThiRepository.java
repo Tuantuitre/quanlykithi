@@ -23,4 +23,7 @@ public interface PhanCongCoiThiRepository extends JpaRepository<PhanCongCoiThi, 
 
     List<PhanCongCoiThi> findByCaThiId(Long caThiId);
     List<PhanCongCoiThi> findByCaThiIdAndPhongThiId(Long caThiId, Long phongThiId);
+
+    @Query("SELECT p FROM PhanCongCoiThi p WHERE p.giangVien.id = :giangVienId ORDER BY p.caThi.kyThiMonThi.ngayThi DESC")
+    List<PhanCongCoiThi> findByGiangVienIdOrderByCaThiKyThiMonThiNgayThiDesc(@Param("giangVienId") Long giangVienId);
 }

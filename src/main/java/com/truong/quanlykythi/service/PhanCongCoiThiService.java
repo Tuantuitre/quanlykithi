@@ -5,6 +5,7 @@ import com.truong.quanlykythi.entity.GiangVien;
 import com.truong.quanlykythi.entity.PhanCongCoiThi;
 import com.truong.quanlykythi.entity.PhanCongCoiThi.VaiTroGiamThi;
 import com.truong.quanlykythi.entity.PhongThi;
+import com.truong.quanlykythi.entity.ThongBao;
 import com.truong.quanlykythi.repository.CaThiRepository;
 import com.truong.quanlykythi.repository.GiangVienRepository;
 import com.truong.quanlykythi.repository.PhanCongCoiThiRepository;
@@ -21,15 +22,18 @@ public class PhanCongCoiThiService {
     private final CaThiRepository caThiRepository;
     private final GiangVienRepository giangVienRepository;
     private final PhongThiRepository phongThiRepository;
+    private final ThongBaoService thongBaoService;
 
     public PhanCongCoiThiService(PhanCongCoiThiRepository phanCongCoiThiRepository,
                                  CaThiRepository caThiRepository,
                                  GiangVienRepository giangVienRepository,
-                                 PhongThiRepository phongThiRepository) {
+                                 PhongThiRepository phongThiRepository,
+                                 ThongBaoService thongBaoService) {
         this.phanCongCoiThiRepository = phanCongCoiThiRepository;
         this.caThiRepository = caThiRepository;
         this.giangVienRepository = giangVienRepository;
         this.phongThiRepository = phongThiRepository;
+        this.thongBaoService = thongBaoService;
     }
 
     @org.springframework.transaction.annotation.Transactional(readOnly = true)
@@ -46,9 +50,6 @@ public class PhanCongCoiThiService {
         CaThi caThi = caThiRepository.findById(caThiId).orElseThrow();
         PhongThi phongThi = phongThiRepository.findById(phongThiId).orElseThrow();
         GiangVien giangVien = giangVienRepository.findById(giangVienId).orElseThrow();
-
-        // Kiá»ƒm tra xem phÃ²ng/ca thi Ä‘Ã³ Ä‘Ã£ cÃ³ vai trÃ² nÃ y chÆ°a?
-        // (Náº¿u cáº§n cÃ³ thá»ƒ thÃªm logic validation á»Ÿ Ä‘Ã¢y)
         
         PhanCongCoiThi pc = new PhanCongCoiThi();
         pc.setCaThi(caThi);
@@ -57,10 +58,31 @@ public class PhanCongCoiThiService {
         pc.setVaiTro(vaiTro);
 
         phanCongCoiThiRepository.save(pc);
+        
+        if (giangVien.getNguoiDung() != null) {
+            String tieuDe = "Phân công coi thi mới";
+            String noiDung = "Bạn đã được phân công coi thi môn " + caThi.getKyThiMonThi().getMonThi().getTenMon() + 
+                             " vào ngày " + caThi.getKyThiMonThi().getNgayThi() + 
+                             " tại phòng " + phongThi.getTenPhong() + ".";
+            thongBaoService.taoThongBaoChoNguoiDung(giangVien.getNguoiDung().getId(), tieuDe, noiDung, ThongBao.LoaiThongBao.PHAN_CONG);
+        }
     }
 
     @Transactional
     public void deletePhanCong(Long id) {
-        phanCongCoiThiRepository.deleteById(id);
+        phanCongCoiThiRepository.findById(id).ifPresent(pc -> {
+            GiangVien giangVien = pc.getGiangVien();
+            CaThi caThi = pc.getCaThi();
+            PhongThi phongThi = pc.getPhongThi();
+            
+            if (giangVien.getNguoiDung() != null) {
+                String tieuDe = "Hủy phân công coi thi";
+                String noiDung = "Lịch phân công coi thi môn " + caThi.getKyThiMonThi().getMonThi().getTenMon() + 
+                                 " vào ngày " + caThi.getKyThiMonThi().getNgayThi() + 
+                                 " tại phòng " + phongThi.getTenPhong() + " đã bị hủy.";
+                thongBaoService.taoThongBaoChoNguoiDung(giangVien.getNguoiDung().getId(), tieuDe, noiDung, ThongBao.LoaiThongBao.PHAN_CONG);
+            }
+            phanCongCoiThiRepository.deleteById(id);
+        });
     }
 }

@@ -7,7 +7,7 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: validate
+      ddl-auto: update
     show-sql: false
     properties:
       hibernate:
@@ -30,6 +30,9 @@ spring:
       max-request-size: 10MB
 
 server:
+  error:
+    include-stacktrace: always
+    include-message: always
   port: 8081
   servlet:
     encoding:
@@ -41,3 +44,5 @@ logging:
   level:
     com.truong: DEBUG
     org.springframework.security: INFO
+
+

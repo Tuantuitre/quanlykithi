@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout/main}">
+<head>
+    <title>Không có quyền truy cập</title>
+</head>
+<body>
+<div layout:fragment="content" class="flex items-center justify-center min-h-[70vh]">
+    <div class="bg-surface rounded-xl border border-outline p-space-2xl max-w-md w-full text-center shadow-sm">
+        <div class="w-16 h-16 rounded-full bg-error/10 text-error flex items-center justify-center mx-auto mb-space-md">
+            <span class="material-symbols-outlined text-[32px]">block</span>
+        </div>
+        <h1 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-space-xs">Bạn không có quyền truy cập trang này</h1>
+        <p class="font-body-md text-body-md text-on-surface-variant mb-space-lg">
+            Chức năng này không thuộc phạm vi tài khoản của bạn. Nếu bạn cho rằng đây là nhầm lẫn, vui lòng liên hệ quản trị viên.
+        </p>
+        <div class="flex items-center justify-center gap-space-sm">
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}"
+               class="inline-flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary font-semibold hover:bg-primary transition-colors">
+                <span class="material-symbols-outlined text-[18px]">dashboard</span>
+                Về Bàn làm việc
+            </a>
+            <a sec:authorize="hasRole('GIANG_VIEN')" th:href="@{/giang-vien}"
+               class="inline-flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary font-semibold hover:bg-primary transition-colors">
+                <span class="material-symbols-outlined text-[18px]">dashboard</span>
+                Về Bàn làm việc
+            </a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

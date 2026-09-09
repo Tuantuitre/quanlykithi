@@ -29,8 +29,38 @@ public class CaThi {
     @Column(name = "trang_thai", nullable = false, columnDefinition = "varchar(30)")
     private TrangThaiCaThi trangThai = TrangThaiCaThi.CHUA_HOAN_THANH;
 
+    @OneToMany(mappedBy = "caThi", cascade = CascadeType.ALL, orphanRemoval = true)
+    private java.util.List<PhanCongCoiThi> danhSachPhanCong;
+
     public enum TrangThaiCaThi {
-        CHUA_HOAN_THANH, HOAN_THANH
+        CHUA_HOAN_THANH, DANG_COI_THI, HOAN_THANH
+    }
+
+    public TrangThaiCaThi getTrangThaiHienTai() {
+        if (this.trangThai == TrangThaiCaThi.HOAN_THANH) return TrangThaiCaThi.HOAN_THANH;
+        
+        LocalDateTime now = LocalDateTime.now();
+        if (this.kyThiMonThi != null && this.kyThiMonThi.getNgayThi() != null && this.gioBatDau != null && this.gioKetThuc != null) {
+            LocalDateTime start = LocalDateTime.of(this.kyThiMonThi.getNgayThi(), this.gioBatDau);
+            LocalDateTime end = LocalDateTime.of(this.kyThiMonThi.getNgayThi(), this.gioKetThuc);
+            
+            if (now.isAfter(start) && now.isBefore(end)) {
+                return TrangThaiCaThi.DANG_COI_THI;
+            }
+        }
+        return TrangThaiCaThi.CHUA_HOAN_THANH;
+    }
+
+    public boolean isSanSangChot() {
+        if (this.danhSachPhanCong == null || this.danhSachPhanCong.isEmpty()) {
+            return false;
+        }
+        for (PhanCongCoiThi pc : this.danhSachPhanCong) {
+            if (pc.getTrangThai() != PhanCongCoiThi.TrangThaiGiamThi.DA_HOAN_THANH) {
+                return false;
+            }
+        }
+        return true;
     }
 
     @Column(name = "created_at", updatable = false)

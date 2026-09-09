@@ -20,5 +20,12 @@ public class GiangVienDTO {
     @NotBlank(message = "Môn giảng dạy chính không được để trống")
     private String monGiangDayChinh;
     
-    private Long nguoiDungId;
+    // Add Email and MatKhau for account management
+    @NotBlank(message = "Email không được để trống")
+    private String email;
+    
+    // MatKhau is optional for update, required for create (handled in Service/Controller)
+    private String matKhau;
+    
+    private Long nguoiDungId; 
 }

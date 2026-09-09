@@ -8,6 +8,7 @@ import com.truong.quanlykythi.repository.GiangVienRepository;
 import com.truong.quanlykythi.repository.NguoiDungRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,10 +18,12 @@ public class GiangVienService {
 
     private final GiangVienRepository giangVienRepository;
     private final NguoiDungRepository nguoiDungRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public GiangVienService(GiangVienRepository giangVienRepository, NguoiDungRepository nguoiDungRepository) {
+    public GiangVienService(GiangVienRepository giangVienRepository, NguoiDungRepository nguoiDungRepository, PasswordEncoder passwordEncoder) {
         this.giangVienRepository = giangVienRepository;
         this.nguoiDungRepository = nguoiDungRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public Page<GiangVien> findAll(Pageable pageable) {
@@ -52,26 +55,58 @@ public class GiangVienService {
         giangVien.setKhoa(dto.getKhoa());
         giangVien.setMonGiangDayChinh(dto.getMonGiangDayChinh());
 
-        if (dto.getNguoiDungId() != null) {
-            NguoiDung nd = nguoiDungRepository.findById(dto.getNguoiDungId())
-                    .orElseThrow(() -> new BusinessException("Không tìm thấy người dùng với ID: " + dto.getNguoiDungId()));
-            if (nd.getVaiTro() != NguoiDung.VaiTro.GIANG_VIEN) {
-                throw new BusinessException("Người dùng được chọn không phải là Giảng viên.");
+        if (dto.getId() == null) {
+            // New GiangVien
+            String email = dto.getEmail().trim();
+            if (nguoiDungRepository.findByEmail(email).isPresent()) {
+                throw new BusinessException("Email " + email + " đã tồn tại trong hệ thống người dùng!");
             }
-            giangVien.setNguoiDung(nd);
+            if (dto.getMatKhau() == null || dto.getMatKhau().isEmpty()) {
+                throw new BusinessException("Mật khẩu không được để trống khi tạo mới");
+            }
+            
+            NguoiDung nguoiDung = new NguoiDung();
+            nguoiDung.setMaNd(dto.getMaGv());
+            nguoiDung.setHoTen(dto.getHoTen());
+            nguoiDung.setEmail(email);
+            nguoiDung.setMatKhau(passwordEncoder.encode(dto.getMatKhau()));
+            nguoiDung.setVaiTro(NguoiDung.VaiTro.GIANG_VIEN);
+            nguoiDung.setKichHoat(true);
+            
+            nguoiDungRepository.save(nguoiDung);
+            giangVien.setNguoiDung(nguoiDung);
         } else {
-            giangVien.setNguoiDung(null);
+            // Edit existing GiangVien -> update their account if provided
+            NguoiDung nguoiDung = giangVien.getNguoiDung();
+            if (nguoiDung != null) {
+                String email = dto.getEmail().trim();
+                // check duplicate email
+                nguoiDungRepository.findByEmail(email).ifPresent(existing -> {
+                    if (!existing.getId().equals(nguoiDung.getId())) {
+                        throw new BusinessException("Email " + email + " đã được sử dụng bởi người dùng khác!");
+                    }
+                });
+                
+                nguoiDung.setEmail(email);
+                nguoiDung.setHoTen(dto.getHoTen());
+                nguoiDung.setMaNd(dto.getMaGv());
+                
+                if (dto.getMatKhau() != null && !dto.getMatKhau().isEmpty()) {
+                    nguoiDung.setMatKhau(passwordEncoder.encode(dto.getMatKhau()));
+                }
+                
+                nguoiDungRepository.save(nguoiDung);
+            }
         }
 
         giangVienRepository.save(giangVien);
     }
 
-    public void delete(Long id) {
-        GiangVien giangVien = findById(id);
-        // Có thể thêm kiểm tra xem giảng viên có đang được phân công coi thi không
-        // boolean isAssigned = phanCongCoiThiRepository.existsByGiangVienId(id);
-        // ...
-        
-        giangVienRepository.delete(giangVien);
+    public void deleteById(Long id) {
+        GiangVien gv = findById(id);
+        if (gv.getNguoiDung() != null) {
+            nguoiDungRepository.delete(gv.getNguoiDung());
+        }
+        giangVienRepository.deleteById(id);
     }
 }

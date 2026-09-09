@@ -118,7 +118,10 @@
                                       onsubmit="return confirm('Chốt hoàn thành ca thi này? Sau khi chốt không thể xoá ca thi.')">
                                     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                                     <input type="hidden" name="kyThiMonThiId" th:value="${kyThiMonThi.id}"/>
-                                    <button type="submit" class="px-2 py-1 flex items-center gap-1 font-label-sm text-on-primary bg-primary rounded hover:bg-primary/90 transition-colors shadow-sm" title="Chốt hoàn thành">
+                                    <button type="submit" 
+                                            th:disabled="${!ct.isSanSangChot()}"
+                                            th:title="${ct.isSanSangChot() ? 'Chốt hoàn thành' : 'Chưa thể chốt! Vẫn còn giảng viên chưa xác nhận.'}"
+                                            class="px-2 py-1 flex items-center gap-1 font-label-sm text-on-primary bg-primary rounded hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">
                                         <span class="material-symbols-outlined text-[16px]">task_alt</span>
                                         Chốt
                                     </button>

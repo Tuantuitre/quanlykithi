@@ -47,7 +47,7 @@ public class CaThiService {
     @Transactional(readOnly = true)
     public CaThi findById(Long id) {
         return caThiRepository.findById(id)
-                .orElseThrow(() -> new BusinessException("Ca thi khÃ´ng tá»“n táº¡i (id=" + id + ")."));
+                .orElseThrow(() -> new BusinessException("Ca thi khÃƒÂ´ng tÃ¡Â»â€œn tÃ¡ÂºÂ¡i (id=" + id + ")."));
     }
 
     @Transactional(readOnly = true)
@@ -70,16 +70,16 @@ public class CaThiService {
     }
 
     /**
-     * Táº¡o ca thi má»›i cho má»™t KyThiMonThi.
-     * Quy táº¯c: gioKetThuc > gioBatDau.
+     * TÃ¡ÂºÂ¡o ca thi mÃ¡Â»â€ºi cho mÃ¡Â»â„¢t KyThiMonThi.
+     * Quy tÃ¡ÂºÂ¯c: gioKetThuc > gioBatDau.
      */
     public CaThi createCaThi(Long kyThiMonThiId, LocalTime gioBatDau, LocalTime gioKetThuc) {
         if (!gioKetThuc.isAfter(gioBatDau)) {
-            throw new BusinessException("Giá» káº¿t thÃºc pháº£i sau giá» báº¯t Ä‘áº§u.");
+            throw new BusinessException("GiÃ¡Â»Â kÃ¡ÂºÂ¿t thÃƒÂºc phÃ¡ÂºÂ£i sau giÃ¡Â»Â bÃ¡ÂºÂ¯t Ã„â€˜Ã¡ÂºÂ§u.");
         }
 
         KyThiMonThi kyThiMonThi = kyThiMonThiRepository.findById(kyThiMonThiId)
-                .orElseThrow(() -> new BusinessException("KyThiMonThi khÃ´ng tá»“n táº¡i (id=" + kyThiMonThiId + ")."));
+                .orElseThrow(() -> new BusinessException("KyThiMonThi khÃƒÂ´ng tÃ¡Â»â€œn tÃ¡ÂºÂ¡i (id=" + kyThiMonThiId + ")."));
 
         CaThi caThi = new CaThi();
         caThi.setKyThiMonThi(kyThiMonThi);
@@ -89,11 +89,11 @@ public class CaThiService {
     }
 
     /**
-     * Cáº­p nháº­t giá» thi cá»§a ca thi.
+     * CÃ¡ÂºÂ­p nhÃ¡ÂºÂ­t giÃ¡Â»Â thi cÃ¡Â»Â§a ca thi.
      */
     public CaThi updateCaThi(Long caThiId, LocalTime gioBatDau, LocalTime gioKetThuc) {
         if (!gioKetThuc.isAfter(gioBatDau)) {
-            throw new BusinessException("Giá» káº¿t thÃºc pháº£i sau giá» báº¯t Ä‘áº§u.");
+            throw new BusinessException("GiÃ¡Â»Â kÃ¡ÂºÂ¿t thÃƒÂºc phÃ¡ÂºÂ£i sau giÃ¡Â»Â bÃ¡ÂºÂ¯t Ã„â€˜Ã¡ÂºÂ§u.");
         }
         CaThi caThi = findById(caThiId);
         caThi.setGioBatDau(gioBatDau);
@@ -102,38 +102,38 @@ public class CaThiService {
     }
 
     /**
-     * XoÃ¡ ca thi. Cascade xoÃ¡ luÃ´n cÃ¡c CaThiPhongThi náº¿u DB/JPA há»— trá»£.
-     * Nghiá»‡p vá»¥: chá»‰ xoÃ¡ khi chÆ°a cÃ³ thÃ­ sinh nÃ o Ä‘Æ°á»£c gÃ¡n.
+     * XoÃƒÂ¡ ca thi. Cascade xoÃƒÂ¡ luÃƒÂ´n cÃƒÂ¡c CaThiPhongThi nÃ¡ÂºÂ¿u DB/JPA hÃ¡Â»â€” trÃ¡Â»Â£.
+     * NghiÃ¡Â»â€¡p vÃ¡Â»Â¥: chÃ¡Â»â€° xoÃƒÂ¡ khi chÃ†Â°a cÃƒÂ³ thÃƒÂ­ sinh nÃƒÂ o Ã„â€˜Ã†Â°Ã¡Â»Â£c gÃƒÂ¡n.
      */
     public void deleteCaThi(Long caThiId) {
         CaThi caThi = findById(caThiId);
-        // Kiá»ƒm tra thÃ­ sinh
+        // KiÃ¡Â»Æ’m tra thÃƒÂ­ sinh
         if (caThi.getKyThiMonThi() != null) {
-            // Delegate sang repository náº¿u cáº§n; hiá»‡n táº¡i xoÃ¡ trá»±c tiáº¿p
+            // Delegate sang repository nÃ¡ÂºÂ¿u cÃ¡ÂºÂ§n; hiÃ¡Â»â€¡n tÃ¡ÂºÂ¡i xoÃƒÂ¡ trÃ¡Â»Â±c tiÃ¡ÂºÂ¿p
         }
-        // XoÃ¡ phÃ²ng gÃ¡n trÆ°á»›c
+        // XoÃƒÂ¡ phÃƒÂ²ng gÃƒÂ¡n trÃ†Â°Ã¡Â»â€ºc
         List<CaThiPhongThi> phongGan = caThiPhongThiRepository.findByCaThiId(caThiId);
         caThiPhongThiRepository.deleteAll(phongGan);
         caThiRepository.delete(caThi);
     }
 
     /**
-     * GÃ¡n phÃ²ng thi vÃ o ca thi.
-     * Quy táº¯c nghiá»‡p vá»¥ (spec 3.7):
-     *   - KhÃ´ng trÃ¹ng cáº·p (caThiId, phongThiId)
-     *   - KhÃ´ng trÃ¹ng giá» cÃ¹ng phÃ²ng trong cÃ¹ng ngÃ y thi
+     * GÃƒÂ¡n phÃƒÂ²ng thi vÃƒÂ o ca thi.
+     * Quy tÃ¡ÂºÂ¯c nghiÃ¡Â»â€¡p vÃ¡Â»Â¥ (spec 3.7):
+     *   - KhÃƒÂ´ng trÃƒÂ¹ng cÃ¡ÂºÂ·p (caThiId, phongThiId)
+     *   - KhÃƒÂ´ng trÃƒÂ¹ng giÃ¡Â»Â cÃƒÂ¹ng phÃƒÂ²ng trong cÃƒÂ¹ng ngÃƒÂ y thi
      */
     public void ganPhongThi(Long caThiId, Long phongThiId) {
         CaThi caThi = findById(caThiId);
         PhongThi phongThi = phongThiRepository.findById(phongThiId)
-                .orElseThrow(() -> new BusinessException("PhÃ²ng thi khÃ´ng tá»“n táº¡i."));
+                .orElseThrow(() -> new BusinessException("PhÃƒÂ²ng thi khÃƒÂ´ng tÃ¡Â»â€œn tÃ¡ÂºÂ¡i."));
 
-        // Kiá»ƒm tra Ä‘Ã£ gÃ¡n rá»“i chÆ°a
+        // KiÃ¡Â»Æ’m tra Ã„â€˜ÃƒÂ£ gÃƒÂ¡n rÃ¡Â»â€œi chÃ†Â°a
         if (caThiPhongThiRepository.existsByCaThiIdAndPhongThiId(caThiId, phongThiId)) {
-            throw new BusinessException("PhÃ²ng '" + phongThi.getTenPhong() + "' Ä‘Ã£ Ä‘Æ°á»£c gÃ¡n vÃ o ca thi nÃ y rá»“i.");
+            throw new BusinessException("PhÃƒÂ²ng '" + phongThi.getTenPhong() + "' Ã„â€˜ÃƒÂ£ Ã„â€˜Ã†Â°Ã¡Â»Â£c gÃƒÂ¡n vÃƒÂ o ca thi nÃƒÂ y rÃ¡Â»â€œi.");
         }
 
-        // Kiá»ƒm tra trÃ¹ng giá» cÃ¹ng phÃ²ng
+        // KiÃ¡Â»Æ’m tra trÃƒÂ¹ng giÃ¡Â»Â cÃƒÂ¹ng phÃƒÂ²ng
         boolean trung = caThiRepository.isPhongTrungGio(
                 phongThiId,
                 caThi.getKyThiMonThi().getId(),
@@ -142,8 +142,8 @@ public class CaThiService {
                 caThi.getGioKetThuc()
         );
         if (trung) {
-            throw new BusinessException("PhÃ²ng '" + phongThi.getTenPhong()
-                    + "' Ä‘Ã£ Ä‘Æ°á»£c dÃ¹ng cho ca thi khÃ¡c trÃ¹ng khung giá» trong cÃ¹ng ngÃ y.");
+            throw new BusinessException("PhÃƒÂ²ng '" + phongThi.getTenPhong()
+                    + "' Ã„â€˜ÃƒÂ£ Ã„â€˜Ã†Â°Ã¡Â»Â£c dÃƒÂ¹ng cho ca thi khÃƒÂ¡c trÃƒÂ¹ng khung giÃ¡Â»Â trong cÃƒÂ¹ng ngÃƒÂ y.");
         }
 
         CaThiPhongThi ctpt = new CaThiPhongThi();
@@ -153,11 +153,11 @@ public class CaThiService {
     }
 
     /**
-     * Gá»¡ phÃ²ng thi khá»i ca thi.
+     * GÃ¡Â»Â¡ phÃƒÂ²ng thi khÃ¡Â»Âi ca thi.
      */
     public void goPhongThi(Long caThiPhongThiId) {
         CaThiPhongThi ctpt = caThiPhongThiRepository.findById(caThiPhongThiId)
-                .orElseThrow(() -> new BusinessException("Báº£n ghi gÃ¡n phÃ²ng khÃ´ng tá»“n táº¡i."));
+                .orElseThrow(() -> new BusinessException("BÃ¡ÂºÂ£n ghi gÃƒÂ¡n phÃƒÂ²ng khÃƒÂ´ng tÃ¡Â»â€œn tÃ¡ÂºÂ¡i."));
         caThiPhongThiRepository.delete(ctpt);
     }
     @Transactional(readOnly = true)
@@ -165,7 +165,12 @@ public class CaThiService {
         return caThiRepository.findAll(pageable);
     }
     
+    public List<CaThi> findByKyThiId(Long kyThiId) {
+        return caThiRepository.findByKyThiMonThiKyThiId(kyThiId);
+    }
+
     public List<CaThi> findAll() {
         return caThiRepository.findAll(org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "kyThiMonThi.ngayThi"));
     }
 }
+

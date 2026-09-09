@@ -1,56 +1,158 @@
 package com.truong.quanlykythi.controller;
 
+import com.truong.quanlykythi.entity.GiangVien;
 import com.truong.quanlykythi.entity.NguoiDung;
 import com.truong.quanlykythi.entity.PhanCongCoiThi;
+import com.truong.quanlykythi.entity.ThongBao;
+import com.truong.quanlykythi.repository.GiangVienRepository;
 import com.truong.quanlykythi.repository.NguoiDungRepository;
 import com.truong.quanlykythi.repository.PhanCongCoiThiRepository;
+import com.truong.quanlykythi.service.ThongBaoService;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
+import java.util.Optional;
 
 @Controller
-@RequestMapping("/giangvien")
+@RequestMapping("/giang-vien")
 public class GiangVienDashboardController {
 
     private final PhanCongCoiThiRepository phanCongCoiThiRepository;
     private final NguoiDungRepository nguoiDungRepository;
+    private final GiangVienRepository giangVienRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final ThongBaoService thongBaoService;
 
-    public GiangVienDashboardController(PhanCongCoiThiRepository phanCongCoiThiRepository, NguoiDungRepository nguoiDungRepository) {
+    public GiangVienDashboardController(PhanCongCoiThiRepository phanCongCoiThiRepository, 
+                                        NguoiDungRepository nguoiDungRepository, 
+                                        GiangVienRepository giangVienRepository,
+                                        PasswordEncoder passwordEncoder,
+                                        ThongBaoService thongBaoService) {
         this.phanCongCoiThiRepository = phanCongCoiThiRepository;
         this.nguoiDungRepository = nguoiDungRepository;
+        this.giangVienRepository = giangVienRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.thongBaoService = thongBaoService;
     }
 
-    @GetMapping("/lich-coi-thi")
-    public String xemLichCoiThi(Model model) {
+    @GetMapping({"", "/", "/lich-thi"})
+    public String dashboard(Model model) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !auth.isAuthenticated()) {
-            return "redirect:/login";
-        }
-
-        String email = "";
-        if (auth.getPrincipal() instanceof UserDetails) {
-            email = ((UserDetails) auth.getPrincipal()).getUsername();
-        } else {
-            email = auth.getPrincipal().toString();
-        }
-
-        NguoiDung nguoiDung = nguoiDungRepository.findByEmail(email).orElse(null);
-        if (nguoiDung == null) {
-            return "redirect:/login";
-        }
-
-        // Truy vấn phân công coi thi
-        List<PhanCongCoiThi> lichCoiThi = phanCongCoiThiRepository.findByGiangVienMaGv(nguoiDung.getMaNd());
-
-        model.addAttribute("lichCoiThi", lichCoiThi);
-        model.addAttribute("giangVien", nguoiDung);
+        String email = auth.getName();
         
-        return "giangvien/lich-coi-thi";
+        Optional<NguoiDung> ndOpt = nguoiDungRepository.findByEmail(email);
+        if (ndOpt.isPresent()) {
+            NguoiDung nd = ndOpt.get();
+            model.addAttribute("nguoiDung", nd);
+            
+            // Tìm GiangVien theo nguoiDungId
+            Optional<GiangVien> gvOpt = giangVienRepository.findByNguoiDungId(nd.getId());
+            if (gvOpt.isPresent()) {
+                GiangVien gv = gvOpt.get();
+                model.addAttribute("giangVien", gv);
+                
+                List<PhanCongCoiThi> dsPhanCong = phanCongCoiThiRepository.findByGiangVienIdOrderByCaThiKyThiMonThiNgayThiDesc(gv.getId());
+                model.addAttribute("dsPhanCong", dsPhanCong);
+            } else {
+                model.addAttribute("giangVien", null);
+                model.addAttribute("dsPhanCong", List.of());
+            }
+        }
+        
+        return "giang-vien/dashboard";
+    }
+
+    @PostMapping("/hoan-thanh/{id}")
+    public String xacNhanHoanThanh(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        Optional<PhanCongCoiThi> pcOpt = phanCongCoiThiRepository.findById(id);
+        if (pcOpt.isPresent()) {
+            PhanCongCoiThi pc = pcOpt.get();
+            pc.setTrangThai(PhanCongCoiThi.TrangThaiGiamThi.DA_HOAN_THANH);
+            phanCongCoiThiRepository.save(pc);
+            
+            // Ghi log
+            if (pc.getGiangVien() != null && pc.getGiangVien().getNguoiDung() != null) {
+                String tieuDe = "Xác nhận hoàn thành ca thi";
+                String noiDung = "Bạn đã xác nhận hoàn thành coi thi môn " + pc.getCaThi().getKyThiMonThi().getMonThi().getTenMon() + ".";
+                thongBaoService.taoThongBaoChoNguoiDung(pc.getGiangVien().getNguoiDung().getId(), tieuDe, noiDung, ThongBao.LoaiThongBao.TRANG_THAI_CA_THI);
+            }
+            
+            redirectAttributes.addFlashAttribute("successMsg", "Đã xác nhận hoàn thành ca thi!");
+        }
+        return "redirect:/giang-vien";
+    }
+
+    @PostMapping("/that-bai/{id}")
+    public String xacNhanThatBai(@PathVariable Long id, @RequestParam String lyDo, RedirectAttributes redirectAttributes) {
+        Optional<PhanCongCoiThi> pcOpt = phanCongCoiThiRepository.findById(id);
+        if (pcOpt.isPresent()) {
+            PhanCongCoiThi pc = pcOpt.get();
+            pc.setTrangThai(PhanCongCoiThi.TrangThaiGiamThi.THAT_BAI);
+            if (lyDo == null || lyDo.trim().isEmpty()) { 
+                redirectAttributes.addFlashAttribute("errorMsg", "Vui lòng nhập lý do thất bại!"); 
+                return "redirect:/giang-vien"; 
+            }
+            pc.setLyDo(lyDo.trim());
+            phanCongCoiThiRepository.save(pc);
+            
+            // Ghi log
+            if (pc.getGiangVien() != null && pc.getGiangVien().getNguoiDung() != null) {
+                String tieuDe = "Báo cáo thất bại ca thi";
+                String noiDung = "Bạn đã báo cáo thất bại ca thi môn " + pc.getCaThi().getKyThiMonThi().getMonThi().getTenMon() + " với lý do: " + lyDo.trim();
+                thongBaoService.taoThongBaoChoNguoiDung(pc.getGiangVien().getNguoiDung().getId(), tieuDe, noiDung, ThongBao.LoaiThongBao.TRANG_THAI_CA_THI);
+            }
+            
+            redirectAttributes.addFlashAttribute("errorMsg", "Đã báo cáo thất bại ca thi!");
+        }
+        return "redirect:/giang-vien";
+    }
+
+    @GetMapping("/doi-mat-khau")
+    public String doiMatKhauForm(Model model) {
+        return "giang-vien/doi-mat-khau";
+    }
+
+    @PostMapping("/doi-mat-khau")
+    public String doiMatKhauSubmit(@RequestParam("matKhauCu") String matKhauCu,
+                                   @RequestParam("matKhauMoi") String matKhauMoi,
+                                   @RequestParam("xacNhanMatKhau") String xacNhanMatKhau,
+                                   RedirectAttributes redirectAttributes) {
+        
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getName();
+        
+        NguoiDung user = nguoiDungRepository.findByEmail(email).orElse(null);
+        if (user == null) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Không tìm thấy thông tin tài khoản!");
+            return "redirect:/giang-vien/doi-mat-khau";
+        }
+        
+        if (!passwordEncoder.matches(matKhauCu, user.getMatKhau())) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Mật khẩu cũ không chính xác!");
+            return "redirect:/giang-vien/doi-mat-khau";
+        }
+        
+        if (matKhauMoi == null || matKhauMoi.length() < 6) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Mật khẩu mới phải có ít nhất 6 ký tự!");
+            return "redirect:/giang-vien/doi-mat-khau";
+        }
+        
+        if (!matKhauMoi.equals(xacNhanMatKhau)) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Xác nhận mật khẩu không khớp!");
+            return "redirect:/giang-vien/doi-mat-khau";
+        }
+        
+        user.setMatKhau(passwordEncoder.encode(matKhauMoi));
+        nguoiDungRepository.save(user);
+        
+        redirectAttributes.addFlashAttribute("successMessage", "Đổi mật khẩu thành công!");
+        return "redirect:/giang-vien/doi-mat-khau";
     }
 }
+

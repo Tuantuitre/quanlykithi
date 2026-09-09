@@ -8,6 +8,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import com.truong.quanlykythi.service.ThongBaoService;
+import com.truong.quanlykythi.entity.ThongBao;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import org.springframework.data.domain.Page;
@@ -19,8 +21,11 @@ import org.springframework.data.domain.Pageable;
 public class KyThiController {
 
     private final KyThiService kyThiService;
+    @org.springframework.beans.factory.annotation.Autowired
+    private ThongBaoService thongBaoService;
 
-    public KyThiController(KyThiService kyThiService) {
+    public KyThiController(KyThiService kyThiService, ThongBaoService thongBaoService) {
+        this.thongBaoService = thongBaoService;
         this.kyThiService = kyThiService;
     }
 
@@ -89,7 +94,8 @@ public class KyThiController {
     public String deleteKyThi(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
             kyThiService.deleteById(id);
-            redirectAttributes.addFlashAttribute("successMsg", "Xóa kỳ thi thành công!");
+            thongBaoService.taoThongBaoChoAdmin("Quan ly ky thi", "Da xoa ky thi ID: " + id, ThongBao.LoaiThongBao.HOAT_DONG_CRUD);
+            redirectAttributes.addFlashAttribute("successMsg", "Xoa ky thi thanh cong!");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMsg", "Không thể xóa kỳ thi đang có dữ liệu liên quan!");
         }

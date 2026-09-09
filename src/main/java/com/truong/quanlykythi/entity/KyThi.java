@@ -30,6 +30,9 @@ public class KyThi {
     @Column(name = "mo_ta", columnDefinition = "TEXT")
     private String moTa;
 
+    @Column(name = "ly_do_huy", columnDefinition = "TEXT")
+    private String lyDoHuy;
+
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
@@ -48,6 +51,6 @@ public class KyThi {
     }
 
     public enum TrangThai {
-        NHAP, DANG_TO_CHUC, DA_KET_THUC
+        NHAP, DANG_TO_CHUC, DA_KET_THUC, DA_HUY
     }
 }

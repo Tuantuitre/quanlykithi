@@ -13,6 +13,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import com.truong.quanlykythi.service.ThongBaoService;
+import com.truong.quanlykythi.entity.ThongBao;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
@@ -22,6 +24,8 @@ import java.util.List;
 public class GiangVienController {
 
     private final GiangVienService giangVienService;
+    @org.springframework.beans.factory.annotation.Autowired
+    private ThongBaoService thongBaoService;
     private final NguoiDungRepository nguoiDungRepository;
 
     public GiangVienController(GiangVienService giangVienService, NguoiDungRepository nguoiDungRepository) {
@@ -58,7 +62,8 @@ public class GiangVienController {
         }
         try {
             giangVienService.save(dto);
-            redirectAttributes.addFlashAttribute("successMessage", "Thêm giảng viên thành công!");
+            thongBaoService.taoThongBaoChoAdmin("Quan ly giang vien", "Da cap nhat ho so: " + dto.getMaGv(), ThongBao.LoaiThongBao.HOAT_DONG_CRUD);
+            redirectAttributes.addFlashAttribute("successMessage", "Thao tac thanh cong!");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
             redirectAttributes.addFlashAttribute("giangVienDTO", dto);
@@ -80,7 +85,8 @@ public class GiangVienController {
         }
         try {
             giangVienService.save(dto);
-            redirectAttributes.addFlashAttribute("successMessage", "Cập nhật giảng viên thành công!");
+            thongBaoService.taoThongBaoChoAdmin("Quan ly giang vien", "Da cap nhat ho so: " + dto.getMaGv(), ThongBao.LoaiThongBao.HOAT_DONG_CRUD);
+            redirectAttributes.addFlashAttribute("successMessage", "Thao tac thanh cong!");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
             redirectAttributes.addFlashAttribute("giangVienDTO", dto);
@@ -92,11 +98,13 @@ public class GiangVienController {
     @PostMapping("/{id}/xoa")
     public String deleteGiangVien(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
-            giangVienService.delete(id);
-            redirectAttributes.addFlashAttribute("successMessage", "Xoá giảng viên thành công!");
+            giangVienService.deleteById(id);
+            thongBaoService.taoThongBaoChoAdmin("Quan ly giang vien", "Da xoa giang vien ID: " + id, ThongBao.LoaiThongBao.HOAT_DONG_CRUD);
+            redirectAttributes.addFlashAttribute("successMessage", "Thao tac thanh cong!");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
         return "redirect:/admin/giang-vien";
     }
 }
+

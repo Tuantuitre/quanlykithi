@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title>Đổi mật khẩu</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="flex flex-col w-full max-w-2xl mx-auto space-y-space-lg pb-space-2xl relative mt-space-md">
+        
+        <div class="flex flex-col gap-space-2xs">
+            <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight font-bold">Đổi mật khẩu</h1>
+            <p class="text-on-surface-variant font-body-md">Cập nhật mật khẩu mới để bảo vệ tài khoản của bạn an toàn hơn.</p>
+        </div>
+
+        <div th:if="${successMessage}" class="mb-space-md bg-secondary-container text-on-secondary-container px-space-md py-space-sm rounded-lg flex items-center gap-space-sm">
+            <span class="material-symbols-outlined">check_circle</span>
+            <span class="font-body-md" th:text="${successMessage}"></span>
+        </div>
+        
+        <div th:if="${errorMessage}" class="mb-space-md bg-error-container text-on-error-container px-space-md py-space-sm rounded-lg flex items-center gap-space-sm">
+            <span class="material-symbols-outlined">error</span>
+            <span class="font-body-md" th:text="${errorMessage}"></span>
+        </div>
+    
+        <form th:action="@{/admin/tai-khoan/doi-mat-khau}" method="post" class="flex flex-col gap-space-md">
+            
+            <div class="flex flex-col gap-space-2xs">
+                <label for="matKhauCu" class="font-label-sm text-label-sm font-semibold text-on-surface">Mật khẩu hiện tại</label>
+                <input type="password" id="matKhauCu" name="matKhauCu" required
+                       class="px-space-sm py-2 rounded-lg bg-surface-container-low border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface">
+            </div>
+            
+            <div class="flex flex-col gap-space-2xs mt-4">
+                <label for="matKhauMoi" class="font-label-sm text-label-sm font-semibold text-on-surface">Mật khẩu mới</label>
+                <input type="password" id="matKhauMoi" name="matKhauMoi" required
+                       class="px-space-sm py-2 rounded-lg bg-surface-container-low border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface">
+                <p class="text-xs text-on-surface-variant mt-1">Ít nhất 6 ký tự.</p>
+            </div>
+            
+            <div class="flex flex-col gap-space-2xs">
+                <label for="xacNhanMatKhau" class="font-label-sm text-label-sm font-semibold text-on-surface">Xác nhận mật khẩu mới</label>
+                <input type="password" id="xacNhanMatKhau" name="xacNhanMatKhau" required
+                       class="px-space-sm py-2 rounded-lg bg-surface-container-low border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface">
+            </div>
+            
+            <div class="pt-space-md border-t border-outline-variant mt-2">
+                <button type="submit" class="bg-primary text-on-primary px-8 py-2 rounded-lg font-label-md font-semibold hover:bg-primary-container hover:text-on-primary-container shadow-sm transition-all active:scale-95">
+                    Đổi mật khẩu
+                </button>
+            </div>
+        </form>
+        
+    </div>
+</div>
+</body>
+</html>

@@ -44,7 +44,7 @@ public class HomeController {
                 if (auth.getAuthority().equals("ROLE_ADMIN")) {
                     return "redirect:/admin/dashboard";
                 } else if (auth.getAuthority().equals("ROLE_GIANG_VIEN")) {
-                    return "redirect:/giang-vien/dashboard";
+                    return "redirect:/giang-vien";
                 }
             }
         }
@@ -75,10 +75,5 @@ public class HomeController {
         model.addAttribute("tongPhanCong", tongPhanCong);
         
         return "admin/dashboard";
-    }
-
-    @GetMapping("/giang-vien/dashboard")
-    public String gvDashboard() {
-        return "giangvien/dashboard";
     }
 }

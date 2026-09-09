@@ -11,6 +11,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import com.truong.quanlykythi.service.ThongBaoService;
+import com.truong.quanlykythi.entity.ThongBao;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -18,8 +20,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class PhongThiController {
 
     private final PhongThiService phongThiService;
+    @org.springframework.beans.factory.annotation.Autowired
+    private ThongBaoService thongBaoService;
 
-    public PhongThiController(PhongThiService phongThiService) {
+    public PhongThiController(PhongThiService phongThiService, ThongBaoService thongBaoService) {
+        this.thongBaoService = thongBaoService;
         this.phongThiService = phongThiService;
     }
 
@@ -49,7 +54,8 @@ public class PhongThiController {
         }
         try {
             phongThiService.save(dto);
-            redirectAttributes.addFlashAttribute("successMessage", "Lưu phòng thi thành công!");
+            thongBaoService.taoThongBaoChoAdmin("Quan ly phong thi", "Da cap nhat phong thi: " + dto.getTenPhong(), ThongBao.LoaiThongBao.HOAT_DONG_CRUD);
+            redirectAttributes.addFlashAttribute("successMessage", "Thao tac thanh cong!");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
@@ -70,7 +76,8 @@ public class PhongThiController {
         }
         try {
             phongThiService.save(dto);
-            redirectAttributes.addFlashAttribute("successMessage", "Cập nhật phòng thi thành công!");
+            thongBaoService.taoThongBaoChoAdmin("Quan ly phong thi", "Da cap nhat phong thi: " + dto.getTenPhong(), ThongBao.LoaiThongBao.HOAT_DONG_CRUD);
+            redirectAttributes.addFlashAttribute("successMessage", "Thao tac thanh cong!");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
@@ -81,7 +88,8 @@ public class PhongThiController {
     public String deletePhongThi(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
             phongThiService.delete(id);
-            redirectAttributes.addFlashAttribute("successMessage", "Xoá phòng thi thành công!");
+            thongBaoService.taoThongBaoChoAdmin("Quan ly phong thi", "Da xoa ID: " + id, ThongBao.LoaiThongBao.HOAT_DONG_CRUD);
+            redirectAttributes.addFlashAttribute("successMessage", "Thao tac thanh cong!");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }

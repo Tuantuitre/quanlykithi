@@ -5,7 +5,6 @@ import com.truong.quanlykythi.repository.NguoiDungRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -20,9 +19,11 @@ import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 public class SecurityConfig {
 
     private final NguoiDungRepository nguoiDungRepository;
+    private final CustomAuthenticationSuccessHandler successHandler;
 
-    public SecurityConfig(NguoiDungRepository nguoiDungRepository) {
+    public SecurityConfig(NguoiDungRepository nguoiDungRepository, CustomAuthenticationSuccessHandler successHandler) {
         this.nguoiDungRepository = nguoiDungRepository;
+        this.successHandler = successHandler;
     }
 
     @Bean
@@ -53,16 +54,16 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/css/**", "/js/**", "/images/**", "/webjars/**").permitAll()
-                .requestMatchers("/api/test-db").permitAll() // For debugging if needed
+                .requestMatchers("/api/test-db").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
-                .requestMatchers("/giang-vien/**").hasAnyRole("ADMIN", "GIANG_VIEN")
+                .requestMatchers("/giang-vien/**").hasRole("GIANG_VIEN")
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form
                 .loginPage("/login")
                 .usernameParameter("email")
                 .passwordParameter("matKhau")
-                .defaultSuccessUrl("/", true)
+                .successHandler(successHandler)
                 .failureUrl("/login?error=true")
                 .permitAll()
             )
