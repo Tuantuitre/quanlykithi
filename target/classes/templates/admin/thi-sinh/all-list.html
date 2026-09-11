@@ -12,7 +12,7 @@
     <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
         <div class="flex flex-col gap-space-2xs">
             <h1 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">Quản lý Tất cả Thí sinh</h1>
-            <p class="font-body-md text-outline">Danh sách tổng hợp toàn bộ thí sinh trong hệ thống</p>
+            <p class="font-body-md text-outline">Thí sinh thuộc các ca thi hiện tại / sắp tới. Các ca thi đã kết thúc không hiển thị ở đây — xem ở "Lịch sử thi".</p>
         </div>
         <div class="flex items-center gap-space-sm">
             <a th:href="@{/admin/thi-sinh/lich-su}" class="flex items-center gap-2 bg-surface-container-high text-on-surface-variant px-space-md py-2 rounded-lg font-label-md font-semibold hover:bg-surface-container-highest transition-colors border border-outline-variant/30">
@@ -74,7 +74,7 @@
                     <td class="py-space-sm px-space-sm text-on-surface font-data-tabular">
                         <div class="flex items-center gap-1">
                             <span class="material-symbols-outlined text-[16px] text-outline">schedule</span>
-                            <span th:text="${ts.caThi.kyThiMonThi.ngayThi != null ? #temporals.format(ts.caThi.kyThiMonThi.ngayThi, 'dd/MM') : 'Chưa xếp'} + ' ' + ${ts.caThi.gioBatDau} + '-' + ${ts.caThi.gioKetThuc}">15/10 07:30-09:00</span>
+                            <span th:text="${ts.caThi.kyThiMonThi.ngayThi != null ? #temporals.format(ts.caThi.kyThiMonThi.ngayThi, 'dd/MM/yyyy') : 'Chưa xếp'} + ' ' + ${ts.caThi.gioBatDau} + '-' + ${ts.caThi.gioKetThuc}">15/10/2026 07:30-09:00</span>
                         </div>
                     </td>
                     <td class="py-space-sm px-space-sm text-center">

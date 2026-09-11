@@ -36,6 +36,11 @@ public interface CaThiRepository extends JpaRepository<CaThi, Long> {
 
     List<CaThi> findByKyThiMonThiKyThiId(Long kyThiId);
 
+    // Toàn bộ ca thi chưa được đánh dấu HOAN_THANH trong CSDL — dùng để rà soát và
+    // ép đóng (set HOAN_THANH) các ca thi đã trôi qua thời gian thực tế, tránh tình
+    // trạng CSDL lưu một trạng thái còn logic hiển thị/tính toán lại nói khác đi.
+    List<CaThi> findByTrangThaiNot(CaThi.TrangThaiCaThi trangThai);
+
     // Dùng cho màn "Phân công giám thị tổng thể" khi đã chọn 1 kỳ thi cụ thể.
     org.springframework.data.domain.Page<CaThi> findByKyThiMonThiKyThiId(Long kyThiId, org.springframework.data.domain.Pageable pageable);
 }

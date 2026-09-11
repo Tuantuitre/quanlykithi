@@ -66,8 +66,9 @@
                                 </div>
                             </td>
                             <td class="py-space-md px-space-md text-center">
-                                <span th:if="${caThi.trangThai.name() == 'CHUA_HOAN_THANH'}" class="inline-flex items-center px-2 py-0.5 rounded-md bg-secondary-container text-on-secondary-container text-xs font-semibold">Chưa hoàn thành</span>
-                                <span th:if="${caThi.trangThai.name() == 'HOAN_THANH'}" class="inline-flex items-center px-2 py-0.5 rounded-md bg-tertiary-container text-on-tertiary-container text-xs font-semibold">Đã hoàn thành</span>
+                                <span th:if="${caThi.trangThaiHienTai.name() == 'CHUA_HOAN_THANH'}" class="inline-flex items-center px-2 py-0.5 rounded-md bg-secondary-container text-on-secondary-container text-xs font-semibold">Chưa hoàn thành</span>
+                                <span th:if="${caThi.trangThaiHienTai.name() == 'DANG_COI_THI'}" class="inline-flex items-center px-2 py-0.5 rounded-md bg-primary/10 text-primary text-xs font-semibold">Đang diễn ra</span>
+                                <span th:if="${caThi.trangThaiHienTai.name() == 'HOAN_THANH'}" class="inline-flex items-center px-2 py-0.5 rounded-md bg-tertiary-container text-on-tertiary-container text-xs font-semibold">Đã hoàn thành</span>
                             </td>
                         </tr>
                     </tbody>

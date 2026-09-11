@@ -6,7 +6,13 @@
 <head><title>Danh sách Thí sinh — Quản lý Kỳ thi</title></head>
 <body>
 <div layout:fragment="content">
-<div class="flex flex-col w-full gap-space-lg">
+<div class="flex flex-col w-full gap-space-lg" th:with="daKetThuc=${caThi.trangThaiHienTai.name() == 'HOAN_THANH'}">
+
+    <!-- Ca thi đã kết thúc: chỉ xem, khoá thêm/sửa/xoá thí sinh -->
+    <div th:if="${daKetThuc}" class="bg-surface-container-high text-on-surface-variant p-space-md rounded-lg font-body-md flex items-center gap-2 shadow-sm">
+        <span class="material-symbols-outlined">lock_clock</span>
+        <span>Ca thi này đã kết thúc — chỉ xem, không thể thêm/sửa/xoá thí sinh.</span>
+    </div>
 
     <!-- Breadcrumb banner -->
     <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
@@ -114,7 +120,7 @@
                             <span th:if="${ts.trangThai.name() == 'CAM_THI'}" th:title="${ts.lyDoCamThi}" class="inline-flex px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm cursor-help">Cấm thi</span>
                         </td>
                         <td class="py-space-xs px-space-sm text-right">
-                            <div class="flex items-center justify-end gap-1">
+                            <div th:if="${!daKetThuc}" class="flex items-center justify-end gap-1">
                                 <!-- Nút sửa -->
                                 <a th:href="@{'/admin/ca-thi/' + ${caThi.id} + '/thi-sinh?editId=' + ${ts.id}}"
                                    class="p-1 text-on-surface-variant hover:text-primary rounded hover:bg-surface-container"
@@ -131,6 +137,7 @@
                                     </button>
                                 </form>
                             </div>
+                            <span th:if="${daKetThuc}" class="text-outline font-label-sm">—</span>
                         </td>
                     </tr>
                     <tr th:if="${thiSinhPage.content.isEmpty()}">
@@ -163,8 +170,14 @@
         <!-- ============================================================ -->
         <div class="w-full xl:w-1/4 flex flex-col gap-space-md">
 
+            <!-- Ca thi đã kết thúc: không cho thêm/sửa nữa -->
+            <div th:if="${daKetThuc}" class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm text-center text-outline font-body-md">
+                <span class="material-symbols-outlined text-[28px] block mb-2">event_busy</span>
+                Ca thi đã kết thúc nên không thể thêm hoặc sửa thí sinh.
+            </div>
+
             <!-- Form thêm thí sinh mới -->
-            <div th:if="${editDTO == null}" class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+            <div th:if="${editDTO == null and !daKetThuc}" class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
                 <h2 class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight mb-space-md">
                     Thêm Thí sinh
                 </h2>
@@ -280,8 +293,8 @@
                 </script>
             </div>
 
-            <!-- Form sửa thí sinh (hiện khi editId != null) -->
-            <div th:if="${editDTO != null}" class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+            <!-- Form sửa thí sinh (hiện khi editId != null và ca thi chưa kết thúc) -->
+            <div th:if="${editDTO != null and !daKetThuc}" class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
                 <div class="flex items-center justify-between mb-space-md">
                     <h2 class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight">
                         Sửa Thí sinh

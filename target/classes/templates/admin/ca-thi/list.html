@@ -67,12 +67,17 @@
                         <td class="py-space-sm px-space-sm font-data-tabular font-semibold" th:text="${ct.gioBatDau}">07:30</td>
                         <td class="py-space-sm px-space-sm font-data-tabular font-semibold" th:text="${ct.gioKetThuc}">09:00</td>
                         <td class="py-space-sm px-space-sm">
-                            <span th:if="${ct.trangThai?.name() == 'HOAN_THANH'}"
+                            <span th:if="${ct.trangThaiHienTai.name() == 'HOAN_THANH'}"
                                   class="inline-flex items-center gap-1 bg-primary text-on-primary px-2 py-0.5 rounded-full font-label-sm font-semibold">
                                 <span class="material-symbols-outlined text-[13px]">check_circle</span>
                                 Hoàn thành
                             </span>
-                            <span th:if="${ct.trangThai == null or ct.trangThai?.name() == 'CHUA_HOAN_THANH'}"
+                            <span th:if="${ct.trangThaiHienTai.name() == 'DANG_COI_THI'}"
+                                  class="inline-flex items-center gap-1 bg-secondary text-on-secondary px-2 py-0.5 rounded-full font-label-sm font-semibold">
+                                <span class="material-symbols-outlined text-[13px]">visibility</span>
+                                Đang diễn ra
+                            </span>
+                            <span th:if="${ct.trangThaiHienTai.name() == 'CHUA_HOAN_THANH'}"
                                   class="inline-flex items-center gap-1 bg-surface-container text-outline px-2 py-0.5 rounded-full font-label-sm">
                                 <span class="material-symbols-outlined text-[13px]">schedule</span>
                                 Chưa xong

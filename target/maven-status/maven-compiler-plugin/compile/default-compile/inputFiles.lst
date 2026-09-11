@@ -35,6 +35,7 @@ D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\service\KyThiS
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\controller\ThiSinhController.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\dto\PreviewImportResponseDTO.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\dto\ImportResultDTO.java
+D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\scheduler\CaThiTrangThaiScheduler.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\controller\HomeController.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\controller\CaThiController.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\service\PhongThiAssignmentService.java

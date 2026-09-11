@@ -172,5 +172,31 @@ public class CaThiService {
     public List<CaThi> findAll() {
         return caThiRepository.findAll(org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "kyThiMonThi.ngayThi"));
     }
+
+    /**
+     * Ép đóng (ghi HOAN_THANH xuống CSDL) mọi ca thi đã trôi qua thời gian thực tế
+     * (giờ kết thúc < hiện tại) nhưng CSDL vẫn còn lưu CHUA_HOAN_THANH/DANG_COI_THI.
+     * Đây là nơi duy nhất đảm bảo "ca thi nào đã trôi qua thì bị ép buộc đã đóng",
+     * để trạng thái lưu trong CSDL không bao giờ mâu thuẫn với logic tính toán
+     * ({@link CaThi#getTrangThaiHienTai()}). Được gọi định kỳ bởi
+     * CaThiTrangThaiScheduler, và gọi thêm ngay khi các màn hình quản lý ca thi /
+     * thí sinh được tải để trạng thái luôn đúng theo thời gian thực, không phải chờ
+     * tới lượt chạy định kỳ tiếp theo.
+     *
+     * @return số ca thi vừa được ép đóng.
+     */
+    @Transactional
+    public int dongCacCaThiDaKetThuc() {
+        List<CaThi> chuaDong = caThiRepository.findByTrangThaiNot(CaThi.TrangThaiCaThi.HOAN_THANH);
+        int soLuongDaDong = 0;
+        for (CaThi ca : chuaDong) {
+            if (ca.isDaKetThucTheoThoiGian()) {
+                ca.setTrangThai(CaThi.TrangThaiCaThi.HOAN_THANH);
+                caThiRepository.save(ca);
+                soLuongDaDong++;
+            }
+        }
+        return soLuongDaDong;
+    }
 }
 

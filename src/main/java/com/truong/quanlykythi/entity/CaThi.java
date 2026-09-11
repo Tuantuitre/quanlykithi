@@ -36,19 +36,52 @@ public class CaThi {
         CHUA_HOAN_THANH, DANG_COI_THI, HOAN_THANH
     }
 
+    /**
+     * Trạng thái thực tế tính theo thời gian hiện tại (real-time), dùng để hiển thị và
+     * để xét quyền chỉnh sửa — KHÔNG ghi đè xuống CSDL ở đây (việc ghi xuống CSDL do
+     * CaThiService.dongCacCaThiDaKetThuc() đảm nhiệm, chạy định kỳ + khi có truy vấn).
+     * Quy tắc (không được mâu thuẫn với dữ liệu SQL):
+     *   - Nếu đã lưu HOAN_THANH thì luôn là HOAN_THANH (không tự "mở lại").
+     *   - Nếu hiện tại đã qua giờ kết thúc (kể cả rất lâu rồi) -> LUÔN LÀ HOAN_THANH,
+     *     bất kể trạng thái đang lưu trong CSDL là gì. Đây là điểm trước đây bị lỗi:
+     *     hàm cũ chỉ trả CHUA_HOAN_THANH mặc định khi "now" không nằm giữa
+     *     [gioBatDau, gioKetThuc], khiến 1 ca thi đã diễn ra xong từ lâu vẫn hiển thị
+     *     "Chưa hoàn thành" nếu chưa có ai chốt tay -> sai lệch với thực tế và với SQL.
+     *   - Nếu đang trong khoảng [gioBatDau, gioKetThuc) -> Đang coi thi.
+     *   - Còn lại (chưa tới giờ bắt đầu) -> Chưa hoàn thành.
+     */
     public TrangThaiCaThi getTrangThaiHienTai() {
         if (this.trangThai == TrangThaiCaThi.HOAN_THANH) return TrangThaiCaThi.HOAN_THANH;
-        
-        LocalDateTime now = LocalDateTime.now();
-        if (this.kyThiMonThi != null && this.kyThiMonThi.getNgayThi() != null && this.gioBatDau != null && this.gioKetThuc != null) {
-            LocalDateTime start = LocalDateTime.of(this.kyThiMonThi.getNgayThi(), this.gioBatDau);
-            LocalDateTime end = LocalDateTime.of(this.kyThiMonThi.getNgayThi(), this.gioKetThuc);
-            
-            if (now.isAfter(start) && now.isBefore(end)) {
+
+        LocalDateTime end = getThoiDiemKetThuc();
+        if (end != null) {
+            LocalDateTime now = LocalDateTime.now();
+            if (!now.isBefore(end)) {
+                return TrangThaiCaThi.HOAN_THANH;
+            }
+            LocalDateTime start = getThoiDiemBatDau();
+            if (start != null && now.isAfter(start)) {
                 return TrangThaiCaThi.DANG_COI_THI;
             }
         }
         return TrangThaiCaThi.CHUA_HOAN_THANH;
+    }
+
+    /** true nếu ca thi đã kết thúc theo thời gian thực tế (dù CSDL đã cập nhật hay chưa). */
+    public boolean isDaKetThucTheoThoiGian() {
+        return getTrangThaiHienTai() == TrangThaiCaThi.HOAN_THANH;
+    }
+
+    @Transient
+    public LocalDateTime getThoiDiemBatDau() {
+        if (this.kyThiMonThi == null || this.kyThiMonThi.getNgayThi() == null || this.gioBatDau == null) return null;
+        return LocalDateTime.of(this.kyThiMonThi.getNgayThi(), this.gioBatDau);
+    }
+
+    @Transient
+    public LocalDateTime getThoiDiemKetThuc() {
+        if (this.kyThiMonThi == null || this.kyThiMonThi.getNgayThi() == null || this.gioKetThuc == null) return null;
+        return LocalDateTime.of(this.kyThiMonThi.getNgayThi(), this.gioKetThuc);
     }
 
     public boolean isSanSangChot() {

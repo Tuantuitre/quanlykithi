@@ -24,6 +24,35 @@ tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
   `CaThiPhongThi` và bổ sung 2 endpoint gán/bỏ gán phòng cho ca thi.
 - `docs/04-chuc-nang-mo-rong-import-excel.md`: cập nhật bước chia phòng để tham chiếu
   đúng `CaThiPhongThi` thay vì mô tả chung chung "phòng đã cấu hình".
+- **Quản lý thí sinh hiển thị/chỉnh sửa được cả ca thi đã qua, và trạng thái ca thi
+  lưu trong CSDL không khớp với logic tính toán:**
+  - `CaThi.getTrangThaiHienTai()` trước đây chỉ trả `CHUA_HOAN_THANH` mặc định khi
+    "bây giờ" không nằm giữa giờ bắt đầu/kết thúc, nên một ca thi đã diễn ra xong từ
+    lâu vẫn hiển thị "Chưa hoàn thành" nếu chưa có ai chốt tay. Đã sửa để tự nhận
+    `HOAN_THANH` ngay khi qua giờ kết thúc; bổ sung `getThoiDiemBatDau()` /
+    `getThoiDiemKetThuc()` / `isDaKetThucTheoThoiGian()`.
+  - Thêm `CaThiService.dongCacCaThiDaKetThuc()` + `CaThiTrangThaiScheduler`
+    (`@Scheduled` mỗi 5 phút, `@EnableScheduling`) để ép ghi `HOAN_THANH` xuống CSDL
+    cho ca thi đã trôi qua, tránh dữ liệu lưu và logic hiển thị "đối lập" nhau. Gọi
+    thêm ngay khi tải các màn quản lý ca thi/thí sinh để không phải chờ chu kỳ chạy.
+  - `admin/thi-sinh/all-list.html` (Quản lý Tất cả Thí sinh): chỉ còn hiển thị các
+    lượt đăng ký thuộc ca thi hiện tại/sắp tới (`ThiSinhService.findDangQuanLy`),
+    không còn hiển thị ca thi đã qua (xem lịch sử ở `admin/thi-sinh/lich-su`); cột
+    "Ca Thi" thêm năm vào ngày hiển thị (`dd/MM/yyyy` thay vì `dd/MM`).
+  - `admin/thi-sinh/chi-tiet.html`: nhãn "Đang xem" trước đây gắn theo bản ghi lịch sử
+    nào được bấm vào (có thể là ca thi đã qua rất lâu) — nay luôn tính lại theo thời
+    gian thực, chỉ gắn đúng 1 dòng là ca thi sắp tới/đang diễn ra gần nhất
+    (`ThiSinhService.timDangKyDangXemTheoMaSv`), đổi nhãn thành "Đang xem kỳ thi sắp
+    tới"; nếu không còn ca thi nào sắp tới thì không dòng nào hiển thị nhãn.
+  - `ThiSinhService.them()` / `sua()`: chặn thêm/sửa thí sinh nếu ca thi đã kết thúc
+    (quá khứ); `admin/thi-sinh/list.html` ẩn nút sửa/xoá và form thêm/sửa, hiện banner
+    "đã kết thúc — chỉ xem" khi ca thi đã đóng.
+  - `admin/ca-thi/list.html`, `all-list.html`, `chi-tiet.html`: badge trạng thái ca
+    thi đổi sang dùng `trangThaiHienTai` (tính real-time) thay vì cột `trangThai` lưu
+    thô, để không hiển thị sai khi dữ liệu CSDL chưa kịp cập nhật.
+  - `sql/03-fix-trang-thai-da-qua.sql`: script sửa dữ liệu cũ đang sai (vd. `ca_thi`
+    id=2) và có thể chạy lại bất cứ lúc nào (dựa theo `NOW()`/`CURDATE()`, không
+    hard-code id).
 
 ## [0.6.0] - 2026-09-10
 ### Fixed

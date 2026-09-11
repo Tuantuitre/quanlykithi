@@ -46,6 +46,7 @@ public class ThiSinhController {
                               @RequestParam(defaultValue = "0") int page,
                               @RequestParam(required = false) Long editId,
                               Model model) {
+        caThiService.dongCacCaThiDaKetThuc();
         CaThi caThi = caThiService.findById(caThiId);
         Pageable pageable = PageRequest.of(page, 20, Sort.by("hoTen").ascending());
         Page<ThiSinh> thiSinhPage = thiSinhService.findByCaThiId(caThiId, pageable);
@@ -146,7 +147,9 @@ public class ThiSinhController {
     @GetMapping("/admin/thi-sinh")
     public String listAllThiSinh(@RequestParam(defaultValue = "0") int page, Model model) {
         Pageable pageable = PageRequest.of(page, 50, Sort.by("hoTen").ascending());
-        Page<ThiSinh> thiSinhPage = thiSinhService.findAll(pageable);
+        // Chỉ hiển thị các lượt đăng ký thuộc ca thi hiện tại/sắp tới — không hiển thị
+        // quá khứ. Xem lịch sử đầy đủ (kể cả các ca đã qua) ở màn "Lịch sử thi".
+        Page<ThiSinh> thiSinhPage = thiSinhService.findDangQuanLy(pageable);
         
         model.addAttribute("thiSinhPage", thiSinhPage);
         model.addAttribute("currentPage", page);
@@ -204,8 +207,15 @@ public class ThiSinhController {
         ThiSinh thiSinh = thiSinhService.findById(id);
         List<ThiSinh> lichSu = thiSinhService.findLichSuTheoMaSv(thiSinh.getMaSv());
 
+        // "Đang xem" phải luôn trỏ đúng 1 lượt: ca thi sắp tới gần nhất (hoặc đang diễn
+        // ra) theo thời gian thực — không phụ thuộc vào việc người dùng bấm vào dòng
+        // lịch sử nào để vào trang này. Nếu thí sinh không còn ca thi nào sắp tới,
+        // dangXemId = null -> không hiển thị nhãn trạng thái ở bất kỳ dòng nào.
+        ThiSinh dangXem = thiSinhService.timDangKyDangXemTheoMaSv(thiSinh.getMaSv());
+
         model.addAttribute("thiSinh", thiSinh);
         model.addAttribute("lichSu", lichSu);
+        model.addAttribute("dangXemId", dangXem != null ? dangXem.getId() : null);
         model.addAttribute("activeMenu", "thi-sinh");
         return "admin/thi-sinh/chi-tiet";
     }

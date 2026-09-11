@@ -28,17 +28,20 @@ public class ThiSinhService {
     private final PhongThiRepository phongThiRepository;
     private final CaThiPhongThiRepository caThiPhongThiRepository;
     private final NguoiDungRepository nguoiDungRepository;
+    private final CaThiService caThiService;
 
     public ThiSinhService(ThiSinhRepository thiSinhRepository,
                           CaThiRepository caThiRepository,
                           PhongThiRepository phongThiRepository,
                           CaThiPhongThiRepository caThiPhongThiRepository,
-                          NguoiDungRepository nguoiDungRepository) {
+                          NguoiDungRepository nguoiDungRepository,
+                          CaThiService caThiService) {
         this.thiSinhRepository = thiSinhRepository;
         this.caThiRepository = caThiRepository;
         this.phongThiRepository = phongThiRepository;
         this.caThiPhongThiRepository = caThiPhongThiRepository;
         this.nguoiDungRepository = nguoiDungRepository;
+        this.caThiService = caThiService;
     }
 
     @Transactional(readOnly = true)
@@ -64,6 +67,10 @@ public class ThiSinhService {
     public ThiSinh them(Long caThiId, ThiSinhDTO dto) {
         CaThi caThi = caThiRepository.findById(caThiId)
                 .orElseThrow(() -> new BusinessException("Ca thi không tồn tại."));
+
+        if (caThi.isDaKetThucTheoThoiGian()) {
+            throw new BusinessException("Ca thi này đã kết thúc (quá khứ), không thể thêm thí sinh mới.");
+        }
 
         // Kiểm tra trùng maSV trong ca thi
         if (thiSinhRepository.existsByCaThiIdAndMaSv(caThiId, dto.getMaSv())) {
@@ -104,6 +111,10 @@ public class ThiSinhService {
      */
     public ThiSinh sua(Long thiSinhId, ThiSinhDTO dto) {
         ThiSinh thiSinh = findById(thiSinhId);
+
+        if (thiSinh.getCaThi() != null && thiSinh.getCaThi().isDaKetThucTheoThoiGian()) {
+            throw new BusinessException("Ca thi này đã kết thúc (quá khứ), không thể chỉnh sửa thí sinh.");
+        }
 
         // Kiểm tra phòng thi nếu được chỉ định
         PhongThi phongThi = null;
@@ -155,6 +166,19 @@ public class ThiSinhService {
     @Transactional(readOnly = true)
     public Page<ThiSinh> findAll(Pageable pageable) {
         return thiSinhRepository.findAll(pageable);
+    }
+
+    /**
+     * Danh sách dùng cho màn "Quản lý Tất cả Thí sinh": chỉ những lượt đăng ký thuộc
+     * ca thi HIỆN TẠI / SẮP TỚI (chưa đóng) — không bao giờ hiển thị các lượt đăng ký
+     * thuộc ca thi đã trôi qua (đã đóng). Trước khi truy vấn, chủ động ép đóng các ca
+     * thi đã hết giờ để trạng thái luôn đúng theo thời gian thực, không phụ thuộc vào
+     * chu kỳ chạy của tác vụ nền.
+     */
+    @Transactional
+    public Page<ThiSinh> findDangQuanLy(Pageable pageable) {
+        caThiService.dongCacCaThiDaKetThuc();
+        return thiSinhRepository.findByCaThi_TrangThaiNot(CaThi.TrangThaiCaThi.HOAN_THANH, pageable);
     }
 
     /**
@@ -305,6 +329,35 @@ public class ThiSinhService {
     @Transactional(readOnly = true)
     public java.util.List<ThiSinh> findLichSuTheoMaSv(String maSv) {
         return thiSinhRepository.findByMaSvOrderByCaThiIdDesc(maSv);
+    }
+
+    /**
+     * Trong toàn bộ lịch sử đăng ký của 1 mã SV, tìm đúng 1 lượt đăng ký "đang được xem"
+     * hiện tại: là lượt thuộc ca thi SẮP TỚI GẦN NHẤT (hoặc đang diễn ra) theo thời gian
+     * thực — không bao giờ là một ca thi đã trôi qua (đã đóng). Nếu thí sinh không còn
+     * ca thi nào sắp tới/đang diễn ra (toàn bộ đều đã qua), trả về null — khi đó màn
+     * hình không hiển thị nhãn "Đang xem" ở bất kỳ dòng nào, thay vì gán bừa vào một
+     * ca thi trong quá khứ.
+     */
+    @Transactional
+    public ThiSinh timDangKyDangXemTheoMaSv(String maSv) {
+        caThiService.dongCacCaThiDaKetThuc();
+        java.util.List<ThiSinh> tatCa = thiSinhRepository.findByMaSvOrderByCaThiIdDesc(maSv);
+        ThiSinh ganNhat = null;
+        java.time.LocalDateTime thoiDiemGanNhat = null;
+        for (ThiSinh ts : tatCa) {
+            CaThi ca = ts.getCaThi();
+            if (ca == null || ca.isDaKetThucTheoThoiGian()) {
+                continue; // bỏ qua các ca thi đã trôi qua
+            }
+            java.time.LocalDateTime batDau = ca.getThoiDiemBatDau();
+            if (batDau == null) continue;
+            if (thoiDiemGanNhat == null || batDau.isBefore(thoiDiemGanNhat)) {
+                ganNhat = ts;
+                thoiDiemGanNhat = batDau;
+            }
+        }
+        return ganNhat;
     }
 
     // =====================================================================

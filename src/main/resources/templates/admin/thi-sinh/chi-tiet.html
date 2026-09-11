@@ -73,7 +73,7 @@
                         <td colspan="7" class="py-space-lg text-center text-outline">Chưa có lịch sử dự thi.</td>
                     </tr>
                     <tr th:each="ls, stat : ${lichSu}"
-                        th:class="${ls.id == thiSinh.id} ? 'bg-primary-container/30' : ''"
+                        th:class="${dangXemId != null and ls.id == dangXemId} ? 'bg-primary-container/30' : ''"
                         class="hover:bg-surface-container-low/50 transition-colors">
                         <td class="py-space-sm px-space-md text-center" th:text="${stat.index + 1}"></td>
                         <td class="py-space-sm px-space-md" th:text="${ls.caThi?.kyThiMonThi?.kyThi?.tenKyThi} ?: '—'"></td>
@@ -83,7 +83,11 @@
                         <td class="py-space-sm px-space-md" th:text="${ls.phongThi?.tenPhong} ?: 'Chưa xếp'"></td>
                         <td class="py-space-sm px-space-md">
                             <span th:text="${ls.trangThai}" class="px-2 py-0.5 rounded-full text-label-sm bg-surface-container-high"></span>
-                            <span th:if="${ls.id == thiSinh.id}" class="ml-1 px-2 py-0.5 rounded-full text-label-sm bg-primary text-on-primary">Đang xem</span>
+                            <!-- Chỉ đúng 1 dòng — ca thi sắp tới/đang diễn ra gần nhất — được gắn nhãn
+                                 "Đang xem kỳ thi sắp tới". Nếu thí sinh không còn ca thi nào sắp tới
+                                 (dangXemId = null), KHÔNG dòng nào hiển thị nhãn trạng thái gì cả. -->
+                            <span th:if="${dangXemId != null and ls.id == dangXemId}"
+                                  class="ml-1 px-2 py-0.5 rounded-full text-label-sm bg-primary text-on-primary">Đang xem kỳ thi sắp tới</span>
                         </td>
                     </tr>
                 </tbody>

@@ -1,5 +1,6 @@
 package com.truong.quanlykythi.repository;
 
+import com.truong.quanlykythi.entity.CaThi;
 import com.truong.quanlykythi.entity.ThiSinh;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -16,6 +17,11 @@ public interface ThiSinhRepository extends JpaRepository<ThiSinh, Long> {
     Page<ThiSinh> findByCaThiId(Long caThiId, Pageable pageable);
     
     List<ThiSinh> findByCaThiId(Long caThiId);
+
+    // Danh sách "đang quản lý" cho màn Quản lý Tất cả Thí sinh: chỉ những lượt đăng ký
+    // thuộc ca thi CHƯA đóng (chưa HOAN_THANH) — tức hiện tại/sắp tới, không hiển thị
+    // các lượt thuộc ca thi đã trôi qua/đã đóng. Sắp xếp theo ngày thi gần nhất trước.
+    Page<ThiSinh> findByCaThi_TrangThaiNot(CaThi.TrangThaiCaThi trangThai, Pageable pageable);
 
     // Kiá»ƒm tra maSV trÃ¹ng trong cÃ¹ng 1 CaThi (quy táº¯c nghiá»‡p vá»¥ 3.5)
     boolean existsByCaThiIdAndMaSv(Long caThiId, String maSv);

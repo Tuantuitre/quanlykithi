@@ -27,12 +27,17 @@
         </div>
         <!-- Trạng thái -->
         <div>
-            <span th:if="${caThi.trangThai?.name() == 'HOAN_THANH'}"
+            <span th:if="${caThi.trangThaiHienTai.name() == 'HOAN_THANH'}"
                   class="inline-flex items-center gap-1 bg-primary text-on-primary px-space-md py-space-xs rounded-full font-label-md font-semibold">
                 <span class="material-symbols-outlined text-[16px]">check_circle</span>
                 Đã hoàn thành
             </span>
-            <span th:if="${caThi.trangThai == null or caThi.trangThai?.name() == 'CHUA_HOAN_THANH'}"
+            <span th:if="${caThi.trangThaiHienTai.name() == 'DANG_COI_THI'}"
+                  class="inline-flex items-center gap-1 bg-secondary text-on-secondary px-space-md py-space-xs rounded-full font-label-md font-semibold">
+                <span class="material-symbols-outlined text-[16px]">visibility</span>
+                Đang diễn ra
+            </span>
+            <span th:if="${caThi.trangThaiHienTai.name() == 'CHUA_HOAN_THANH'}"
                   class="inline-flex items-center gap-1 bg-surface-container text-outline px-space-md py-space-xs rounded-full font-label-md">
                 <span class="material-symbols-outlined text-[16px]">schedule</span>
                 Chưa hoàn thành
