@@ -53,6 +53,24 @@ tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
   - `sql/03-fix-trang-thai-da-qua.sql`: script sửa dữ liệu cũ đang sai (vd. `ca_thi`
     id=2) và có thể chạy lại bất cứ lúc nào (dựa theo `NOW()`/`CURDATE()`, không
     hard-code id).
+- **Chặn ép trạng thái kỳ thi lệch mốc thời gian thực tế (form Sửa/Tạo kỳ thi lưu
+  "thành công" dù chưa tới ngày):**
+  - `KyThiService.save()` trước đây lưu thẳng `trangThai` do Admin chọn trên form
+    xuống CSDL, không đối chiếu với `ngayBatDau`/`ngayKetThuc`. Vì
+    `KyThi.getTrangThaiThucTe()` không ghi đè giá trị `DA_KET_THUC` đã lưu (coi đây
+    là trạng thái "chốt"), Admin có thể bấm lưu "Đã kết thúc" sớm và trạng thái này
+    có hiệu lực ngay lập tức, kéo theo thu hồi phòng thi của toàn bộ thí sinh dù kỳ
+    thi thực chất chưa diễn ra xong.
+  - Thêm `KyThiService.kiemTraChuyenTrangThaiHopLe()`, ném `BusinessException`
+    (controller đã bắt sẵn và hiển thị `errorMsg`, không còn báo "thành công" khi
+    lưu thất bại) khi:
+    - Chọn **"Đang tổ chức"** nhưng hôm nay còn trước ngày 01 của tháng chứa ngày
+      bắt đầu (VD: kỳ thi bắt đầu 15/10 thì chỉ được mở sớm nhất từ 01/10).
+    - Chọn **"Đã kết thúc"** nhưng hôm nay chưa qua ngày kết thúc kỳ thi.
+  - Áp dụng cho cả tạo mới lẫn chỉnh sửa (không phân biệt trạng thái trước đó), vì
+    cột `trangThai` là giá trị Admin chọn thủ công trên form.
+  - `admin/ky-thi/form.html`: thêm ghi chú dưới dropdown "Trạng thái" giải thích quy
+    tắc trên cho Admin biết trước khi lưu.
 
 ## [0.6.0] - 2026-09-10
 ### Fixed

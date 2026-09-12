@@ -11,6 +11,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Service
@@ -26,6 +28,8 @@ public class KyThiService {
     private static final Sort SAP_XEP_MAC_DINH = Sort.by(
             Sort.Order.desc("ngayBatDau"),
             Sort.Order.desc("id"));
+
+    private static final DateTimeFormatter DINH_DANG_NGAY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     public KyThiService(KyThiRepository kyThiRepository, ThiSinhService thiSinhService) {
         this.kyThiRepository = kyThiRepository;
@@ -72,11 +76,14 @@ public class KyThiService {
             kyThi = new KyThi();
         }
 
+        KyThi.TrangThai trangThaiMoi = dto.getTrangThai() != null ? dto.getTrangThai() : KyThi.TrangThai.NHAP;
+        kiemTraChuyenTrangThaiHopLe(trangThaiMoi, dto.getNgayBatDau(), dto.getNgayKetThuc());
+
         kyThi.setTenKyThi(dto.getTenKyThi());
         kyThi.setNgayBatDau(dto.getNgayBatDau());
         kyThi.setNgayKetThuc(dto.getNgayKetThuc());
         kyThi.setMoTa(dto.getMoTa());
-        kyThi.setTrangThai(dto.getTrangThai() != null ? dto.getTrangThai() : KyThi.TrangThai.NHAP);
+        kyThi.setTrangThai(trangThaiMoi);
 
         kyThiRepository.save(kyThi);
 
@@ -93,5 +100,55 @@ public class KyThiService {
 
     public void deleteById(Long id) {
         kyThiRepository.deleteById(id);
+    }
+
+    /**
+     * Chặn Admin ép trạng thái kỳ thi lệch với mốc thời gian thực tế. Áp dụng cho
+     * MỌI lần lưu (tạo mới lẫn chỉnh sửa) vì cột trangThai là giá trị Admin chọn
+     * thủ công trên form — không tự bị hệ thống ghi đè.
+     * <p>
+     * Lưu ý quan trọng: {@code KyThi.getTrangThaiThucTe()} (dùng để HIỂN THỊ)
+     * chỉ tự suy ra trạng thái theo ngày khi giá trị lưu trong CSDL đang là
+     * NHAP/DANG_TO_CHUC; còn DA_KET_THUC thì luôn giữ nguyên, KHÔNG bị ghi đè.
+     * Nghĩa là nếu không chặn ở đây, Admin bấm lưu "Đã kết thúc" sớm sẽ có hiệu
+     * lực NGAY LẬP TỨC (kể cả kỳ thi thực chất chưa diễn ra xong), kéo theo việc
+     * tự động thu hồi phòng thi của toàn bộ thí sinh (xem nhánh
+     * {@code vuaChuyenSangKetThuc} bên trên) — đây chính là hành vi cần chặn.
+     *
+     * <ul>
+     *   <li><b>DANG_TO_CHUC</b> (Đang tổ chức): chỉ được chọn kể từ ngày 01 của
+     *   tháng chứa ngày bắt đầu (VD: ngày bắt đầu 15/10 -> được mở sớm nhất từ
+     *   ngày 01/10), chưa tới ngày đó thì chưa cho mở.</li>
+     *   <li><b>DA_KET_THUC</b> (Đã kết thúc): chỉ được chọn khi hôm nay đã qua
+     *   ngày kết thúc kỳ thi (hôm nay > ngày kết thúc), chưa tới/chưa qua ngày
+     *   kết thúc thì chưa cho kết thúc.</li>
+     * </ul>
+     *
+     * @throws BusinessException nếu thao tác chuyển trạng thái chưa hợp lệ theo
+     *                            thời gian hiện tại.
+     */
+    private void kiemTraChuyenTrangThaiHopLe(KyThi.TrangThai trangThaiMoi, LocalDate ngayBatDau, LocalDate ngayKetThuc) {
+        if (trangThaiMoi == null || ngayBatDau == null || ngayKetThuc == null) {
+            return;
+        }
+        LocalDate homNay = LocalDate.now();
+
+        if (trangThaiMoi == KyThi.TrangThai.DANG_TO_CHUC) {
+            LocalDate ngayDuocMoSom = ngayBatDau.withDayOfMonth(1);
+            if (homNay.isBefore(ngayDuocMoSom)) {
+                throw new BusinessException("Chưa thể chuyển trạng thái sang \"Đang tổ chức\": kỳ thi bắt đầu ngày "
+                        + ngayBatDau.format(DINH_DANG_NGAY) + " nên chỉ được mở sớm nhất từ ngày "
+                        + ngayDuocMoSom.format(DINH_DANG_NGAY) + " (ngày 01 của tháng có ngày bắt đầu). "
+                        + "Hôm nay là " + homNay.format(DINH_DANG_NGAY) + ".");
+            }
+        }
+
+        if (trangThaiMoi == KyThi.TrangThai.DA_KET_THUC) {
+            if (!homNay.isAfter(ngayKetThuc)) {
+                throw new BusinessException("Chưa thể chuyển trạng thái sang \"Đã kết thúc\": phải sau ngày kết thúc kỳ thi ("
+                        + ngayKetThuc.format(DINH_DANG_NGAY) + ") mới được phép kết thúc. "
+                        + "Hôm nay là " + homNay.format(DINH_DANG_NGAY) + ".");
+            }
+        }
     }
 }

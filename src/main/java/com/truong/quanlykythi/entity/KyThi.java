@@ -56,16 +56,21 @@ public class KyThi {
 
     /**
      * Trạng thái thực tế tính theo thời gian hiện tại (real-time), dùng để hiển thị.
-     * - Nếu đã bị hủy thủ công (DA_HUY) thì luôn giữ nguyên, không tự suy ra từ ngày.
-     * - Nếu hôm nay còn trước ngày bắt đầu -> vẫn là Nháp/Chưa diễn ra.
-     * - Nếu hôm nay trong khoảng [ngayBatDau, ngayKetThuc] -> Đang tổ chức.
-     * - Nếu hôm nay đã qua ngày kết thúc -> Đã kết thúc.
+     * - Nếu đã bị hủy thủ công (DA_HUY) hoặc đã bị admin ép kết thúc thủ công
+     *   (DA_KET_THUC) thì luôn giữ nguyên trạng thái đã lưu trong CSDL, không tự
+     *   suy ra từ ngày nữa — đây là các trạng thái "chốt", do người dùng chủ động
+     *   chuyển, không được để logic theo ngày ghi đè ngược lại (vd. chưa tới ngày
+     *   bắt đầu mà đã bị suy diễn lại thành Nháp).
+     * - Ngược lại (đang là NHAP hoặc DANG_TO_CHUC trong CSDL), suy ra theo ngày:
+     *   - Nếu hôm nay còn trước ngày bắt đầu -> vẫn là Nháp/Chưa diễn ra.
+     *   - Nếu hôm nay trong khoảng [ngayBatDau, ngayKetThuc] -> Đang tổ chức.
+     *   - Nếu hôm nay đã qua ngày kết thúc -> Đã kết thúc.
      * Không ghi đè xuống CSDL, chỉ dùng để hiển thị realtime trên các màn hình danh sách/chi tiết.
      */
     @Transient
     public TrangThai getTrangThaiThucTe() {
-        if (this.trangThai == TrangThai.DA_HUY) {
-            return TrangThai.DA_HUY;
+        if (this.trangThai == TrangThai.DA_HUY || this.trangThai == TrangThai.DA_KET_THUC) {
+            return this.trangThai;
         }
         LocalDate homNay = LocalDate.now();
         if (this.ngayBatDau == null || this.ngayKetThuc == null) {
