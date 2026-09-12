@@ -71,6 +71,28 @@ tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
     cột `trangThai` là giá trị Admin chọn thủ công trên form.
   - `admin/ky-thi/form.html`: thêm ghi chú dưới dropdown "Trạng thái" giải thích quy
     tắc trên cho Admin biết trước khi lưu.
+- **Chặn tiếp chiều "lùi" trạng thái: sửa một kỳ thi ĐÃ THỰC SỰ KẾT THÚC (đã qua
+  ngày kết thúc) về lại "Đang tổ chức"/"Nháp" vẫn báo lưu thành công, khiến trang chủ
+  (Dashboard) đếm/hiển thị kỳ thi đó theo trạng thái mới dù thực tế đã kết thúc:**
+  - Nguyên nhân: `KyThiService.kiemTraChuyenTrangThaiHopLe()` (thêm ở mục trên) mới
+    chỉ chặn chiều "tiến" (mở/kết thúc sớm), chưa chặn chiều lùi trạng thái ngược lại
+    khi đã qua ngày kết thúc. Đồng thời `HomeController.adminDashboard()` và
+    `admin/dashboard.html` (bảng "Kỳ thi gần đây") đang đọc thẳng cột `trangThai` thô
+    trong CSDL thay vì `KyThi.getTrangThaiThucTe()` (trạng thái tính theo ngày) như
+    `admin/ky-thi/list.html` đã làm đúng từ trước — nên khi cột thô bị ép lùi, trang
+    chủ hiển thị/đếm sai theo giá trị mới đó.
+  - `KyThiService.kiemTraChuyenTrangThaiHopLe()`: bổ sung chặn chọn **"Nháp"** hoặc
+    **"Đang tổ chức"** khi hôm nay đã qua ngày kết thúc kỳ thi (ném `BusinessException`,
+    không còn báo "thành công").
+  - `HomeController.adminDashboard()`: đổi 2 số đếm "Đang tổ chức"/"Nháp" sang tính
+    theo `KyThi.getTrangThaiThucTe()` của từng kỳ thi (thay vì
+    `kyThiRepository.countByTrangThai()` đếm thẳng cột thô), để không bị lệch dù dữ
+    liệu cũ trong CSDL (tạo trước khi có kiểm tra trên) có đang sai.
+  - `admin/dashboard.html`: badge trạng thái ở bảng "Kỳ thi gần đây" đổi sang dùng
+    `kt.trangThaiThucTe` thay vì `kt.trangThai` thô, đồng bộ với cách
+    `admin/ky-thi/list.html` đang hiển thị.
+  - `admin/ky-thi/form.html`: cập nhật lại ghi chú dưới dropdown "Trạng thái" để nêu
+    thêm quy tắc không được lùi trạng thái sau khi đã qua ngày kết thúc.
 
 ## [0.6.0] - 2026-09-10
 ### Fixed

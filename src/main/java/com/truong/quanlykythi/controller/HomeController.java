@@ -13,6 +13,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 @Controller
 public class HomeController {
 
@@ -54,8 +57,21 @@ public class HomeController {
     @GetMapping("/admin/dashboard")
     public String adminDashboard(Model model) {
         long tongSoKyThi = kyThiRepository.count();
-        long dangToChuc = kyThiRepository.countByTrangThai(KyThi.TrangThai.DANG_TO_CHUC);
-        long banNhap = kyThiRepository.countByTrangThai(KyThi.TrangThai.NHAP);
+        // Đếm theo trạng thái THỰC TẾ (KyThi.getTrangThaiThucTe(), tính theo ngày
+        // bắt đầu/kết thúc), KHÔNG dùng countByTrangThai() đếm thẳng cột trangThai
+        // thô trong CSDL. Cột thô là giá trị Admin chọn tay nên có thể lệch với
+        // thực tế (VD: kỳ thi đã qua ngày kết thúc nhưng cột trangThai vẫn đang là
+        // DANG_TO_CHUC/NHAP do dữ liệu cũ trước khi có kiểm tra ở KyThiService) —
+        // nếu đếm thẳng sẽ khiến trang chủ báo sai số kỳ thi "Đang tổ chức"/"Nháp".
+        List<KyThi.TrangThai> danhSachTrangThaiThucTe = kyThiRepository.findAll().stream()
+                .map(KyThi::getTrangThaiThucTe)
+                .collect(Collectors.toList());
+        long dangToChuc = danhSachTrangThaiThucTe.stream()
+                .filter(tt -> tt == KyThi.TrangThai.DANG_TO_CHUC)
+                .count();
+        long banNhap = danhSachTrangThaiThucTe.stream()
+                .filter(tt -> tt == KyThi.TrangThai.NHAP)
+                .count();
         
         long tongCaThi = caThiRepository.count();
         long tongThiSinh = thiSinhRepository.count();

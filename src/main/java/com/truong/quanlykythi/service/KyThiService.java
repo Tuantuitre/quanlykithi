@@ -110,15 +110,27 @@ public class KyThiService {
      * Lưu ý quan trọng: {@code KyThi.getTrangThaiThucTe()} (dùng để HIỂN THỊ)
      * chỉ tự suy ra trạng thái theo ngày khi giá trị lưu trong CSDL đang là
      * NHAP/DANG_TO_CHUC; còn DA_KET_THUC thì luôn giữ nguyên, KHÔNG bị ghi đè.
-     * Nghĩa là nếu không chặn ở đây, Admin bấm lưu "Đã kết thúc" sớm sẽ có hiệu
-     * lực NGAY LẬP TỨC (kể cả kỳ thi thực chất chưa diễn ra xong), kéo theo việc
-     * tự động thu hồi phòng thi của toàn bộ thí sinh (xem nhánh
-     * {@code vuaChuyenSangKetThuc} bên trên) — đây chính là hành vi cần chặn.
+     * Nghĩa là nếu không chặn ở đây, Admin có thể ép trạng thái đi ngược với thời
+     * gian thực tế theo CẢ HAI CHIỀU:
+     * <ul>
+     *   <li>Kết thúc sớm khi kỳ thi thực chất chưa diễn ra xong (chiều "tiến"),
+     *   kéo theo việc tự động thu hồi phòng thi của toàn bộ thí sinh ngay lập tức
+     *   (xem nhánh {@code vuaChuyenSangKetThuc} bên trên).</li>
+     *   <li><b>Hoặc lùi một kỳ thi thực chất ĐÃ KẾT THÚC (đã qua ngày kết thúc)
+     *   về lại "Đang tổ chức"/"Nháp" (chiều "lùi")</b> — dữ liệu này không được
+     *   {@code getTrangThaiThucTe()} sửa lại vì đang lưu là NHAP/DANG_TO_CHUC nên
+     *   được coi là hợp lệ, khiến các nơi đọc trực tiếp cột trangThai thô (ví dụ
+     *   {@code HomeController} đếm kỳ thi cho trang chủ) hiển thị sai là kỳ thi đó
+     *   "đang tổ chức"/"nháp" dù thực tế đã kết thúc từ lâu.</li>
+     * </ul>
      *
      * <ul>
+     *   <li><b>NHAP</b> (Nháp): không được chọn nếu kỳ thi đã qua ngày kết thúc
+     *   (hôm nay > ngày kết thúc) — không thể lùi một kỳ thi đã kết thúc về Nháp.</li>
      *   <li><b>DANG_TO_CHUC</b> (Đang tổ chức): chỉ được chọn kể từ ngày 01 của
      *   tháng chứa ngày bắt đầu (VD: ngày bắt đầu 15/10 -> được mở sớm nhất từ
-     *   ngày 01/10), chưa tới ngày đó thì chưa cho mở.</li>
+     *   ngày 01/10) VÀ chưa qua ngày kết thúc kỳ thi — chưa tới ngày mở hoặc đã
+     *   qua ngày kết thúc thì đều không cho chuyển sang trạng thái này.</li>
      *   <li><b>DA_KET_THUC</b> (Đã kết thúc): chỉ được chọn khi hôm nay đã qua
      *   ngày kết thúc kỳ thi (hôm nay > ngày kết thúc), chưa tới/chưa qua ngày
      *   kết thúc thì chưa cho kết thúc.</li>
@@ -132,6 +144,13 @@ public class KyThiService {
             return;
         }
         LocalDate homNay = LocalDate.now();
+        boolean daQuaNgayKetThuc = homNay.isAfter(ngayKetThuc);
+
+        if (trangThaiMoi == KyThi.TrangThai.NHAP && daQuaNgayKetThuc) {
+            throw new BusinessException("Chưa thể chuyển trạng thái sang \"Nháp\": kỳ thi đã qua ngày kết thúc ("
+                    + ngayKetThuc.format(DINH_DANG_NGAY) + ") nên không thể lùi về trạng thái \"Nháp\" nữa. "
+                    + "Hôm nay là " + homNay.format(DINH_DANG_NGAY) + ".");
+        }
 
         if (trangThaiMoi == KyThi.TrangThai.DANG_TO_CHUC) {
             LocalDate ngayDuocMoSom = ngayBatDau.withDayOfMonth(1);
@@ -141,14 +160,17 @@ public class KyThiService {
                         + ngayDuocMoSom.format(DINH_DANG_NGAY) + " (ngày 01 của tháng có ngày bắt đầu). "
                         + "Hôm nay là " + homNay.format(DINH_DANG_NGAY) + ".");
             }
-        }
-
-        if (trangThaiMoi == KyThi.TrangThai.DA_KET_THUC) {
-            if (!homNay.isAfter(ngayKetThuc)) {
-                throw new BusinessException("Chưa thể chuyển trạng thái sang \"Đã kết thúc\": phải sau ngày kết thúc kỳ thi ("
-                        + ngayKetThuc.format(DINH_DANG_NGAY) + ") mới được phép kết thúc. "
+            if (daQuaNgayKetThuc) {
+                throw new BusinessException("Chưa thể chuyển trạng thái sang \"Đang tổ chức\": kỳ thi đã qua ngày kết thúc ("
+                        + ngayKetThuc.format(DINH_DANG_NGAY) + ") nên không thể lùi về trạng thái \"Đang tổ chức\" nữa. "
                         + "Hôm nay là " + homNay.format(DINH_DANG_NGAY) + ".");
             }
+        }
+
+        if (trangThaiMoi == KyThi.TrangThai.DA_KET_THUC && !daQuaNgayKetThuc) {
+            throw new BusinessException("Chưa thể chuyển trạng thái sang \"Đã kết thúc\": phải sau ngày kết thúc kỳ thi ("
+                    + ngayKetThuc.format(DINH_DANG_NGAY) + ") mới được phép kết thúc. "
+                    + "Hôm nay là " + homNay.format(DINH_DANG_NGAY) + ".");
         }
     }
 }
