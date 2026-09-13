@@ -216,7 +216,18 @@
                                     data.notifications.forEach(tb => {
                                         const div = document.createElement('div');
                                         div.className = 'p-3 border-b border-outline-variant/20 cursor-pointer hover:bg-surface-container ' + (!tb.daDoc ? 'bg-surface-container-low font-medium' : '');
-                                        div.innerHTML = '<div class="text-sm text-on-surface whitespace-normal">' + tb.tieuDe + '</div><div class="text-xs text-on-surface-variant mt-1">' + tb.noiDung + '</div>';
+                                        // Bảo mật: dựng DOM an toàn bằng textContent thay vì innerHTML để nội dung
+                                        // thông báo (tieuDe/noiDung, có thể chứa dữ liệu người dùng nhập) không bao
+                                        // giờ được trình duyệt diễn giải thành HTML/script (chống Stored XSS).
+                                        // Đây là lớp phòng thủ thứ 2 — lớp 1 là escape ở phía server (ThongBaoService).
+                                        const tieuDeDiv = document.createElement('div');
+                                        tieuDeDiv.className = 'text-sm text-on-surface whitespace-normal';
+                                        tieuDeDiv.textContent = tb.tieuDe;
+                                        const noiDungDiv = document.createElement('div');
+                                        noiDungDiv.className = 'text-xs text-on-surface-variant mt-1';
+                                        noiDungDiv.textContent = tb.noiDung;
+                                        div.appendChild(tieuDeDiv);
+                                        div.appendChild(noiDungDiv);
                                         div.onclick = () => {
                                             if(!tb.daDoc) {
                                                 fetch('/api/thong-bao/mark-read/' + tb.id, {

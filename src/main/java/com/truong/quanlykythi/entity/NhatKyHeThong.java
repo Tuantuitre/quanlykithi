@@ -68,7 +68,9 @@ public class NhatKyHeThong {
     public enum LoaiNhatKy {
         DANG_NHAP,
         HANH_VI_GIANG_VIEN,
-        HANH_VI_ADMIN
+        HANH_VI_ADMIN,
+        /** Một tài khoản đã đăng nhập cố truy cập khu vực không thuộc quyền (HTTP 403). */
+        TRUY_CAP_TRAI_PHEP
     }
 
     public enum KetQua {

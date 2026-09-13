@@ -48,3 +48,48 @@ thí sinh; chia phòng thi tự động từ file Excel và phân công giảng 
 
 ## Lộ trình phát triển
 Xem mục "Lộ trình phát triển" ở cuối `docs/00-tong-quan.md`.
+
+## Bảo mật (đã rà soát & vá — xem chi tiết đầy đủ trong kế hoạch bảo mật gốc)
+
+Các hạng mục đã triển khai trong đợt vá này:
+
+- **Xoá** `DebugController` (`/api/debug-auth` từng lộ hash mật khẩu admin cho mọi tài khoản đã đăng nhập).
+- **Tắt lộ lỗi kỹ thuật**: `server.error.include-stacktrace/include-message: never`; `GlobalExceptionHandler` chỉ hiển thị thông điệp chung chung, log chi tiết ở server.
+- **403 có ghi log**: `CustomAccessDeniedHandler` ghi mọi lần truy cập trái phép vào bảng `nhat_ky_he_thong` (loại `TRUY_CAP_TRAI_PHEP`) trước khi trả HTTP 403.
+- **Vá Stored XSS** trong luồng thông báo: escape ở `ThongBaoService` (server) + dựng DOM bằng `textContent` thay vì `innerHTML` ở `layout/main.html` (client).
+- **Chứng minh chống SQL Injection**: xem `docs/bao-mat/quy-tac-chong-sql-injection.md` và bộ test `src/test/java/com/truong/quanlykythi/security/SqlInjectionProofTest.java`.
+- **Security headers + session management**: CSP cơ bản, `X-Frame-Options: DENY`, chống session fixation, giới hạn 1 phiên đăng nhập/tài khoản.
+- **Khoá tài khoản tạm thời** sau 5 lần đăng nhập sai liên tiếp trong 15 phút.
+- **Mật khẩu mạnh hơn**: tối thiểu 8 ký tự, có chữ hoa + số (khi đổi mật khẩu admin).
+- **DB credentials** không còn hardcode — đọc từ biến môi trường `DB_USERNAME` / `DB_PASSWORD`.
+
+### Chạy với HTTPS (để thấy ổ khoá HTTPS trên thanh địa chỉ)
+
+Keystore demo tự ký đã có sẵn tại `src/main/resources/keystore.p12` (mật khẩu `changeit`,
+tạo bằng lệnh bên dưới — chỉ dùng cho local/demo, KHÔNG dùng cho production):
+
+```bash
+keytool -genkeypair -alias quanlykythi -keyalg RSA -keysize 2048 -validity 365 \
+  -storetype PKCS12 -keystore src/main/resources/keystore.p12 \
+  -storepass changeit -dname "CN=localhost, OU=DEV, O=quanlykythi, C=VN"
+```
+
+Chạy ứng dụng với profile `https`:
+
+```bash
+mvn spring-boot:run -Dspring-boot.run.profiles=https
+# hoặc sau khi build: java -jar target/quanlykythi-0.0.1-SNAPSHOT.jar --spring.profiles.active=https
+```
+
+Sau đó mở `https://localhost:8443/login` — trình duyệt sẽ hiện ổ khoá HTTPS. Cổng 8080
+tự động redirect sang HTTPS. Ở profile mặc định (không truyền `--spring.profiles.active=https`),
+ứng dụng vẫn chạy HTTP thuần ở cổng 8081 như trước (dùng cho dev không cần TLS).
+
+Lưu ý: trong triển khai production thực tế, TLS termination thường do Nginx/Apache/Load
+Balancer đảm nhiệm phía trước — cách làm ở trên chỉ phục vụ demo/bài tập.
+
+### Chạy bộ test bảo mật
+
+```bash
+mvn test -Dtest=SqlInjectionProofTest,ThongBaoXssEscapeTest
+```

@@ -39,6 +39,19 @@ public class NguoiDung {
     @Column(name = "kich_hoat", nullable = false)
     private boolean kichHoat = true;
 
+    // Chống dò mật khẩu tự động (brute-force): đếm số lần đăng nhập sai liên tiếp gần
+    // nhất và thời điểm tài khoản được mở khoá trở lại nếu đang bị khoá tạm thời.
+    // Xem CustomAuthenticationFailureHandler / CustomAuthenticationSuccessHandler.
+    // nullable=false + columnDefinition mặc định 0: đảm bảo khi Hibernate tự thêm cột
+    // này vào bảng đã có dữ liệu (ddl-auto=update), các dòng cũ có sẵn giá trị 0 thay vì
+    // NULL (NULL sẽ vỡ khi map vào kiểu nguyên thủy int).
+    @Column(name = "so_lan_dang_nhap_sai", nullable = false, columnDefinition = "INT DEFAULT 0")
+    @Builder.Default
+    private int soLanDangNhapSai = 0;
+
+    @Column(name = "khoa_den_thoi_diem")
+    private LocalDateTime khoaDenThoiDiem;
+
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 

@@ -4,6 +4,24 @@
 tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Unreleased]
+### Security
+- **Critical**: xoá `DebugController` (`/api/debug-auth` lộ hash mật khẩu admin); tắt
+  `server.error.include-stacktrace/include-message`; `GlobalExceptionHandler` không còn
+  lộ `ex.getMessage()` ra view; xoá rule `permitAll()` thừa cho `/api/test-db`.
+- **High**: vá Stored XSS trong luồng thông báo (`ThongBaoService` escape server-side,
+  `layout/main.html` dùng `textContent` thay `innerHTML`); thêm hỗ trợ chạy HTTPS
+  (profile `https`, keystore tự ký, redirect HTTP→HTTPS, cookie `Secure`/`HttpOnly`).
+- **Medium**: `CustomAccessDeniedHandler` ghi log mọi lần truy cập trái phép (403) vào
+  `nhat_ky_he_thong`; thêm security headers (CSP, X-Frame-Options); session management
+  (chống fixation, giới hạn 1 phiên); DB credentials chuyển ra biến môi trường; khoá tài
+  khoản tạm thời sau 5 lần đăng nhập sai/15 phút; hạ `logging.level.com.truong` về INFO.
+- **Fix**: CSP ban đầu chặn nhầm các CDN mà giao diện đang dùng (Tailwind CSS, Google
+  Fonts/Material Symbols, Chart.js, html2pdf.js, xlsx.js) khiến trang mất hết style và
+  icon hiện chữ thô — đã bổ sung đúng các domain đó vào `script-src`/`style-src`/`font-src`.
+- **Low**: tăng yêu cầu độ mạnh mật khẩu (≥8 ký tự, có hoa + số).
+- Thêm `docs/bao-mat/quy-tac-chong-sql-injection.md` và bộ test chứng minh chống SQL
+  Injection (`SqlInjectionProofTest`) + test chứng minh escape XSS (`ThongBaoXssEscapeTest`).
+
 ### Added
 - Khởi tạo bộ tài liệu đặc tả (`docs/`) cho hệ thống quản lý tổ chức kỳ thi tập trung.
 - `AGENTS.md` — chỉ dẫn quy trình Spec-Driven Development cho AI agent.

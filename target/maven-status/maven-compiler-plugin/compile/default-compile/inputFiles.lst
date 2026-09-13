@@ -46,6 +46,7 @@ D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\scheduler\CaTh
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\controller\HomeController.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\controller\CaThiController.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\service\PhongThiAssignmentService.java
+D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\config\HttpsRedirectConfig.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\service\ThongBaoService.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\service\PhongThiService.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\dto\KyThiDTO.java
@@ -58,7 +59,6 @@ D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\repository\KyT
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\BCryptGen.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\service\MonThiService.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\repository\ThongBaoRepository.java
-D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\controller\DebugController.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\controller\KyThiMonThiController.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\repository\CaThiRepository.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\DebugPasswordRunner5.java
@@ -84,6 +84,7 @@ D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\entity\CaThi.j
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\aop\GhiNhatKy.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\service\KyThiMonThiService.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\service\PhanCongCoiThiService.java
+D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\config\CustomAccessDeniedHandler.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\dto\ThiSinhDTO.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\controller\PhanCongCoiThiController.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\dto\GiamThiThongKeDTO.java

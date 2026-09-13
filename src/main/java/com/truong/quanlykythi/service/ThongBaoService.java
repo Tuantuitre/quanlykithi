@@ -6,6 +6,7 @@ import com.truong.quanlykythi.repository.NguoiDungRepository;
 import com.truong.quanlykythi.repository.ThongBaoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.util.HtmlUtils;
 
 import java.util.List;
 
@@ -25,8 +26,12 @@ public class ThongBaoService {
         nguoiDungRepository.findById(nguoiDungId).ifPresent(nd -> {
             ThongBao tb = ThongBao.builder()
                     .nguoiDung(nd)
-                    .tieuDe(tieuDe)
-                    .noiDung(noiDung)
+                    // Escape HTML tại nguồn ghi (chống Stored XSS): tieuDe/noiDung thường
+                    // ghép từ dữ liệu người dùng nhập (tên phòng, mã giảng viên...). Nếu
+                    // không escape, một chuỗi như "<img src=x onerror=...>" sẽ chạy được
+                    // khi hiển thị lại cho người nhận thông báo (xem layout/main.html).
+                    .tieuDe(HtmlUtils.htmlEscape(tieuDe))
+                    .noiDung(HtmlUtils.htmlEscape(noiDung))
                     .loaiThongBao(loai)
                     .daDoc(false)
                     .build();
@@ -36,11 +41,13 @@ public class ThongBaoService {
 
     public void taoThongBaoChoAdmin(String tieuDe, String noiDung, ThongBao.LoaiThongBao loai) {
         List<NguoiDung> admins = nguoiDungRepository.findByVaiTro(NguoiDung.VaiTro.ADMIN);
+        String tieuDeAnToan = HtmlUtils.htmlEscape(tieuDe);
+        String noiDungAnToan = HtmlUtils.htmlEscape(noiDung);
         for (NguoiDung admin : admins) {
             ThongBao tb = ThongBao.builder()
                     .nguoiDung(admin)
-                    .tieuDe(tieuDe)
-                    .noiDung(noiDung)
+                    .tieuDe(tieuDeAnToan)
+                    .noiDung(noiDungAnToan)
                     .loaiThongBao(loai)
                     .daDoc(false)
                     .build();

@@ -85,6 +85,11 @@ public class NhatKyHeThongService {
         ghi(LoaiNhatKy.DANG_NHAP, taiKhoan, "Đăng xuất", "Tài khoản: " + taiKhoan, true, null);
     }
 
+    /** Ghi nhận một lần truy cập trái phép (HTTP 403) — xem {@link com.truong.quanlykythi.config.CustomAccessDeniedHandler}. */
+    public void ghiTruyCapTraiPhep(String taiKhoan, String moTa, String ghiChuLoi) {
+        ghi(LoaiNhatKy.TRUY_CAP_TRAI_PHEP, taiKhoan, "Truy cập trái phép (403)", moTa, false, ghiChuLoi);
+    }
+
     private String layDiaChiIpHienTai() {
         try {
             ServletRequestAttributes attrs = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
