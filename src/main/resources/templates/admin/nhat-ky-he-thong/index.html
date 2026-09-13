@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title>Quản lý hệ thống</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="flex flex-col w-full gap-space-lg">
+
+        <!-- Header & Breadcrumb -->
+        <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+            <div class="flex flex-col gap-space-2xs">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-outline font-label-md">Xử lý nghiệp vụ</span>
+                    <span class="text-outline">/</span>
+                    <span class="font-label-md font-semibold text-on-surface">Quản lý hệ thống</span>
+                </div>
+                <h1 class="font-display-sm text-display-sm font-semibold text-on-surface">
+                    Quản lý hệ thống
+                </h1>
+                <p class="text-on-surface-variant font-body-md mt-1">Nhật ký toàn bộ hoạt động: đăng nhập/đăng xuất, hành vi giảng viên, hành vi admin.</p>
+            </div>
+        </div>
+
+        <!-- KPI cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md">
+            <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm border border-outline-variant/30 flex items-center gap-space-md">
+                <div class="w-11 h-11 rounded-lg bg-primary-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-on-primary-container">login</span>
+                </div>
+                <div>
+                    <p class="text-on-surface-variant font-label-md">Tổng lượt đăng nhập</p>
+                    <p class="font-title-lg font-semibold text-on-surface" th:text="${tongDangNhap}">0</p>
+                </div>
+            </div>
+            <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm border border-outline-variant/30 flex items-center gap-space-md">
+                <div class="w-11 h-11 rounded-lg bg-tertiary-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-on-tertiary-container">today</span>
+                </div>
+                <div>
+                    <p class="text-on-surface-variant font-label-md">Đăng nhập hôm nay</p>
+                    <p class="font-title-lg font-semibold text-on-surface" th:text="${dangNhapHomNay}">0</p>
+                </div>
+            </div>
+            <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm border border-outline-variant/30 flex items-center gap-space-md">
+                <div class="w-11 h-11 rounded-lg bg-secondary-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-on-secondary-container">school</span>
+                </div>
+                <div>
+                    <p class="text-on-surface-variant font-label-md">Hành vi giảng viên</p>
+                    <p class="font-title-lg font-semibold text-on-surface" th:text="${tongHanhViGiangVien}">0</p>
+                </div>
+            </div>
+            <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm border border-outline-variant/30 flex items-center gap-space-md">
+                <div class="w-11 h-11 rounded-lg bg-error-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-on-error-container">admin_panel_settings</span>
+                </div>
+                <div>
+                    <p class="text-on-surface-variant font-label-md">Hành vi admin</p>
+                    <p class="font-title-lg font-semibold text-on-surface" th:text="${tongHanhViAdmin}">0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter tabs theo loại -->
+        <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm border border-outline-variant/30 flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+            <div class="flex items-center gap-2 flex-wrap">
+                <a th:href="@{/admin/nhat-ky-he-thong(keyword=${keyword}, tuNgay=${tuNgay}, denNgay=${denNgay})}"
+                   th:class="${loai == null} ? 'px-4 py-2 rounded-full bg-primary text-on-primary font-medium text-sm' : 'px-4 py-2 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-medium text-sm transition-colors'">
+                    Tất cả
+                </a>
+                <a th:href="@{/admin/nhat-ky-he-thong(loai='DANG_NHAP', keyword=${keyword}, tuNgay=${tuNgay}, denNgay=${denNgay})}"
+                   th:class="${loai != null and loai.name() == 'DANG_NHAP'} ? 'px-4 py-2 rounded-full bg-primary text-on-primary font-medium text-sm flex items-center gap-1' : 'px-4 py-2 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-medium text-sm transition-colors flex items-center gap-1'">
+                    <span class="material-symbols-outlined text-[16px]">login</span> Đăng nhập
+                </a>
+                <a th:href="@{/admin/nhat-ky-he-thong(loai='HANH_VI_GIANG_VIEN', keyword=${keyword}, tuNgay=${tuNgay}, denNgay=${denNgay})}"
+                   th:class="${loai != null and loai.name() == 'HANH_VI_GIANG_VIEN'} ? 'px-4 py-2 rounded-full bg-primary text-on-primary font-medium text-sm flex items-center gap-1' : 'px-4 py-2 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-medium text-sm transition-colors flex items-center gap-1'">
+                    <span class="material-symbols-outlined text-[16px]">school</span> Hành vi Giảng viên
+                </a>
+                <a th:href="@{/admin/nhat-ky-he-thong(loai='HANH_VI_ADMIN', keyword=${keyword}, tuNgay=${tuNgay}, denNgay=${denNgay})}"
+                   th:class="${loai != null and loai.name() == 'HANH_VI_ADMIN'} ? 'px-4 py-2 rounded-full bg-primary text-on-primary font-medium text-sm flex items-center gap-1' : 'px-4 py-2 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-medium text-sm transition-colors flex items-center gap-1'">
+                    <span class="material-symbols-outlined text-[16px]">admin_panel_settings</span> Hành vi Admin
+                </a>
+            </div>
+
+            <form th:action="@{/admin/nhat-ky-he-thong}" method="get" class="flex items-center gap-2 flex-wrap">
+                <input type="hidden" name="loai" th:if="${loai != null}" th:value="${loai}">
+                <input type="date" name="tuNgay" th:value="${tuNgay}"
+                       class="px-3 py-2 bg-surface-container-low border border-outline-variant/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm">
+                <span class="text-on-surface-variant text-sm">đến</span>
+                <input type="date" name="denNgay" th:value="${denNgay}"
+                       class="px-3 py-2 bg-surface-container-low border border-outline-variant/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm">
+                <div class="relative">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+                    <input type="text" name="keyword" th:value="${keyword}" placeholder="Tài khoản, hành động, mô tả..."
+                           class="pl-9 pr-4 py-2 bg-surface-container-low border border-outline-variant/30 rounded-full focus:outline-none focus:ring-2 focus:ring-primary/20 w-64 text-sm">
+                </div>
+                <button type="submit" class="px-4 py-2 rounded-full bg-primary text-on-primary font-medium text-sm hover:opacity-90 transition-opacity">Lọc</button>
+                <a th:href="@{/admin/nhat-ky-he-thong}" class="px-4 py-2 rounded-full border border-outline-variant text-on-surface-variant font-medium text-sm hover:bg-surface-container transition-colors">Xóa lọc</a>
+            </form>
+        </div>
+
+        <!-- Bảng nhật ký -->
+        <div th:if="${nhatKyPage.totalElements == 0}" class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm border border-outline-variant/30 text-center flex flex-col items-center justify-center py-20">
+            <span class="material-symbols-outlined text-[64px] text-outline-variant/50 mb-4">history_toggle_off</span>
+            <h3 class="font-title-lg font-semibold text-on-surface mb-2">Không có nhật ký nào phù hợp</h3>
+            <p class="text-on-surface-variant max-w-md">Thử thay đổi bộ lọc loại nhật ký, khoảng thời gian hoặc từ khóa tìm kiếm.</p>
+        </div>
+
+        <div th:if="${nhatKyPage.totalElements > 0}" class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-outline-variant/30 bg-surface-container-low/50">
+                            <th class="py-space-sm px-space-md font-label-md text-on-surface-variant uppercase tracking-wider font-semibold">Thời gian</th>
+                            <th class="py-space-sm px-space-md font-label-md text-on-surface-variant uppercase tracking-wider font-semibold">Loại</th>
+                            <th class="py-space-sm px-space-md font-label-md text-on-surface-variant uppercase tracking-wider font-semibold">Tài khoản</th>
+                            <th class="py-space-sm px-space-md font-label-md text-on-surface-variant uppercase tracking-wider font-semibold">Hành động</th>
+                            <th class="py-space-sm px-space-md font-label-md text-on-surface-variant uppercase tracking-wider font-semibold">Mô tả</th>
+                            <th class="py-space-sm px-space-md font-label-md text-on-surface-variant uppercase tracking-wider font-semibold text-center">Kết quả</th>
+                            <th class="py-space-sm px-space-md font-label-md text-on-surface-variant uppercase tracking-wider font-semibold">IP</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="nk : ${nhatKyPage.content}" class="border-b border-outline-variant/20 hover:bg-surface-container-lowest transition-colors align-top">
+                            <td class="py-space-md px-space-md text-on-surface-variant whitespace-nowrap" th:text="${#temporals.format(nk.thoiGian, 'HH:mm:ss dd/MM/yyyy')}"></td>
+                            <td class="py-space-md px-space-md">
+                                <span th:if="${nk.loaiNhatKy.name() == 'DANG_NHAP'}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary-container text-on-primary-container text-xs font-semibold whitespace-nowrap">
+                                    <span class="material-symbols-outlined text-[14px]">login</span> Đăng nhập</span>
+                                <span th:if="${nk.loaiNhatKy.name() == 'HANH_VI_GIANG_VIEN'}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-secondary-container text-on-secondary-container text-xs font-semibold whitespace-nowrap">
+                                    <span class="material-symbols-outlined text-[14px]">school</span> Giảng viên</span>
+                                <span th:if="${nk.loaiNhatKy.name() == 'HANH_VI_ADMIN'}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-error-container text-on-error-container text-xs font-semibold whitespace-nowrap">
+                                    <span class="material-symbols-outlined text-[14px]">admin_panel_settings</span> Admin</span>
+                            </td>
+                            <td class="py-space-md px-space-md">
+                                <div class="font-medium text-on-surface" th:text="${nk.hoTen ?: nk.taiKhoan}"></div>
+                                <div class="text-xs text-on-surface-variant" th:text="${nk.taiKhoan}"></div>
+                            </td>
+                            <td class="py-space-md px-space-md text-on-surface font-medium whitespace-nowrap" th:text="${nk.hanhDong}"></td>
+                            <td class="py-space-md px-space-md text-on-surface-variant text-sm max-w-md break-words" th:text="${nk.moTa}"></td>
+                            <td class="py-space-md px-space-md text-center">
+                                <span th:if="${nk.ketQua != null and nk.ketQua.name() == 'THANH_CONG'}" class="inline-flex items-center px-2 py-0.5 rounded-md bg-secondary-container text-on-secondary-container text-xs font-semibold">Thành công</span>
+                                <span th:if="${nk.ketQua != null and nk.ketQua.name() == 'THAT_BAI'}" class="inline-flex items-center px-2 py-0.5 rounded-md bg-error-container text-on-error-container text-xs font-semibold" th:title="${nk.ghiChuLoi}">Thất bại</span>
+                            </td>
+                            <td class="py-space-md px-space-md text-on-surface-variant text-xs whitespace-nowrap" th:text="${nk.diaChiIp}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-space-lg flex items-center justify-between border-t border-outline-variant/30 pt-space-md" th:if="${nhatKyPage.totalPages > 1}">
+                <div class="text-sm text-on-surface-variant">
+                    Hiển thị <span class="font-medium text-on-surface" th:text="${nhatKyPage.number * nhatKyPage.size + 1}"></span>
+                    đến <span class="font-medium text-on-surface" th:text="${(nhatKyPage.number + 1) * nhatKyPage.size < nhatKyPage.totalElements ? (nhatKyPage.number + 1) * nhatKyPage.size : nhatKyPage.totalElements}"></span>
+                    trong số <span class="font-medium text-on-surface" th:text="${nhatKyPage.totalElements}"></span>
+                </div>
+
+                <div class="flex items-center gap-1">
+                    <a th:if="${nhatKyPage.hasPrevious()}"
+                       th:href="@{/admin/nhat-ky-he-thong(page=${nhatKyPage.number - 1}, loai=${loai}, keyword=${keyword}, tuNgay=${tuNgay}, denNgay=${denNgay})}"
+                       class="w-8 h-8 flex items-center justify-center rounded-lg border border-outline-variant hover:bg-surface-container text-on-surface">
+                        <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+                    </a>
+
+                    <th:block th:each="i : ${#numbers.sequence(0, nhatKyPage.totalPages - 1)}">
+                        <a th:href="@{/admin/nhat-ky-he-thong(page=${i}, loai=${loai}, keyword=${keyword}, tuNgay=${tuNgay}, denNgay=${denNgay})}"
+                           th:text="${i + 1}"
+                           th:class="${i == nhatKyPage.number ? 'w-8 h-8 flex items-center justify-center rounded-lg bg-primary text-on-primary font-medium' : 'w-8 h-8 flex items-center justify-center rounded-lg border border-outline-variant hover:bg-surface-container text-on-surface'}">
+                        </a>
+                    </th:block>
+
+                    <a th:if="${nhatKyPage.hasNext()}"
+                       th:href="@{/admin/nhat-ky-he-thong(page=${nhatKyPage.number + 1}, loai=${loai}, keyword=${keyword}, tuNgay=${tuNgay}, denNgay=${denNgay})}"
+                       class="w-8 h-8 flex items-center justify-center rounded-lg border border-outline-variant hover:bg-surface-container text-on-surface">
+                        <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

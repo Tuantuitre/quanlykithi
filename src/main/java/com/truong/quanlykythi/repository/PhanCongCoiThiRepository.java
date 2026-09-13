@@ -18,7 +18,13 @@ public interface PhanCongCoiThiRepository extends JpaRepository<PhanCongCoiThi, 
            "ORDER BY COUNT(p) DESC")
     List<com.truong.quanlykythi.dto.GiamThiThongKeDTO> countCaThiByGiangVienInKyThi(@Param("kyThiId") Long kyThiId);
 
-    @Query("SELECT p FROM PhanCongCoiThi p WHERE p.giangVien.maGv = :maGv ORDER BY p.caThi.kyThiMonThi.ngayThi DESC")
+    @Query("SELECT new com.truong.quanlykythi.dto.GiamThiThongKeDTO(gv.maGv, gv.hoTen, COUNT(p)) " +
+           "FROM PhanCongCoiThi p JOIN p.giangVien gv " +
+           "GROUP BY gv.id, gv.maGv, gv.hoTen " +
+           "ORDER BY COUNT(p) DESC")
+    List<com.truong.quanlykythi.dto.GiamThiThongKeDTO> countCaThiByGiangVienToanHeThong();
+
+
     List<PhanCongCoiThi> findByGiangVienMaGv(@Param("maGv") String maGv);
 
     List<PhanCongCoiThi> findByCaThiId(Long caThiId);

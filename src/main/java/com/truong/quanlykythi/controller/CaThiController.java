@@ -1,8 +1,10 @@
 package com.truong.quanlykythi.controller;
 
+import com.truong.quanlykythi.aop.GhiNhatKy;
 import com.truong.quanlykythi.entity.CaThi;
 import com.truong.quanlykythi.entity.CaThiPhongThi;
 import com.truong.quanlykythi.entity.KyThiMonThi;
+import com.truong.quanlykythi.entity.NhatKyHeThong.LoaiNhatKy;
 import com.truong.quanlykythi.entity.PhongThi;
 import com.truong.quanlykythi.repository.KyThiMonThiRepository;
 import com.truong.quanlykythi.service.CaThiService;
@@ -70,6 +72,7 @@ public class CaThiController {
      * Tạo ca thi mới
      */
     @PostMapping("/admin/ky-thi-mon-thi/{kyThiMonThiId}/ca-thi")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Tạo ca thi")
     public String createCaThi(@PathVariable Long kyThiMonThiId,
                               @RequestParam @DateTimeFormat(pattern = "HH:mm") LocalTime gioBatDau,
                               @RequestParam @DateTimeFormat(pattern = "HH:mm") LocalTime gioKetThuc,
@@ -87,6 +90,7 @@ public class CaThiController {
      * POST /admin/ca-thi/{id}/xoa  (hidden DELETE)
      */
     @PostMapping("/admin/ca-thi/{caThiId}/xoa")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Xóa ca thi")
     public String deleteCaThi(@PathVariable Long caThiId,
                               @RequestParam Long kyThiMonThiId,
                               RedirectAttributes redirectAttributes) {
@@ -103,6 +107,7 @@ public class CaThiController {
      * POST /admin/ca-thi/{id}/chot  — Chốt hoàn thành ca thi
      */
     @PostMapping("/admin/ca-thi/{caThiId}/chot")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Chốt hoàn thành ca thi")
     public String chotCaThi(@PathVariable Long caThiId,
                             @RequestParam Long kyThiMonThiId,
                             RedirectAttributes redirectAttributes) {
@@ -164,6 +169,7 @@ public class CaThiController {
      * Gán phòng thi vào ca thi
      */
     @PostMapping("/admin/ca-thi/{caThiId}/phong-thi")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Gán phòng thi vào ca thi")
     public String ganPhong(@PathVariable Long caThiId,
                            @RequestParam Long phongThiId,
                            RedirectAttributes redirectAttributes) {
@@ -181,6 +187,7 @@ public class CaThiController {
      * Gỡ phòng thi khỏi ca thi
      */
     @PostMapping("/admin/ca-thi/{caThiId}/phong-thi/{ctptId}/xoa")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Gỡ phòng thi khỏi ca thi")
     public String goPhong(@PathVariable Long caThiId,
                           @PathVariable Long ctptId,
                           RedirectAttributes redirectAttributes) {

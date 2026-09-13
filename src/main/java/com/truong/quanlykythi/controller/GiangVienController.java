@@ -1,8 +1,10 @@
 package com.truong.quanlykythi.controller;
 
+import com.truong.quanlykythi.aop.GhiNhatKy;
 import com.truong.quanlykythi.dto.GiangVienDTO;
 import com.truong.quanlykythi.entity.GiangVien;
 import com.truong.quanlykythi.entity.NguoiDung;
+import com.truong.quanlykythi.entity.NhatKyHeThong.LoaiNhatKy;
 import com.truong.quanlykythi.repository.NguoiDungRepository;
 import com.truong.quanlykythi.service.GiangVienService;
 import jakarta.validation.Valid;
@@ -52,6 +54,7 @@ public class GiangVienController {
     }
 
     @PostMapping
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Thêm giảng viên")
     public String createGiangVien(@Valid @ModelAttribute("giangVienDTO") GiangVienDTO dto,
                                  BindingResult result,
                                  RedirectAttributes redirectAttributes) {
@@ -72,6 +75,7 @@ public class GiangVienController {
     }
 
     @PutMapping("/{id}")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Cập nhật giảng viên")
     public String updateGiangVien(@PathVariable Long id,
                                  @Valid @ModelAttribute("giangVienDTO") GiangVienDTO dto,
                                  BindingResult result,
@@ -96,6 +100,7 @@ public class GiangVienController {
     }
 
     @PostMapping("/{id}/xoa")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Xóa giảng viên")
     public String deleteGiangVien(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
             giangVienService.deleteById(id);

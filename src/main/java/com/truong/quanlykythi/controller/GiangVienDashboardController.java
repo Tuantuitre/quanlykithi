@@ -1,7 +1,9 @@
 package com.truong.quanlykythi.controller;
 
+import com.truong.quanlykythi.aop.GhiNhatKy;
 import com.truong.quanlykythi.entity.GiangVien;
 import com.truong.quanlykythi.entity.NguoiDung;
+import com.truong.quanlykythi.entity.NhatKyHeThong.LoaiNhatKy;
 import com.truong.quanlykythi.entity.PhanCongCoiThi;
 import com.truong.quanlykythi.entity.ThongBao;
 import com.truong.quanlykythi.repository.GiangVienRepository;
@@ -69,6 +71,7 @@ public class GiangVienDashboardController {
     }
 
     @PostMapping("/hoan-thanh/{id}")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_GIANG_VIEN, hanhDong = "Xác nhận hoàn thành ca thi")
     public String xacNhanHoanThanh(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         Optional<PhanCongCoiThi> pcOpt = phanCongCoiThiRepository.findById(id);
         if (pcOpt.isPresent()) {
@@ -89,6 +92,7 @@ public class GiangVienDashboardController {
     }
 
     @PostMapping("/that-bai/{id}")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_GIANG_VIEN, hanhDong = "Báo cáo thất bại ca thi")
     public String xacNhanThatBai(@PathVariable Long id, @RequestParam String lyDo, RedirectAttributes redirectAttributes) {
         Optional<PhanCongCoiThi> pcOpt = phanCongCoiThiRepository.findById(id);
         if (pcOpt.isPresent()) {
@@ -119,6 +123,7 @@ public class GiangVienDashboardController {
     }
 
     @PostMapping("/doi-mat-khau")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_GIANG_VIEN, hanhDong = "Đổi mật khẩu")
     public String doiMatKhauSubmit(@RequestParam("matKhauCu") String matKhauCu,
                                    @RequestParam("matKhauMoi") String matKhauMoi,
                                    @RequestParam("xacNhanMatKhau") String xacNhanMatKhau,

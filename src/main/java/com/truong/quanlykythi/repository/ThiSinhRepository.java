@@ -32,6 +32,7 @@ public interface ThiSinhRepository extends JpaRepository<ThiSinh, Long> {
     long countByCaThiId(Long caThiId);
 
     long countByCaThi_KyThiMonThi_KyThi_Id(Long kyThiId);
+    long countByCaThi_KyThiMonThi_KyThi_IdAndTrangThai(Long kyThiId, ThiSinh.TrangThaiThiSinh trangThai);
     List<ThiSinh> findByCaThiIdAndPhongThiIsNullOrderByHoTenAsc(Long caThiId);
 
     long countByCaThiIdAndPhongThiId(Long caThiId, Long phongThiId);

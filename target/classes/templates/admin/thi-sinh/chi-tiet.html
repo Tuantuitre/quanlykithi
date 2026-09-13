@@ -1,0 +1,100 @@
+﻿<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head><title>Chi tiết thí sinh</title></head>
+<body>
+<div layout:fragment="content">
+<div class="flex flex-col w-full gap-space-lg">
+
+    <!-- Breadcrumb banner -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+        <div class="flex flex-col gap-space-2xs">
+            <h1 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">Chi tiết thí sinh</h1>
+            <p class="font-body-md text-outline">Thông tin thí sinh và lịch sử dự thi các môn / kỳ thi</p>
+        </div>
+        <a th:href="@{/admin/thi-sinh}" class="flex items-center gap-2 bg-surface-container-high text-on-surface-variant px-space-md py-2 rounded-lg font-label-md font-semibold hover:bg-surface-container-highest transition-colors border border-outline-variant/30">
+            <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+            Quay lại danh sách
+        </a>
+    </div>
+
+    <!-- Thông tin thí sinh -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
+        <h2 class="font-title-lg text-title-lg font-bold text-on-surface mb-space-md flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary">badge</span>
+            Thông tin thí sinh
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-md">
+            <div>
+                <p class="text-label-sm text-outline">Mã sinh viên</p>
+                <p class="font-body-lg text-on-surface font-semibold" th:text="${thiSinh.maSv}"></p>
+            </div>
+            <div>
+                <p class="text-label-sm text-outline">Họ và tên</p>
+                <p class="font-body-lg text-on-surface font-semibold" th:text="${thiSinh.hoTen}"></p>
+            </div>
+            <div>
+                <p class="text-label-sm text-outline">Ngày sinh</p>
+                <p class="font-body-lg text-on-surface" th:text="${thiSinh.ngaySinh != null} ? ${#temporals.format(thiSinh.ngaySinh, 'dd/MM/yyyy')} : '—'"></p>
+            </div>
+            <div>
+                <p class="text-label-sm text-outline">Lớp</p>
+                <p class="font-body-lg text-on-surface" th:text="${thiSinh.lop} ?: '—'"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lịch sử dự thi -->
+    <div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+        <div class="p-space-lg border-b border-outline-variant/30">
+            <h2 class="font-title-lg text-title-lg font-bold text-on-surface flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">history</span>
+                Lịch sử dự thi (<span th:text="${#lists.size(lichSu)}"></span> lượt)
+            </h2>
+            <p class="font-body-md text-outline mt-1">Toàn bộ môn thi / kỳ thi mà thí sinh này đã đăng ký, kỳ hiện tại và các kỳ trước.</p>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead class="bg-surface-container">
+                    <tr>
+                        <th class="py-space-sm px-space-md w-16 text-center">STT</th>
+                        <th class="py-space-sm px-space-md">Kỳ thi</th>
+                        <th class="py-space-sm px-space-md">Môn thi</th>
+                        <th class="py-space-sm px-space-md">Ngày thi</th>
+                        <th class="py-space-sm px-space-md">Ca thi</th>
+                        <th class="py-space-sm px-space-md">Phòng thi</th>
+                        <th class="py-space-sm px-space-md">Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant/20">
+                    <tr th:if="${#lists.isEmpty(lichSu)}">
+                        <td colspan="7" class="py-space-lg text-center text-outline">Chưa có lịch sử dự thi.</td>
+                    </tr>
+                    <tr th:each="ls, stat : ${lichSu}"
+                        th:class="${dangXemId != null and ls.id == dangXemId} ? 'bg-primary-container/30' : ''"
+                        class="hover:bg-surface-container-low/50 transition-colors">
+                        <td class="py-space-sm px-space-md text-center" th:text="${stat.index + 1}"></td>
+                        <td class="py-space-sm px-space-md" th:text="${ls.caThi?.kyThiMonThi?.kyThi?.tenKyThi} ?: '—'"></td>
+                        <td class="py-space-sm px-space-md" th:text="${ls.caThi?.kyThiMonThi?.monThi?.tenMon} ?: '—'"></td>
+                        <td class="py-space-sm px-space-md" th:text="${ls.caThi?.kyThiMonThi?.ngayThi != null} ? ${#temporals.format(ls.caThi.kyThiMonThi.ngayThi, 'dd/MM/yyyy')} : '—'"></td>
+                        <td class="py-space-sm px-space-md" th:text="(${ls.caThi?.gioBatDau} ?: '?') + ' - ' + (${ls.caThi?.gioKetThuc} ?: '?')"></td>
+                        <td class="py-space-sm px-space-md" th:text="${ls.phongThi?.tenPhong} ?: 'Chưa xếp'"></td>
+                        <td class="py-space-sm px-space-md">
+                            <span th:text="${ls.trangThai}" class="px-2 py-0.5 rounded-full text-label-sm bg-surface-container-high"></span>
+                            <!-- Chỉ đúng 1 dòng — ca thi sắp tới/đang diễn ra gần nhất — được gắn nhãn
+                                 "Đang xem kỳ thi sắp tới". Nếu thí sinh không còn ca thi nào sắp tới
+                                 (dangXemId = null), KHÔNG dòng nào hiển thị nhãn trạng thái gì cả. -->
+                            <span th:if="${dangXemId != null and ls.id == dangXemId}"
+                                  class="ml-1 px-2 py-0.5 rounded-full text-label-sm bg-primary text-on-primary">Đang xem kỳ thi sắp tới</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</div>
+</body>
+</html>

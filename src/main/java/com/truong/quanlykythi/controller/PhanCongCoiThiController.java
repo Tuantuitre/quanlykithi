@@ -1,7 +1,9 @@
 package com.truong.quanlykythi.controller;
 
+import com.truong.quanlykythi.aop.GhiNhatKy;
 import com.truong.quanlykythi.entity.CaThi;
 import com.truong.quanlykythi.entity.CaThiPhongThi;
+import com.truong.quanlykythi.entity.NhatKyHeThong.LoaiNhatKy;
 import com.truong.quanlykythi.entity.PhanCongCoiThi;
 import com.truong.quanlykythi.entity.PhanCongCoiThi.VaiTroGiamThi;
 import com.truong.quanlykythi.repository.CaThiPhongThiRepository;
@@ -79,6 +81,7 @@ public class PhanCongCoiThiController {
     }
 
     @PostMapping("/ca-thi/{caThiId}/phan-cong")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Phân công giám thị")
     public String savePhanCong(@PathVariable Long caThiId,
                                @RequestParam Long phongThiId,
                                @RequestParam Long giangVienId,
@@ -94,6 +97,7 @@ public class PhanCongCoiThiController {
     }
 
     @PostMapping("/phan-cong/{id}/delete")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Gỡ phân công giám thị")
     public String deletePhanCong(@PathVariable Long id, @RequestParam Long caThiId, RedirectAttributes redirectAttributes) {
         try {
             phanCongCoiThiService.deletePhanCong(id);

@@ -5,6 +5,7 @@
       layout:decorate="~{layout/main}">
 <head>
     <title>Dashboard — Quản lý Kỳ thi</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 <div layout:fragment="content">
@@ -33,11 +34,11 @@
             </div>
             <!-- Quick Action Controls -->
             <div class="flex items-center flex-wrap gap-space-xs shrink-0">
-                <button class="flex items-center gap-1.5 px-space-sm py-2 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high font-label-md text-label-md font-semibold transition-all">
+                <a th:href="@{/admin/bao-cao}" class="flex items-center gap-1.5 px-space-sm py-2 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high font-label-md text-label-md font-semibold transition-all">
                     <span class="material-symbols-outlined text-[18px] text-primary">download</span>
                     Xuất file &amp; Báo cáo
-                </button>
-                <a href="javascript:alert('Tính năng Import & Xếp tự động được tích hợp bên trong từng Ca thi. Vui lòng vào Danh sách Kỳ thi -> Môn thi -> Ca thi để sử dụng.')" class="flex items-center gap-1.5 px-space-sm py-2 rounded-lg bg-secondary text-on-secondary hover:opacity-95 font-label-md text-label-md font-semibold shadow-sm transition-all">
+                </a>
+                <a th:href="@{/admin/thi-sinh}" class="flex items-center gap-1.5 px-space-sm py-2 rounded-lg bg-secondary text-on-secondary hover:opacity-95 font-label-md text-label-md font-semibold shadow-sm transition-all">
                     <span class="material-symbols-outlined text-[18px]">bolt</span>
                     Import &amp; Xếp tự động
                 </a>
@@ -152,6 +153,99 @@
             </div>
         </div>
 
+        <!-- BÁO CÁO THỐNG KÊ (xem theo từng học kỳ) -->
+        <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm border-b pb-2">
+                <div>
+                    <h2 class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight">Báo cáo thống kê</h2>
+                    <span class="font-body-sm text-body-sm text-outline">Trạng thái thí sinh, khối lượng giám thị và so sánh giữa các kỳ thi</span>
+                </div>
+                <div class="flex items-center gap-space-sm flex-wrap" th:if="${thongKe != null}">
+                    <label class="text-label-md font-medium text-on-surface-variant whitespace-nowrap">Học kỳ:</label>
+                    <select onchange="location.href = '/admin/dashboard?kyThiId=' + this.value"
+                            class="px-3 py-2 bg-surface-container-low border border-outline-variant/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm min-w-[220px]">
+                        <option th:each="kt : ${thongKe.danhSachKyThi}" th:value="${kt.id}" th:text="${kt.tenKyThi}" th:selected="${kt.id == thongKe.kyThiId}"></option>
+                    </select>
+                    <a th:href="@{'/admin/ky-thi/' + ${thongKe.kyThiId} + '/thong-ke'}" class="flex items-center gap-1 px-4 py-2 rounded-full border border-outline-variant text-on-surface-variant font-medium text-sm hover:bg-surface-container transition-colors whitespace-nowrap">
+                        Xem chi tiết đầy đủ
+                        <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                    </a>
+                </div>
+            </div>
+
+            <div th:if="${thongKe == null}" class="text-center py-space-xl text-on-surface-variant">
+                Chưa có kỳ thi nào để thống kê. <a th:href="@{/admin/ky-thi/tao-moi}" class="text-primary hover:underline">Tạo kỳ thi đầu tiên</a>.
+            </div>
+
+            <div th:if="${thongKe != null}" class="flex flex-col gap-space-md">
+                <!-- 2 biểu đồ tròn -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-space-md">
+                    <div class="bg-surface-container-low/40 rounded-xl p-space-md border border-outline-variant/20">
+                        <h3 class="font-label-md font-semibold text-on-surface mb-space-xs">Trạng thái thí sinh — <span th:text="${thongKe.tenKyThi}"></span></h3>
+                        <div style="height: 240px;" class="flex items-center justify-center">
+                            <canvas id="dashThiSinhChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-surface-container-low/40 rounded-xl p-space-md border border-outline-variant/20">
+                        <h3 class="font-label-md font-semibold text-on-surface mb-space-xs">Trạng thái ca thi — <span th:text="${thongKe.tenKyThi}"></span></h3>
+                        <div style="height: 240px;" class="flex items-center justify-center">
+                            <canvas id="dashCaThiChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Giám thị của kỳ đã chọn: biểu đồ + bảng -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-space-md">
+                    <div class="bg-surface-container-low/40 rounded-xl p-space-md border border-outline-variant/20">
+                        <h3 class="font-label-md font-semibold text-on-surface mb-space-xs">Giám thị theo khối lượng — <span th:text="${thongKe.tenKyThi}"></span></h3>
+                        <div style="height: 260px;">
+                            <canvas id="dashGiamThiChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-surface-container-low/40 rounded-xl p-space-md border border-outline-variant/20 overflow-hidden">
+                        <h3 class="font-label-md font-semibold text-on-surface mb-space-xs">Bảng chi tiết giám thị — <span th:text="${thongKe.tenKyThi}"></span></h3>
+                        <div class="overflow-y-auto" style="max-height: 260px;">
+                            <table class="w-full text-left border-collapse">
+                                <thead class="sticky top-0 bg-surface-container-lowest">
+                                    <tr class="border-b border-outline-variant/30">
+                                        <th class="py-space-xs px-space-sm font-label-sm text-on-surface-variant uppercase font-semibold">Mã GV</th>
+                                        <th class="py-space-xs px-space-sm font-label-sm text-on-surface-variant uppercase font-semibold">Tên giảng viên</th>
+                                        <th class="py-space-xs px-space-sm font-label-sm text-on-surface-variant uppercase font-semibold text-right">Số ca</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="gv : ${thongKe.giamThiThongKes}" class="border-b border-outline-variant/10">
+                                        <td class="py-space-xs px-space-sm text-on-surface" th:text="${gv.maGv}"></td>
+                                        <td class="py-space-xs px-space-sm text-on-surface" th:text="${gv.tenGv}"></td>
+                                        <td class="py-space-xs px-space-sm text-right font-semibold text-primary" th:text="${gv.soCaCoiThi}"></td>
+                                    </tr>
+                                    <tr th:if="${thongKe.giamThiThongKes.isEmpty()}">
+                                        <td colspan="3" class="text-center py-space-md text-on-surface-variant">Chưa có dữ liệu.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Toàn hệ thống -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-space-md">
+                    <div class="bg-surface-container-low/40 rounded-xl p-space-md border border-outline-variant/20">
+                        <h3 class="font-label-md font-semibold text-on-surface mb-space-xs">Tổng ca coi thi của giảng viên — toàn hệ thống</h3>
+                        <div style="height: 260px;">
+                            <canvas id="dashGiamThiToanHeThongChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-surface-container-low/40 rounded-xl p-space-md border border-outline-variant/20">
+                        <h3 class="font-label-md font-semibold text-on-surface mb-space-xs">So sánh quy mô thí sinh giữa các kỳ thi</h3>
+                        <div style="height: 260px;">
+                            <canvas id="dashSoSanhKyThiChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg">
             <!-- LEFT PANEL: KY THI GAN DAY (8 COLS) -->
             <div class="xl:col-span-8 flex flex-col gap-space-md">
@@ -252,6 +346,119 @@
             </div>
         </div>
     </div>
+
+    <script th:if="${thongKe != null}" th:inline="javascript">
+        /*<![CDATA[*/
+        const dashSoThiSinhBinhThuong = /*[[${thongKe.soThiSinhBinhThuong}]]*/ 0;
+        const dashSoThiSinhCamThi = /*[[${thongKe.soThiSinhCamThi}]]*/ 0;
+        const dashSoCaThiChuaHoanThanh = /*[[${thongKe.soCaThiChuaHoanThanh}]]*/ 0;
+        const dashSoCaThiDangCoiThi = /*[[${thongKe.soCaThiDangCoiThi}]]*/ 0;
+        const dashSoCaThiHoanThanh = /*[[${thongKe.soCaThiHoanThanh}]]*/ 0;
+        const dashListGiamThi = /*[[${thongKe.giamThiThongKes}]]*/ [];
+        const dashListGiamThiToanHeThong = /*[[${thongKe.giamThiToanHeThong}]]*/ [];
+        const dashListSoSanhKyThi = /*[[${thongKe.soSanhKyThi}]]*/ [];
+
+        const DASH_ANIM = { duration: 1200, easing: 'easeOutQuart' };
+
+        new Chart(document.getElementById('dashThiSinhChart').getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Bình thường', 'Cấm thi'],
+                datasets: [{
+                    data: [dashSoThiSinhBinhThuong, dashSoThiSinhCamThi],
+                    backgroundColor: ['#22c55e', '#ef4444'],
+                    borderWidth: 2, borderColor: '#ffffff', hoverOffset: 8
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, animation: DASH_ANIM, cutout: '65%', plugins: { legend: { position: 'bottom' } } }
+        });
+
+        new Chart(document.getElementById('dashCaThiChart').getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Chưa hoàn thành', 'Đang coi thi', 'Hoàn thành'],
+                datasets: [{
+                    data: [dashSoCaThiChuaHoanThanh, dashSoCaThiDangCoiThi, dashSoCaThiHoanThanh],
+                    backgroundColor: ['#f59e0b', '#3b82f6', '#22c55e'],
+                    borderWidth: 2, borderColor: '#ffffff', hoverOffset: 8
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, animation: DASH_ANIM, cutout: '65%', plugins: { legend: { position: 'bottom' } } }
+        });
+
+        if (dashListGiamThi && dashListGiamThi.length > 0) {
+            new Chart(document.getElementById('dashGiamThiChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: dashListGiamThi.map(item => item.tenGv),
+                    datasets: [{
+                        label: 'Số ca coi thi',
+                        data: dashListGiamThi.map(item => item.soCaCoiThi),
+                        backgroundColor: 'rgba(63, 81, 181, 0.7)', borderColor: 'rgba(63, 81, 181, 1)',
+                        borderWidth: 1, borderRadius: 6, maxBarThickness: 32
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    animation: { duration: 1200, easing: 'easeOutQuart', delay: (ctx) => ctx.dataIndex * 60 },
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 } } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        } else {
+            document.getElementById('dashGiamThiChart').closest('div').innerHTML =
+                '<p class="text-on-surface-variant text-center py-space-lg text-body-sm">Chưa có dữ liệu phân công giám thị.</p>';
+        }
+
+        if (dashListGiamThiToanHeThong && dashListGiamThiToanHeThong.length > 0) {
+            new Chart(document.getElementById('dashGiamThiToanHeThongChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: dashListGiamThiToanHeThong.map(item => item.tenGv),
+                    datasets: [{
+                        label: 'Tổng số ca coi thi (mọi kỳ thi)',
+                        data: dashListGiamThiToanHeThong.map(item => item.soCaCoiThi),
+                        backgroundColor: 'rgba(0, 106, 97, 0.75)', borderColor: 'rgba(0, 106, 97, 1)',
+                        borderWidth: 1, borderRadius: 6, maxBarThickness: 24
+                    }]
+                },
+                options: {
+                    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                    animation: { duration: 1200, easing: 'easeOutQuart', delay: (ctx) => ctx.dataIndex * 60 },
+                    scales: { x: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 } } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        } else {
+            document.getElementById('dashGiamThiToanHeThongChart').closest('div').innerHTML =
+                '<p class="text-on-surface-variant text-center py-space-lg text-body-sm">Chưa có dữ liệu phân công giám thị trong hệ thống.</p>';
+        }
+
+        if (dashListSoSanhKyThi && dashListSoSanhKyThi.length > 0) {
+            new Chart(document.getElementById('dashSoSanhKyThiChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: dashListSoSanhKyThi.map(item => item.tenKyThi),
+                    datasets: [{
+                        label: 'Tổng thí sinh',
+                        data: dashListSoSanhKyThi.map(item => item.tongThiSinh),
+                        backgroundColor: 'rgba(20, 184, 166, 0.75)', borderColor: 'rgba(20, 184, 166, 1)',
+                        borderWidth: 1, borderRadius: 6, maxBarThickness: 32
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    animation: { duration: 1200, easing: 'easeOutQuart', delay: (ctx) => ctx.dataIndex * 80 },
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 } } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        } else {
+            document.getElementById('dashSoSanhKyThiChart').closest('div').innerHTML =
+                '<p class="text-on-surface-variant text-center py-space-lg text-body-sm">Chưa có dữ liệu để so sánh.</p>';
+        }
+        /*]]>*/
+    </script>
 </div>
 </body>
 </html>

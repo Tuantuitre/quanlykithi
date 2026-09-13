@@ -1,7 +1,9 @@
 package com.truong.quanlykythi.controller;
 
+import com.truong.quanlykythi.aop.GhiNhatKy;
 import com.truong.quanlykythi.dto.KyThiDTO;
 import com.truong.quanlykythi.entity.KyThi;
+import com.truong.quanlykythi.entity.NhatKyHeThong.LoaiNhatKy;
 import com.truong.quanlykythi.service.KyThiService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -55,6 +57,7 @@ public class KyThiController {
     }
 
     @PostMapping
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Tạo/Cập nhật kỳ thi")
     public String createKyThi(@Valid @ModelAttribute("kyThi") KyThiDTO kyThiDTO,
                               BindingResult result,
                               RedirectAttributes redirectAttributes) {
@@ -91,6 +94,7 @@ public class KyThiController {
     }
 
     @GetMapping("/{id}/delete")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Xóa kỳ thi")
     public String deleteKyThi(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
             kyThiService.deleteById(id);

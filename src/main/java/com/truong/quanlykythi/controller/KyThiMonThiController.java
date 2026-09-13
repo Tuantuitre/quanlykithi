@@ -1,7 +1,9 @@
 package com.truong.quanlykythi.controller;
 
+import com.truong.quanlykythi.aop.GhiNhatKy;
 import com.truong.quanlykythi.dto.KyThiMonThiFormDTO;
 import com.truong.quanlykythi.entity.KyThi;
+import com.truong.quanlykythi.entity.NhatKyHeThong.LoaiNhatKy;
 import com.truong.quanlykythi.entity.KyThiMonThi;
 import com.truong.quanlykythi.entity.MonThi;
 import com.truong.quanlykythi.entity.CaThi;
@@ -63,6 +65,7 @@ public class KyThiMonThiController {
     }
 
     @PostMapping
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Thêm môn thi vào kỳ thi")
     public String addMonThi(@PathVariable Long kyThiId,
                             @Valid @ModelAttribute("formDTO") KyThiMonThiFormDTO formDTO,
                             BindingResult result,
@@ -83,6 +86,7 @@ public class KyThiMonThiController {
     }
 
     @PostMapping("/{ktmtId}/xoa")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Xóa môn thi khỏi kỳ thi")
     public String deleteMonThi(@PathVariable Long kyThiId,
                                @PathVariable Long ktmtId,
                                RedirectAttributes redirectAttributes) {

@@ -20,10 +20,17 @@ public class SecurityConfig {
 
     private final NguoiDungRepository nguoiDungRepository;
     private final CustomAuthenticationSuccessHandler successHandler;
+    private final CustomAuthenticationFailureHandler failureHandler;
+    private final CustomLogoutSuccessHandler logoutSuccessHandler;
 
-    public SecurityConfig(NguoiDungRepository nguoiDungRepository, CustomAuthenticationSuccessHandler successHandler) {
+    public SecurityConfig(NguoiDungRepository nguoiDungRepository,
+                           CustomAuthenticationSuccessHandler successHandler,
+                           CustomAuthenticationFailureHandler failureHandler,
+                           CustomLogoutSuccessHandler logoutSuccessHandler) {
         this.nguoiDungRepository = nguoiDungRepository;
         this.successHandler = successHandler;
+        this.failureHandler = failureHandler;
+        this.logoutSuccessHandler = logoutSuccessHandler;
     }
 
     @Bean
@@ -64,12 +71,12 @@ public class SecurityConfig {
                 .usernameParameter("email")
                 .passwordParameter("matKhau")
                 .successHandler(successHandler)
-                .failureUrl("/login?error=true")
+                .failureHandler(failureHandler)
                 .permitAll()
             )
             .logout(logout -> logout
                 .logoutRequestMatcher(new AntPathRequestMatcher("/logout"))
-                .logoutSuccessUrl("/login?logout=true")
+                .logoutSuccessHandler(logoutSuccessHandler)
                 .permitAll()
             );
             

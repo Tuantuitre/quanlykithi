@@ -1,9 +1,11 @@
 package com.truong.quanlykythi.controller;
 
+import com.truong.quanlykythi.aop.GhiNhatKy;
 import com.truong.quanlykythi.dto.ImportResultDTO;
 import com.truong.quanlykythi.dto.PreviewImportResponseDTO;
 import com.truong.quanlykythi.dto.ThiSinhImportDTO;
 import com.truong.quanlykythi.entity.CaThi;
+import com.truong.quanlykythi.entity.NhatKyHeThong.LoaiNhatKy;
 import com.truong.quanlykythi.service.CaThiService;
 import com.truong.quanlykythi.service.ExcelImportService;
 import com.truong.quanlykythi.service.ImportExamOrchestratorService;
@@ -152,6 +154,7 @@ public class ImportExcelController {
 
     // 4. Submit từ trang preview -> Chạy Orchestrator
     @PostMapping("/admin/ca-thi/{id}/import/xac-nhan")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Import danh sách thí sinh từ Excel")
     public String confirmImport(@PathVariable Long id, HttpSession session, RedirectAttributes redirectAttributes) {
         PreviewImportResponseDTO previewData = (PreviewImportResponseDTO) session.getAttribute("import_preview_" + id);
         if (previewData == null || previewData.getDanhSachHopLe().isEmpty()) {

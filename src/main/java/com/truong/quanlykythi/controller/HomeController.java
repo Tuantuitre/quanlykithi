@@ -1,5 +1,6 @@
 package com.truong.quanlykythi.controller;
 
+import com.truong.quanlykythi.dto.ThongKeKyThiDTO;
 import com.truong.quanlykythi.entity.KyThi;
 import com.truong.quanlykythi.repository.KyThiRepository;
 import com.truong.quanlykythi.repository.CaThiRepository;
@@ -7,13 +8,16 @@ import com.truong.quanlykythi.repository.ThiSinhRepository;
 import com.truong.quanlykythi.repository.PhongThiRepository;
 import com.truong.quanlykythi.repository.GiangVienRepository;
 import com.truong.quanlykythi.repository.PhanCongCoiThiRepository;
+import com.truong.quanlykythi.service.ThongKeService;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Controller
@@ -25,19 +29,22 @@ public class HomeController {
     private final PhongThiRepository phongThiRepository;
     private final GiangVienRepository giangVienRepository;
     private final PhanCongCoiThiRepository phanCongCoiThiRepository;
+    private final ThongKeService thongKeService;
 
     public HomeController(KyThiRepository kyThiRepository, 
                           CaThiRepository caThiRepository,
                           ThiSinhRepository thiSinhRepository,
                           PhongThiRepository phongThiRepository,
                           GiangVienRepository giangVienRepository,
-                          PhanCongCoiThiRepository phanCongCoiThiRepository) {
+                          PhanCongCoiThiRepository phanCongCoiThiRepository,
+                          ThongKeService thongKeService) {
         this.kyThiRepository = kyThiRepository;
         this.caThiRepository = caThiRepository;
         this.thiSinhRepository = thiSinhRepository;
         this.phongThiRepository = phongThiRepository;
         this.giangVienRepository = giangVienRepository;
         this.phanCongCoiThiRepository = phanCongCoiThiRepository;
+        this.thongKeService = thongKeService;
     }
 
     @GetMapping({"/", "/admin"})
@@ -55,7 +62,7 @@ public class HomeController {
     }
 
     @GetMapping("/admin/dashboard")
-    public String adminDashboard(Model model) {
+    public String adminDashboard(@RequestParam(required = false) Long kyThiId, Model model) {
         long tongSoKyThi = kyThiRepository.count();
         // Đếm theo trạng thái THỰC TẾ (KyThi.getTrangThaiThucTe(), tính theo ngày
         // bắt đầu/kết thúc), KHÔNG dùng countByTrangThai() đếm thẳng cột trangThai
@@ -89,6 +96,19 @@ public class HomeController {
         model.addAttribute("tongPhongThi", tongPhongThi);
         model.addAttribute("tongGiangVien", tongGiangVien);
         model.addAttribute("tongPhanCong", tongPhanCong);
+
+        // ---- Báo cáo thống kê ngay trên Dashboard ----
+        // Kỳ thi được chọn qua bộ lọc trên Dashboard; nếu chưa chọn thì mặc định
+        // lấy kỳ thi được tạo gần đây nhất.
+        Optional<KyThi> kyThiChon = (kyThiId != null)
+                ? kyThiRepository.findById(kyThiId)
+                : kyThiRepository.findFirstByOrderByCreatedAtDesc();
+
+        if (kyThiChon.isPresent()) {
+            ThongKeKyThiDTO thongKe = thongKeService.xayDungThongKe(kyThiChon.get());
+            model.addAttribute("thongKe", thongKe);
+            model.addAttribute("kyThiDangChon", kyThiChon.get());
+        }
         
         return "admin/dashboard";
     }

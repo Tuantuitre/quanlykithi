@@ -14,6 +14,8 @@ public interface KyThiRepository extends JpaRepository<KyThi, Long> {
     long countByTrangThai(KyThi.TrangThai trangThai);
 
     List<KyThi> findTop5ByOrderByCreatedAtDesc();
+
+    java.util.Optional<KyThi> findFirstByOrderByCreatedAtDesc();
     
     Page<KyThi> findByTenKyThiContainingIgnoreCase(String tenKyThi, Pageable pageable);
 }

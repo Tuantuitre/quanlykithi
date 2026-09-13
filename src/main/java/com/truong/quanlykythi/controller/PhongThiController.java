@@ -1,6 +1,8 @@
 package com.truong.quanlykythi.controller;
 
+import com.truong.quanlykythi.aop.GhiNhatKy;
 import com.truong.quanlykythi.dto.PhongThiDTO;
+import com.truong.quanlykythi.entity.NhatKyHeThong.LoaiNhatKy;
 import com.truong.quanlykythi.entity.PhongThi;
 import com.truong.quanlykythi.service.PhongThiService;
 import jakarta.validation.Valid;
@@ -44,6 +46,7 @@ public class PhongThiController {
     }
 
     @PostMapping
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Tạo phòng thi")
     public String createPhongThi(@Valid @ModelAttribute("phongThiDTO") PhongThiDTO dto,
                                  BindingResult result,
                                  RedirectAttributes redirectAttributes) {
@@ -63,6 +66,7 @@ public class PhongThiController {
     }
 
     @PutMapping("/{id}")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Cập nhật phòng thi")
     public String updatePhongThi(@PathVariable Long id,
                                  @Valid @ModelAttribute("phongThiDTO") PhongThiDTO dto,
                                  BindingResult result,
@@ -85,6 +89,7 @@ public class PhongThiController {
     }
 
     @PostMapping("/{id}/xoa")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Xóa phòng thi")
     public String deletePhongThi(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
             phongThiService.delete(id);

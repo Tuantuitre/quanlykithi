@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title>Lịch thi tổng thể</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="flex flex-col w-full gap-space-lg">
+
+        <!-- Header & Breadcrumb -->
+        <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+            <div class="flex flex-col gap-space-2xs">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-outline font-label-md">Tổng quan</span>
+                    <span class="text-outline">/</span>
+                    <span class="font-label-md font-semibold text-on-surface">Lịch thi tổng thể</span>
+                </div>
+                <h1 class="font-display-sm text-display-sm font-semibold text-on-surface">
+                    Lịch thi tổng thể
+                </h1>
+                <p class="text-on-surface-variant font-body-md mt-1">Xem chi tiết học kỳ, phòng, giảng viên và thời gian thi.</p>
+            </div>
+        </div>
+
+        <!-- Bảng danh sách Lịch thi -->
+        <div class="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/30 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-surface-container-low text-on-surface border-b border-outline-variant/30">
+                            <th class="p-space-sm font-label-md font-semibold whitespace-nowrap">Kỳ thi / Học kỳ</th>
+                            <th class="p-space-sm font-label-md font-semibold whitespace-nowrap">Môn thi</th>
+                            <th class="p-space-sm font-label-md font-semibold whitespace-nowrap">Phòng thi</th>
+                            <th class="p-space-sm font-label-md font-semibold whitespace-nowrap">Giảng viên coi thi</th>
+                            <th class="p-space-sm font-label-md font-semibold whitespace-nowrap">Thời gian</th>
+                            <th class="p-space-sm font-label-md font-semibold whitespace-nowrap">Trạng thái (GV)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-body-md text-on-surface divide-y divide-outline-variant/30">
+                        <tr th:each="lt : ${lichThi}" class="hover:bg-surface-container-lowest transition-colors">
+                            <td class="p-space-sm" th:text="${lt.caThi.kyThiMonThi.kyThi.tenKyThi}"></td>
+                            <td class="p-space-sm" th:text="${lt.caThi.kyThiMonThi.monThi.tenMon}"></td>
+                            <td class="p-space-sm">
+                                <span class="inline-flex px-2 py-1 bg-surface-container rounded font-medium" th:text="${lt.phongThi.tenPhong}"></span>
+                            </td>
+                            <td class="p-space-sm font-medium" th:text="${lt.giangVien.hoTen} + ' (' + ${lt.giangVien.maGv} + ')'"></td>
+                            <td class="p-space-sm">
+                                <div class="flex flex-col gap-1">
+                                    <span class="inline-flex items-center gap-1 text-on-surface-variant text-sm"><span class="material-symbols-outlined text-[16px]">calendar_today</span> <span th:text="${#temporals.format(lt.caThi.kyThiMonThi.ngayThi, 'dd/MM/yyyy')}"></span></span>
+                                    <span class="inline-flex items-center gap-1 text-on-surface-variant text-sm"><span class="material-symbols-outlined text-[16px]">schedule</span> <span th:text="${#temporals.format(lt.caThi.gioBatDau, 'HH:mm')} + ' - ' + ${#temporals.format(lt.caThi.gioKetThuc, 'HH:mm')}"></span></span>
+                                </div>
+                            </td>
+                            <td class="p-space-sm">
+                                <span th:if="${lt.trangThai.name() == 'CHUA_XAC_NHAN'}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-medium"><span class="material-symbols-outlined text-[14px]">schedule</span> Chưa XN</span>
+                                <span th:if="${lt.trangThai.name() == 'DA_HOAN_THANH'}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm font-medium"><span class="material-symbols-outlined text-[14px]">check_circle</span> Đã Hoàn Thành</span>
+                                <span th:if="${lt.trangThai.name() == 'THAT_BAI'}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-medium"><span class="material-symbols-outlined text-[14px]">cancel</span> Thất bại</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${lichThi.isEmpty()}">
+                            <td colspan="6" class="p-space-xl text-center text-on-surface-variant">Chưa có dữ liệu lịch thi nào.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

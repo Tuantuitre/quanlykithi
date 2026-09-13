@@ -1,10 +1,12 @@
 package com.truong.quanlykythi.controller;
 
+import com.truong.quanlykythi.aop.GhiNhatKy;
 import com.truong.quanlykythi.dto.ThiSinhDTO;
 import com.truong.quanlykythi.dto.ThiSinhManualAddDTO;
 import com.truong.quanlykythi.entity.CaThi;
 import com.truong.quanlykythi.entity.CaThiPhongThi;
 import com.truong.quanlykythi.entity.KyThi;
+import com.truong.quanlykythi.entity.NhatKyHeThong.LoaiNhatKy;
 import com.truong.quanlykythi.entity.ThiSinh;
 import com.truong.quanlykythi.service.CaThiService;
 import com.truong.quanlykythi.service.KyThiService;
@@ -85,6 +87,7 @@ public class ThiSinhController {
     // POST /admin/ca-thi/{caThiId}/thi-sinh — thêm thí sinh
     // =====================================================================
     @PostMapping("/admin/ca-thi/{caThiId}/thi-sinh")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Thêm thí sinh")
     public String themThiSinh(@PathVariable Long caThiId,
                               @Valid @ModelAttribute("formDTO") ThiSinhDTO formDTO,
                               BindingResult result,
@@ -107,6 +110,7 @@ public class ThiSinhController {
     // POST /admin/thi-sinh/{id}/sua — cập nhật thí sinh (dùng POST hidden PUT)
     // =====================================================================
     @PostMapping("/admin/thi-sinh/{id}/sua")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Sửa thí sinh")
     public String suaThiSinh(@PathVariable Long id,
                              @Valid @ModelAttribute("editDTO") ThiSinhDTO editDTO,
                              BindingResult result,
@@ -130,6 +134,7 @@ public class ThiSinhController {
     // POST /admin/thi-sinh/{id}/xoa — xoá thí sinh
     // =====================================================================
     @PostMapping("/admin/thi-sinh/{id}/xoa")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Xóa thí sinh")
     public String xoaThiSinh(@PathVariable Long id,
                              @RequestParam Long caThiId,
                              RedirectAttributes redirectAttributes) {
@@ -168,6 +173,7 @@ public class ThiSinhController {
     // POST /admin/thi-sinh/auto-assign - Tự động xếp phòng (bắt buộc chọn kỳ thi)
     // =====================================================================
     @PostMapping("/admin/thi-sinh/auto-assign")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Tự động xếp phòng thí sinh")
     public String autoAssign(@RequestParam(required = false) Long kyThiId, RedirectAttributes redirectAttributes) {
         try {
             int count = thiSinhService.autoAssignRooms(kyThiId);
@@ -182,6 +188,7 @@ public class ThiSinhController {
     // POST /admin/thi-sinh/them-thu-cong - Thêm sinh viên thủ công (nhiều môn thi)
     // =====================================================================
     @PostMapping("/admin/thi-sinh/them-thu-cong")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Thêm thí sinh thủ công nhiều môn")
     public String themThuCong(@Valid @ModelAttribute("manualAddDTO") ThiSinhManualAddDTO dto,
                               BindingResult result,
                               RedirectAttributes redirectAttributes) {

@@ -1,0 +1,185 @@
+﻿<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/main}">
+<head>
+    <title>Chi tiết Lịch thi tổng thể</title>
+</head>
+<body>
+<div id="content" layout:fragment="content">
+    <div class="mb-space-lg flex justify-between items-end">
+        <div>
+            <div class="flex items-center gap-space-xs text-on-surface-variant mb-space-xs">
+                <a th:href="@{/admin/lich-thi-tong-the}" class="font-label-md text-label-md uppercase tracking-wider hover:text-primary transition-colors">LỊCH THI TỔNG THỂ</a>
+                <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+                <span class="font-label-md text-label-md uppercase tracking-wider">CHI TIẾT KỲ THI</span>
+            </div>
+            <h1 class="font-display-sm text-display-sm text-on-surface" th:text="${kyThi.tenKyThi}">Tên Kỳ Thi</h1>
+        </div>
+        
+        <div class="flex gap-space-sm">
+            <button onclick="exportExcel()" class="flex items-center gap-space-xs px-space-md py-space-sm bg-surface rounded-lg border border-outline text-on-surface hover:bg-surface-container transition-colors">
+                <span class="material-symbols-outlined">table_view</span>
+                <span class="font-label-md">Xuất Excel</span>
+            </button>
+            <button onclick="exportPDF()" class="flex items-center gap-space-xs px-space-md py-space-sm bg-primary rounded-lg text-on-primary hover:bg-primary/90 transition-colors">
+                <span class="material-symbols-outlined">picture_as_pdf</span>
+                <span class="font-label-md">Xuất PDF</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="export-container">
+        <!-- Thông tin chung -->
+        <div class="bg-surface rounded-xl border border-outline p-space-lg mb-space-lg">
+            <h2 class="font-title-md text-title-md text-on-surface mb-space-md border-b border-outline pb-space-xs">Thông tin chung</h2>
+            <div class="grid grid-cols-2 gap-space-lg">
+                <div>
+                    <p class="text-on-surface-variant font-label-md mb-1">Thời gian tổ chức:</p>
+                    <p class="font-body-md text-on-surface">
+                        <span th:text="${#temporals.format(kyThi.ngayBatDau, 'dd/MM/yyyy')}"></span> - 
+                        <span th:text="${#temporals.format(kyThi.ngayKetThuc, 'dd/MM/yyyy')}"></span>
+                    </p>
+                </div>
+                <div>
+                    <p class="text-on-surface-variant font-label-md mb-1">Trạng thái:</p>
+                    <span th:if="${kyThi.trangThaiThucTe.name() == 'NHAP'}" class="px-space-sm py-space-xs rounded-full bg-surface-container text-on-surface text-label-sm inline-block">Nháp</span>
+                    <span th:if="${kyThi.trangThaiThucTe.name() == 'DANG_TO_CHUC'}" class="px-space-sm py-space-xs rounded-full bg-primary/10 text-primary text-label-sm inline-block">Đang tổ chức</span>
+                    <span th:if="${kyThi.trangThaiThucTe.name() == 'DA_KET_THUC'}" class="px-space-sm py-space-xs rounded-full bg-secondary/10 text-secondary text-label-sm inline-block">Đã kết thúc</span>
+                    <span th:if="${kyThi.trangThaiThucTe.name() == 'DA_HUY'}" class="px-space-sm py-space-xs rounded-full bg-error/10 text-error text-label-sm inline-block">Đã hủy</span>
+                </div>
+                <div class="col-span-2" th:if="${kyThi.moTa != null && !kyThi.moTa.isEmpty()}">
+                    <p class="text-on-surface-variant font-label-md mb-1">Mô tả:</p>
+                    <p class="font-body-md text-on-surface" th:text="${kyThi.moTa}"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Danh sách ca thi -->
+        <h2 class="font-title-md text-title-md text-on-surface mb-space-md">Chi tiết các Ca thi</h2>
+        
+        <div th:if="${#lists.isEmpty(caThiList)}" class="bg-surface rounded-xl border border-outline p-space-xl text-center">
+            <span class="material-symbols-outlined text-[48px] text-on-surface-variant mb-space-sm">event_busy</span>
+            <p class="font-body-lg text-on-surface-variant">Chưa có ca thi nào được tạo cho kỳ thi này.</p>
+        </div>
+
+        <div th:each="caThi : ${caThiList}" class="bg-surface rounded-xl border border-outline mb-space-md overflow-hidden">
+            <!-- Header Ca thi -->
+            <div class="bg-surface-container-low p-space-md border-b border-outline flex justify-between items-center cursor-pointer" th:onclick="'toggleAccordion(\'cathi-' + ${caThi.id} + '\')'">
+                <div>
+                    <h3 class="font-title-sm text-title-sm text-on-surface mb-1">
+                        <span th:text="${caThi.kyThiMonThi?.monThi?.tenMon} ?: 'Chưa rõ môn thi'">Môn thi</span> - 
+                        <span th:text="${caThi.kyThiMonThi?.ngayThi != null} ? ${#temporals.format(caThi.kyThiMonThi.ngayThi, 'dd/MM/yyyy')} : '—'">Ngày thi</span>
+                    </h3>
+                    <p class="text-label-md text-on-surface-variant">
+                        <span class="material-symbols-outlined text-[16px] align-middle mr-1">schedule</span>
+                        <span th:text="${caThi.gioBatDau}">07:00</span> - <span th:text="${caThi.gioKetThuc}">09:00</span>
+                    </p>
+                </div>
+                <span class="material-symbols-outlined text-on-surface-variant transition-transform duration-300" th:id="'icon-cathi-' + ${caThi.id}">expand_more</span>
+            </div>
+
+            <!-- Body Ca thi -->
+            <div th:id="'cathi-' + ${caThi.id}" class="hidden">
+                <div class="p-space-md border-b border-outline">
+                    <h4 class="font-label-lg text-primary mb-space-sm">1. Phòng thi</h4>
+                    <div th:if="${#lists.isEmpty(phongThiMap.get(caThi.id))}" class="text-on-surface-variant italic text-body-sm">Chưa xếp phòng thi cho ca thi này.</div>
+                    <ul th:unless="${#lists.isEmpty(phongThiMap.get(caThi.id))}" class="list-disc list-inside text-body-md text-on-surface">
+                        <li th:each="ctpt : ${phongThiMap.get(caThi.id)}">
+                            <span class="font-medium" th:text="${ctpt.phongThi?.tenPhong} ?: '—'"></span> -
+                            Sức chứa: <span th:text="${ctpt.phongThi?.sucChua} ?: '—'"></span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="p-space-md border-b border-outline">
+                    <h4 class="font-label-lg text-primary mb-space-sm">2. Giảng viên phân công</h4>
+                    <div th:if="${#lists.isEmpty(caThi.danhSachPhanCong)}" class="text-on-surface-variant italic text-body-sm">Chưa phân công giảng viên coi thi.</div>
+                    <ul th:unless="${#lists.isEmpty(caThi.danhSachPhanCong)}" class="list-disc list-inside text-body-md text-on-surface">
+                        <li th:each="pc : ${caThi.danhSachPhanCong}">
+                            <span class="font-medium" th:text="${pc.giangVien?.hoTen} ?: '—'"></span> (<span th:text="${pc.giangVien?.maGv} ?: '—'"></span>) - 
+                            Vai trò: <span th:text="${pc.vaiTro?.name()} ?: '—'"></span> - 
+                            Phòng: <span th:text="${pc.phongThi?.tenPhong} ?: '—'"></span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="p-space-md">
+                    <h4 class="font-label-lg text-primary mb-space-sm">3. Danh sách thí sinh dự thi</h4>
+                    <div th:if="${#lists.isEmpty(thiSinhMap.get(caThi.id))}" class="text-on-surface-variant italic text-body-sm">Chưa có thí sinh trong ca thi này.</div>
+                    
+                    <div th:unless="${#lists.isEmpty(thiSinhMap.get(caThi.id))}" class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-body-sm">
+                            <thead>
+                                <tr class="bg-surface-container-lowest border-b border-outline">
+                                    <th class="py-space-xs px-space-sm font-label-md text-on-surface-variant">Mã SV</th>
+                                    <th class="py-space-xs px-space-sm font-label-md text-on-surface-variant">Họ và tên</th>
+                                    <th class="py-space-xs px-space-sm font-label-md text-on-surface-variant">Lớp</th>
+                                    <th class="py-space-xs px-space-sm font-label-md text-on-surface-variant">Phòng thi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="ts : ${thiSinhMap.get(caThi.id)}" class="border-b border-outline last:border-0 hover:bg-surface-container transition-colors">
+                                    <td class="py-space-xs px-space-sm text-on-surface font-medium" th:text="${ts.maSv}"></td>
+                                    <td class="py-space-xs px-space-sm text-on-surface" th:text="${ts.hoTen}"></td>
+                                    <td class="py-space-xs px-space-sm text-on-surface" th:text="${ts.lop}"></td>
+                                    <td class="py-space-xs px-space-sm text-on-surface" th:text="${ts.phongThi != null ? ts.phongThi.tenPhong : 'Chưa xếp phòng'}"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Include thư viện xuất file -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        function toggleAccordion(id) {
+            const el = document.getElementById(id);
+            const icon = document.getElementById('icon-' + id);
+            if (el.classList.contains('hidden')) {
+                el.classList.remove('hidden');
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                el.classList.add('hidden');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        function exportPDF() {
+            // Mở rộng tất cả accordion trước khi xuất PDF để thấy hết nội dung
+            document.querySelectorAll('[id^="cathi-"]').forEach(el => el.classList.remove('hidden'));
+            const element = document.getElementById('export-container');
+            const opt = {
+                margin:       10,
+                filename:     'Lich-thi-tong-the.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2 },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(element).save().then(() => {
+                // Thu gọn lại sau khi xuất xong
+                document.querySelectorAll('[id^="cathi-"]').forEach(el => el.classList.add('hidden'));
+            });
+        }
+        
+        function exportExcel() {
+            // Đơn giản hóa xuất ra excel bằng cách parse table từ HTML
+            // Lấy tất cả các table danh sách thí sinh
+            let tables = document.querySelectorAll('table');
+            if(tables.length === 0) {
+                alert("Không có dữ liệu để xuất");
+                return;
+            }
+            
+            let wb = XLSX.utils.book_new();
+            tables.forEach((table, index) => {
+                let ws = XLSX.utils.table_to_sheet(table);
+                XLSX.utils.book_append_sheet(wb, ws, "CaThi_" + (index+1));
+            });
+            XLSX.writeFile(wb, "DanhSachThiSinh.xlsx");
+        }
+    </script>
+</div>
+</body>
+</html>

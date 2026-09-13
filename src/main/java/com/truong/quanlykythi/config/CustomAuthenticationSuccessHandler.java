@@ -1,5 +1,6 @@
 package com.truong.quanlykythi.config;
 
+import com.truong.quanlykythi.service.NhatKyHeThongService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -14,10 +15,19 @@ import java.util.Collection;
 @Component
 public class CustomAuthenticationSuccessHandler implements AuthenticationSuccessHandler {
 
+    private final NhatKyHeThongService nhatKyHeThongService;
+
+    public CustomAuthenticationSuccessHandler(NhatKyHeThongService nhatKyHeThongService) {
+        this.nhatKyHeThongService = nhatKyHeThongService;
+    }
+
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
                                         Authentication authentication) throws IOException, ServletException {
-        
+
+        // Ghi nhật ký hệ thống: đăng nhập thành công — đầy đủ tài khoản + thời điểm (ngày giờ năm).
+        nhatKyHeThongService.ghiDangNhap(authentication.getName(), true, null);
+
         Collection<? extends GrantedAuthority> authorities = authentication.getAuthorities();
         for (GrantedAuthority authority : authorities) {
             if (authority.getAuthority().equals("ROLE_ADMIN")) {

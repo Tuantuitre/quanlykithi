@@ -111,11 +111,10 @@
                     <span class="font-label-sm text-label-sm uppercase text-outline tracking-wider font-semibold">Xử lý nghiệp vụ</span>
                 </div>
                 
-                <a href="javascript:alert('Tính năng Import Excel được tích hợp vào từng Ca thi. Vui lòng vào Danh sách Kỳ thi -> Môn thi -> Ca thi để sử dụng.')" class="flex items-center justify-between px-space-sm py-space-xs rounded-lg transition-colors"
-                   th:classappend="${currentUri.startsWith('/admin/import')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
+                <a th:href="@{/admin/nhat-ky-he-thong}" th:classappend="${currentUri.startsWith('/admin/nhat-ky-he-thong')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'" class="flex items-center justify-between px-space-sm py-space-xs rounded-lg transition-colors">
                     <div class="flex items-center gap-space-xs">
-                        <span class="material-symbols-outlined text-[20px]">upload_file</span>
-                        <span class="font-label-md text-label-md">Import &amp; Xếp phòng</span>
+                        <span class="material-symbols-outlined text-[20px]">manage_history</span>
+                        <span class="font-label-md text-label-md">Quản lý hệ thống</span>
                     </div>
                     <span class="font-label-sm text-label-sm bg-secondary-container text-on-secondary-container px-space-xs py-0.5 rounded-full font-bold">Mới</span>
                 </a>

@@ -1,6 +1,8 @@
 package com.truong.quanlykythi.controller;
 
+import com.truong.quanlykythi.aop.GhiNhatKy;
 import com.truong.quanlykythi.entity.NguoiDung;
+import com.truong.quanlykythi.entity.NhatKyHeThong.LoaiNhatKy;
 import com.truong.quanlykythi.exception.BusinessException;
 import com.truong.quanlykythi.repository.NguoiDungRepository;
 import org.springframework.security.core.Authentication;
@@ -32,6 +34,7 @@ public class TaiKhoanController {
     }
 
     @PostMapping("/doi-mat-khau")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Đổi mật khẩu quản trị viên")
     public String doiMatKhauSubmit(@RequestParam("matKhauCu") String matKhauCu,
                                    @RequestParam("matKhauMoi") String matKhauMoi,
                                    @RequestParam("xacNhanMatKhau") String xacNhanMatKhau,
