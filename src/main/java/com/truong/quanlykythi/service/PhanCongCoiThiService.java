@@ -48,6 +48,10 @@ public class PhanCongCoiThiService {
     @Transactional
     public void savePhanCong(Long caThiId, Long phongThiId, Long giangVienId, VaiTroGiamThi vaiTro) {
         CaThi caThi = caThiRepository.findById(caThiId).orElseThrow();
+        if (caThi.isDaKetThucTheoThoiGian()) {
+            throw new com.truong.quanlykythi.exception.BusinessException(
+                    "Không thể phân công giảng viên vì ca thi này đã ở trạng thái Hoàn thành.");
+        }
         PhongThi phongThi = phongThiRepository.findById(phongThiId).orElseThrow();
         GiangVien giangVien = giangVienRepository.findById(giangVienId).orElseThrow();
         
@@ -74,6 +78,10 @@ public class PhanCongCoiThiService {
             GiangVien giangVien = pc.getGiangVien();
             CaThi caThi = pc.getCaThi();
             PhongThi phongThi = pc.getPhongThi();
+            if (caThi.isDaKetThucTheoThoiGian()) {
+                throw new com.truong.quanlykythi.exception.BusinessException(
+                        "Không thể gỡ phân công giảng viên vì ca thi này đã ở trạng thái Hoàn thành.");
+            }
             
             if (giangVien.getNguoiDung() != null) {
                 String tieuDe = "Hủy phân công coi thi";

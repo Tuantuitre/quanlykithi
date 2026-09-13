@@ -118,9 +118,9 @@
                         <td class="py-space-sm px-space-sm text-right">
                             <div class="flex items-center justify-end gap-1">
                                 <!-- Nút chốt ca thi -->
-                                <form th:if="${ct.trangThai == null or ct.trangThai?.name() == 'CHUA_HOAN_THANH'}"
+                                <form th:if="${ct.trangThaiHienTai.name() == 'CHUA_HOAN_THANH'}"
                                       th:action="@{'/admin/ca-thi/' + ${ct.id} + '/chot'}" method="post"
-                                      onsubmit="return confirm('Chốt hoàn thành ca thi này? Sau khi chốt không thể xoá ca thi.')">
+                                      onsubmit="return confirm('Chốt hoàn thành ca thi này? Sau khi chốt không thể sửa/xoá ca thi.')">
                                     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                                     <input type="hidden" name="kyThiMonThiId" th:value="${kyThiMonThi.id}"/>
                                     <button type="submit" 
@@ -132,7 +132,7 @@
                                     </button>
                                 </form>
                                 <!-- Nút xoá (chỉ khi chưa hoàn thành) -->
-                                <form th:if="${ct.trangThai == null or ct.trangThai?.name() == 'CHUA_HOAN_THANH'}"
+                                <form th:if="${ct.trangThaiHienTai.name() == 'CHUA_HOAN_THANH'}"
                                       th:action="@{'/admin/ca-thi/' + ${ct.id} + '/xoa'}" method="post"
                                       onsubmit="return confirm('Xác nhận xoá ca thi này?')">
                                     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
@@ -141,6 +141,12 @@
                                         <span class="material-symbols-outlined text-[18px]">delete</span>
                                     </button>
                                 </form>
+                                <!-- Đã hoàn thành / đang diễn ra: khoá thao tác chốt/xoá -->
+                                <span th:if="${ct.trangThaiHienTai.name() != 'CHUA_HOAN_THANH'}"
+                                      class="p-1 text-outline/40 inline-flex items-center gap-1"
+                                      th:title="${ct.trangThaiHienTai.name() == 'HOAN_THANH' ? 'Ca thi đã hoàn thành, không thể sửa/xoá' : 'Ca thi đang diễn ra, không thể sửa/xoá'}">
+                                    <span class="material-symbols-outlined text-[18px]">lock</span>
+                                </span>
                             </div>
                         </td>
                     </tr>

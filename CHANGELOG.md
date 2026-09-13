@@ -295,3 +295,16 @@ mục thật đầu tiên:
 ### Fixed
 - Lỗi phát hiện & đã sửa trong quá trình implement/verify.
 -->
+
+## Fix: Khoá chỉnh sửa sau khi Hoàn thành (2026-09-13)
+
+1. **Phân công giảng viên** (`/admin/phan-cong/all`):
+   - Sửa lỗi trạng thái luôn hiển thị cứng "Chờ phân công" cho mọi ca thi.
+   - Trạng thái nay được tính đúng theo dữ liệu thực tế: "Đã hoàn thành" (khi ca thi đã Hoàn thành), "Đã phân công" (đã có giảng viên), "Chờ phân công" (chưa có ai).
+   - Khi ca thi đã Hoàn thành: khoá hoàn toàn form thêm/gỡ phân công (cả giao diện lẫn tầng service `PhanCongCoiThiService`), chỉ cho phép xem lại.
+
+2. **Môn thi & Ca thi**:
+   - `CaThiService`: khoá sửa giờ thi, xoá ca thi, gán/gỡ phòng thi khi ca thi đã ở trạng thái Hoàn thành (tính theo thời gian thực tế, không chỉ dựa cột lưu CSDL).
+   - Giao diện `ca-thi/list.html`, `ca-thi/phong-config.html` ẩn nút Chốt/Xoá/Gán phòng/Gỡ phòng và hiện icon khoá khi ca thi đã Hoàn thành.
+   - `KyThiMonThiService`: không cho xoá môn thi khỏi kỳ thi nếu môn thi đó đã có ít nhất 1 ca thi Hoàn thành.
+   - Giao diện `mon-thi/list.html` hiện badge "Đã hoàn thành" thay cho nút xoá khi môn thi đã có ca thi Hoàn thành. Danh sách kỳ thi (`ky-thi/list.html`) giữ nguyên, không thay đổi.

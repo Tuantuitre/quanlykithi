@@ -9,6 +9,7 @@ import com.truong.quanlykythi.entity.PhanCongCoiThi.VaiTroGiamThi;
 import com.truong.quanlykythi.repository.CaThiPhongThiRepository;
 import com.truong.quanlykythi.repository.CaThiRepository;
 import com.truong.quanlykythi.repository.GiangVienRepository;
+import com.truong.quanlykythi.service.CaThiService;
 import com.truong.quanlykythi.service.KyThiService;
 import com.truong.quanlykythi.service.PhanCongCoiThiService;
 import org.springframework.stereotype.Controller;
@@ -28,6 +29,9 @@ public class PhanCongCoiThiController {
     public String listAllPhanCong(@RequestParam(required = false) Long kyThiId,
                                   @RequestParam(defaultValue = "0") int page,
                                   @RequestParam(defaultValue = "20") int size, Model model) {
+        // Đồng bộ trạng thái Hoàn thành theo thời gian thực tế trước khi hiển thị,
+        // để cột "Trạng thái" phản ánh đúng ca thi nào đã xong (không sửa được nữa).
+        caThiService.dongCacCaThiDaKetThuc();
         model.addAttribute("kyThiList", kyThiService.findAllSapXep());
         model.addAttribute("kyThiId", kyThiId);
         model.addAttribute("activeMenu", "phan-cong");
@@ -49,21 +53,26 @@ public class PhanCongCoiThiController {
     private final CaThiPhongThiRepository caThiPhongThiRepository;
     private final GiangVienRepository giangVienRepository;
     private final KyThiService kyThiService;
+    private final CaThiService caThiService;
 
     public PhanCongCoiThiController(PhanCongCoiThiService phanCongCoiThiService,
                                     CaThiRepository caThiRepository,
                                     CaThiPhongThiRepository caThiPhongThiRepository,
                                     GiangVienRepository giangVienRepository,
-                                    KyThiService kyThiService) {
+                                    KyThiService kyThiService,
+                                    CaThiService caThiService) {
         this.phanCongCoiThiService = phanCongCoiThiService;
         this.caThiRepository = caThiRepository;
         this.caThiPhongThiRepository = caThiPhongThiRepository;
         this.giangVienRepository = giangVienRepository;
         this.kyThiService = kyThiService;
+        this.caThiService = caThiService;
     }
 
     @GetMapping("/ca-thi/{caThiId}/phan-cong")
     public String showPhanCongForm(@PathVariable Long caThiId, Model model) {
+        // Đồng bộ trạng thái Hoàn thành theo thời gian thực tế trước khi hiển thị.
+        caThiService.dongCacCaThiDaKetThuc();
         CaThi caThi = caThiRepository.findById(caThiId)
                 .orElseThrow(() -> new IllegalArgumentException("Ca thi khong ton tai"));
 

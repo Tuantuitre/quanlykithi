@@ -47,15 +47,27 @@ public class KyThiMonThiController {
     public String listMonThiTrongKyThi(@PathVariable Long kyThiId,
                                        @RequestParam(defaultValue = "0") int page,
                                        Model model) {
+        // Đồng bộ trạng thái Hoàn thành theo thời gian thực tế trước khi hiển thị,
+        // để cột thao tác khoá đúng ngay cả khi scheduler định kỳ chưa kịp chạy.
+        caThiService.dongCacCaThiDaKetThuc();
+
         KyThi kyThi = kyThiService.findById(kyThiId);
         Pageable pageable = PageRequest.of(page, 10);
         Page<KyThiMonThi> ktmtPage = kyThiMonThiService.findByKyThiId(kyThiId, pageable);
         List<MonThi> allMonThi = monThiService.findAll();
 
+        // Với mỗi môn thi trong kỳ thi, xác định đã có ca thi nào Hoàn thành hay
+        // chưa để khoá nút xoá trên giao diện (không cho xoá môn thi đã thi xong).
+        java.util.Map<Long, Boolean> hoanThanhMap = new java.util.HashMap<>();
+        for (KyThiMonThi ktmt : ktmtPage.getContent()) {
+            hoanThanhMap.put(ktmt.getId(), kyThiMonThiService.coCaThiDaHoanThanh(ktmt.getId()));
+        }
+
         model.addAttribute("kyThi", kyThi);
         model.addAttribute("ktmtPage", ktmtPage);
         model.addAttribute("currentPage", page);
         model.addAttribute("allMonThi", allMonThi);
+        model.addAttribute("hoanThanhMap", hoanThanhMap);
 
         if (!model.containsAttribute("formDTO")) {
             model.addAttribute("formDTO", new KyThiMonThiFormDTO());

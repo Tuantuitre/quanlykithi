@@ -73,7 +73,14 @@
                             </div>
                         </td>
                         <td class="py-space-sm px-space-sm text-right flex justify-end gap-2">
-                            <form th:action="@{/admin/ky-thi/{kId}/mon-thi/{id}/xoa(kId=${kyThi.id}, id=${ktmt.id})}" method="post" onsubmit="return confirm('Bạn có chắc chắn muốn gỡ môn thi này khỏi kỳ thi?');">
+                            <span th:if="${hoanThanhMap.get(ktmt.id)}"
+                                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary text-on-primary text-xs font-semibold whitespace-nowrap"
+                                  title="Môn thi đã có ca thi Hoàn thành, không thể xoá khỏi kỳ thi">
+                                <span class="material-symbols-outlined text-[13px]">lock</span>
+                                Đã hoàn thành
+                            </span>
+                            <form th:unless="${hoanThanhMap.get(ktmt.id)}"
+                                  th:action="@{/admin/ky-thi/{kId}/mon-thi/{id}/xoa(kId=${kyThi.id}, id=${ktmt.id})}" method="post" onsubmit="return confirm('Bạn có chắc chắn muốn gỡ môn thi này khỏi kỳ thi?');">
                                 <button type="submit" class="p-1 text-on-surface-variant hover:text-error rounded hover:bg-surface-container" title="Xoá">
                                     <span class="material-symbols-outlined text-[18px]">delete</span>
                                 </button>

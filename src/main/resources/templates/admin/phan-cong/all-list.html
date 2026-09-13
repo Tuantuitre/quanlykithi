@@ -81,13 +81,35 @@
                                 <span th:text="${caThi.trangThai.name()}"></span>
                             </td>
                             <td class="py-space-md px-space-md text-center">
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-secondary-container text-on-secondary-container text-xs font-semibold">Chờ phân công</span>
+                                <span th:if="${caThi.trangThaiHienTai.name() == 'HOAN_THANH'}"
+                                      class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary text-on-primary text-xs font-semibold">
+                                    <span class="material-symbols-outlined text-[13px]">check_circle</span>
+                                    Đã hoàn thành
+                                </span>
+                                <span th:if="${caThi.trangThaiHienTai.name() != 'HOAN_THANH' and !#lists.isEmpty(caThi.danhSachPhanCong)}"
+                                      class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-tertiary-container text-on-tertiary-container text-xs font-semibold">
+                                    <span class="material-symbols-outlined text-[13px]">assignment_turned_in</span>
+                                    Đã phân công
+                                </span>
+                                <span th:if="${caThi.trangThaiHienTai.name() != 'HOAN_THANH' and #lists.isEmpty(caThi.danhSachPhanCong)}"
+                                      class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-secondary-container text-on-secondary-container text-xs font-semibold">
+                                    <span class="material-symbols-outlined text-[13px]">schedule</span>
+                                    Chờ phân công
+                                </span>
                             </td>
                             <td class="py-space-md px-space-md text-right">
-                                <a th:href="@{/admin/ky-thi-mon-thi/{id}/ca-thi(id=${caThi.kyThiMonThi.id})}" 
+                                <a th:if="${caThi.trangThaiHienTai.name() != 'HOAN_THANH'}"
+                                   th:href="@{/admin/ky-thi-mon-thi/{id}/ca-thi(id=${caThi.kyThiMonThi.id})}"
                                    class="inline-flex items-center gap-1 text-sm font-medium text-primary hover:text-primary-container transition-colors">
                                     <span class="material-symbols-outlined text-[18px]">edit</span>
                                     Phân công
+                                </a>
+                                <a th:if="${caThi.trangThaiHienTai.name() == 'HOAN_THANH'}"
+                                   th:href="@{/admin/ky-thi-mon-thi/{id}/ca-thi(id=${caThi.kyThiMonThi.id})}"
+                                   class="inline-flex items-center gap-1 text-sm font-medium text-outline hover:text-on-surface transition-colors"
+                                   title="Ca thi đã hoàn thành, chỉ có thể xem lại danh sách phân công">
+                                    <span class="material-symbols-outlined text-[18px]">visibility</span>
+                                    Xem
                                 </a>
                             </td>
                         </tr>

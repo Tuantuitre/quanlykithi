@@ -89,51 +89,67 @@ public class CaThiService {
     }
 
     /**
-     * CÃ¡ÂºÂ­p nhÃ¡ÂºÂ­t giÃ¡Â»Â thi cÃ¡Â»Â§a ca thi.
+     * Cap nhat gio thi cua ca thi.
+     * Khoa nghiep vu: khong cho sua gio thi khi ca thi da o trang thai Hoan thanh
+     * (du da chot tay hay da tu dong dong theo thoi gian thuc te), tranh truong
+     * hop sua duoc gio thi cua mot ca thi da coi xong.
      */
     public CaThi updateCaThi(Long caThiId, LocalTime gioBatDau, LocalTime gioKetThuc) {
         if (!gioKetThuc.isAfter(gioBatDau)) {
-            throw new BusinessException("GiÃ¡Â»Â kÃ¡ÂºÂ¿t thÃƒÂºc phÃ¡ÂºÂ£i sau giÃ¡Â»Â bÃ¡ÂºÂ¯t Ã„â€˜Ã¡ÂºÂ§u.");
+            throw new BusinessException("Gio ket thuc phai sau gio bat dau.");
         }
         CaThi caThi = findById(caThiId);
+        chanNeuCaThiDaHoanThanh(caThi, "Khong the sua gio thi vi ca thi nay da o trang thai Hoan thanh.");
         caThi.setGioBatDau(gioBatDau);
         caThi.setGioKetThuc(gioKetThuc);
         return caThiRepository.save(caThi);
     }
 
     /**
-     * XoÃƒÂ¡ ca thi. Cascade xoÃƒÂ¡ luÃƒÂ´n cÃƒÂ¡c CaThiPhongThi nÃ¡ÂºÂ¿u DB/JPA hÃ¡Â»â€” trÃ¡Â»Â£.
-     * NghiÃ¡Â»â€¡p vÃ¡Â»Â¥: chÃ¡Â»â€° xoÃƒÂ¡ khi chÃ†Â°a cÃƒÂ³ thÃƒÂ­ sinh nÃƒÂ o Ã„â€˜Ã†Â°Ã¡Â»Â£c gÃƒÂ¡n.
+     * Xoa ca thi. Cascade xoa luon cac CaThiPhongThi neu DB/JPA ho tro.
+     * Khoa nghiep vu: khong cho xoa ca thi da o trang thai Hoan thanh.
      */
     public void deleteCaThi(Long caThiId) {
         CaThi caThi = findById(caThiId);
-        // KiÃ¡Â»Æ’m tra thÃƒÂ­ sinh
-        if (caThi.getKyThiMonThi() != null) {
-            // Delegate sang repository nÃ¡ÂºÂ¿u cÃ¡ÂºÂ§n; hiÃ¡Â»â€¡n tÃ¡ÂºÂ¡i xoÃƒÂ¡ trÃ¡Â»Â±c tiÃ¡ÂºÂ¿p
-        }
-        // XoÃƒÂ¡ phÃƒÂ²ng gÃƒÂ¡n trÃ†Â°Ã¡Â»â€ºc
+        chanNeuCaThiDaHoanThanh(caThi, "Khong the xoa ca thi nay vi da o trang thai Hoan thanh.");
+        // Xoa phong gan truoc
         List<CaThiPhongThi> phongGan = caThiPhongThiRepository.findByCaThiId(caThiId);
         caThiPhongThiRepository.deleteAll(phongGan);
         caThiRepository.delete(caThi);
     }
 
     /**
-     * GÃƒÂ¡n phÃƒÂ²ng thi vÃƒÂ o ca thi.
-     * Quy tÃ¡ÂºÂ¯c nghiÃ¡Â»â€¡p vÃ¡Â»Â¥ (spec 3.7):
-     *   - KhÃƒÂ´ng trÃƒÂ¹ng cÃ¡ÂºÂ·p (caThiId, phongThiId)
-     *   - KhÃƒÂ´ng trÃƒÂ¹ng giÃ¡Â»Â cÃƒÂ¹ng phÃƒÂ²ng trong cÃƒÂ¹ng ngÃƒÂ y thi
+     * Chan cac thao tac chinh sua neu ca thi da o trang thai Hoan thanh.
+     * Dung getTrangThaiHienTai()/isDaKetThucTheoThoiGian() (tinh theo thoi gian
+     * thuc te) thay vi chi doc cot trangThai trong CSDL, de tranh truong hop CSDL
+     * chua kip cap nhat (chua den luot scheduler chay) nhung ca thi thuc te da
+     * ket thuc va van cho sua/xoa duoc.
+     */
+    private void chanNeuCaThiDaHoanThanh(CaThi caThi, String thongDiepLoi) {
+        if (caThi.isDaKetThucTheoThoiGian()) {
+            throw new BusinessException(thongDiepLoi);
+        }
+    }
+
+    /**
+     * Gan phong thi vao ca thi.
+     * Quy tac nghiep vu (spec 3.7):
+     *   - Khong trung cap (caThiId, phongThiId)
+     *   - Khong trung gio cung phong trong cung ngay thi
+     * Khoa nghiep vu: khong cho gan them phong khi ca thi da Hoan thanh.
      */
     public void ganPhongThi(Long caThiId, Long phongThiId) {
         CaThi caThi = findById(caThiId);
+        chanNeuCaThiDaHoanThanh(caThi, "Khong the gan phong thi vi ca thi nay da o trang thai Hoan thanh.");
         PhongThi phongThi = phongThiRepository.findById(phongThiId)
-                .orElseThrow(() -> new BusinessException("PhÃƒÂ²ng thi khÃƒÂ´ng tÃ¡Â»â€œn tÃ¡ÂºÂ¡i."));
+                .orElseThrow(() -> new BusinessException("Phong thi khong ton tai."));
 
-        // KiÃ¡Â»Æ’m tra Ã„â€˜ÃƒÂ£ gÃƒÂ¡n rÃ¡Â»â€œi chÃ†Â°a
+        // Kiem tra da gan roi chua
         if (caThiPhongThiRepository.existsByCaThiIdAndPhongThiId(caThiId, phongThiId)) {
-            throw new BusinessException("PhÃƒÂ²ng '" + phongThi.getTenPhong() + "' Ã„â€˜ÃƒÂ£ Ã„â€˜Ã†Â°Ã¡Â»Â£c gÃƒÂ¡n vÃƒÂ o ca thi nÃƒÂ y rÃ¡Â»â€œi.");
+            throw new BusinessException("Phong '" + phongThi.getTenPhong() + "' da duoc gan vao ca thi nay roi.");
         }
 
-        // KiÃ¡Â»Æ’m tra trÃƒÂ¹ng giÃ¡Â»Â cÃƒÂ¹ng phÃƒÂ²ng
+        // Kiem tra trung gio cung phong
         boolean trung = caThiRepository.isPhongTrungGio(
                 phongThiId,
                 caThi.getKyThiMonThi().getId(),
@@ -142,8 +158,8 @@ public class CaThiService {
                 caThi.getGioKetThuc()
         );
         if (trung) {
-            throw new BusinessException("PhÃƒÂ²ng '" + phongThi.getTenPhong()
-                    + "' Ã„â€˜ÃƒÂ£ Ã„â€˜Ã†Â°Ã¡Â»Â£c dÃƒÂ¹ng cho ca thi khÃƒÂ¡c trÃƒÂ¹ng khung giÃ¡Â»Â trong cÃƒÂ¹ng ngÃƒÂ y.");
+            throw new BusinessException("Phong '" + phongThi.getTenPhong()
+                    + "' da duoc dung cho ca thi khac trung khung gio trong cung ngay.");
         }
 
         CaThiPhongThi ctpt = new CaThiPhongThi();
@@ -153,11 +169,13 @@ public class CaThiService {
     }
 
     /**
-     * GÃ¡Â»Â¡ phÃƒÂ²ng thi khÃ¡Â»Âi ca thi.
+     * Go phong thi khoi ca thi.
+     * Khoa nghiep vu: khong cho go phong khi ca thi da Hoan thanh.
      */
     public void goPhongThi(Long caThiPhongThiId) {
         CaThiPhongThi ctpt = caThiPhongThiRepository.findById(caThiPhongThiId)
-                .orElseThrow(() -> new BusinessException("BÃ¡ÂºÂ£n ghi gÃƒÂ¡n phÃƒÂ²ng khÃƒÂ´ng tÃ¡Â»â€œn tÃ¡ÂºÂ¡i."));
+                .orElseThrow(() -> new BusinessException("Ban ghi gan phong khong ton tai."));
+        chanNeuCaThiDaHoanThanh(ctpt.getCaThi(), "Khong the go phong thi vi ca thi nay da o trang thai Hoan thanh.");
         caThiPhongThiRepository.delete(ctpt);
     }
     @Transactional(readOnly = true)

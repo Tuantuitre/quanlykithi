@@ -56,6 +56,9 @@ public class CaThiController {
      */
     @GetMapping("/admin/ky-thi-mon-thi/{kyThiMonThiId}/ca-thi")
     public String listCaThi(@PathVariable Long kyThiMonThiId, Model model) {
+        // Đồng bộ trạng thái Hoàn thành theo thời gian thực tế trước khi hiển thị,
+        // để nút Sửa/Xoá bị khoá đúng ngay cả khi scheduler định kỳ chưa kịp chạy.
+        caThiService.dongCacCaThiDaKetThuc();
         KyThiMonThi ktmt = kyThiMonThiRepository.findById(kyThiMonThiId)
                 .orElseThrow(() -> new com.truong.quanlykythi.exception.BusinessException("KyThiMonThi không tồn tại."));
         List<CaThi> caThiList = caThiService.findByKyThiMonThiId(kyThiMonThiId);
@@ -153,6 +156,7 @@ public class CaThiController {
      */
     @GetMapping("/admin/ca-thi/{caThiId}/phong-thi")
     public String phongThiConfig(@PathVariable Long caThiId, Model model) {
+        caThiService.dongCacCaThiDaKetThuc();
         CaThi caThi = caThiService.findById(caThiId);
         List<CaThiPhongThi> daGan = caThiService.findPhongThiOfCaThi(caThiId);
         List<PhongThi> tatCaPhong = phongThiService.findAll();
