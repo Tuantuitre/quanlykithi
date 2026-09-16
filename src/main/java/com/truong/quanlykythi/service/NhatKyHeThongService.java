@@ -76,6 +76,11 @@ public class NhatKyHeThongService {
         ghi(LoaiNhatKy.HANH_VI_GIANG_VIEN, taiKhoan, hanhDong, moTa, thanhCong, ghiChuLoi);
     }
 
+    /** Dùng khi đã biết sẵn tài khoản QUAN_LY hiện tại (thường là email đang đăng nhập). */
+    public void ghiHanhDongQuanLy(String taiKhoan, String hanhDong, String moTa, boolean thanhCong, String ghiChuLoi) {
+        ghi(LoaiNhatKy.HANH_VI_QUAN_LY, taiKhoan, hanhDong, moTa, thanhCong, ghiChuLoi);
+    }
+
     public void ghiDangNhap(String taiKhoan, boolean thanhCong, String ghiChuLoi) {
         String hanhDong = thanhCong ? "Đăng nhập thành công" : "Đăng nhập thất bại";
         ghi(LoaiNhatKy.DANG_NHAP, taiKhoan, hanhDong, "Tài khoản: " + taiKhoan, thanhCong, ghiChuLoi);

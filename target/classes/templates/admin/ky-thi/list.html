@@ -109,6 +109,10 @@
                                 <a th:href="@{'/admin/ky-thi/' + ${kt.id} + '/mon-thi'}" class="p-1.5 rounded-lg bg-surface-container-low text-primary hover:bg-surface-container transition-colors" title="Xem Môn thi &amp; Ca thi">
                                     <span class="material-symbols-outlined text-[18px]">visibility</span>
                                 </a>
+                                <!-- Thống kê -->
+                                <a th:href="@{'/admin/ky-thi/' + ${kt.id} + '/thong-ke'}" class="p-1.5 rounded-lg bg-surface-container-low text-secondary hover:bg-secondary-container hover:text-on-secondary-container transition-colors" title="Thống kê kỳ thi">
+                                    <span class="material-symbols-outlined text-[18px]">bar_chart</span>
+                                </a>
                                 <!-- Sửa -->
                                 <a th:href="@{'/admin/ky-thi/' + ${kt.id} + '/edit'}" class="p-1.5 rounded-lg bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" title="Sửa kỳ thi">
                                     <span class="material-symbols-outlined text-[18px]">edit</span>
@@ -117,11 +121,11 @@
                                 <a th:href="@{'/admin/ky-thi/' + ${kt.id} + '/xuat/phan-cong-coi-thi'}" class="p-1.5 rounded-lg bg-surface-container-low text-secondary hover:text-on-surface hover:bg-surface-container transition-colors" title="Tải Excel Phân công GV">
                                     <span class="material-symbols-outlined text-[18px]">download</span>
                                 </a>
-                                                                <!-- Hủy -->
+                                <!-- Hủy -->
                                 <button type="button" class="p-1.5 rounded-lg bg-surface-container-low text-error hover:text-on-error hover:bg-error transition-colors" title="Hủy kỳ thi" th:if="${kt.trangThai.name() != 'DA_HUY' && kt.trangThai.name() != 'DA_KET_THUC'}" onclick="document.getElementById('modal-huy-' + this.dataset.id).classList.remove('hidden')" th:attr="data-id=${kt.id}">
                                     <span class="material-symbols-outlined text-[18px]">cancel</span>
                                 </button>
-                                
+
                                 <!-- Modal Hủy -->
                                 <div th:id="'modal-huy-' + ${kt.id}" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
                                     <div class="bg-surface rounded-xl shadow-lg w-full max-w-md p-space-xl text-left whitespace-normal">

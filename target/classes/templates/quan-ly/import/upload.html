@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head><title>Import thí sinh</title></head>
+<body>
+<div layout:fragment="content">
+
+  <!-- Stepper -->
+  <div class="stepper">
+    <div class="step active">
+      <div class="step-node">1</div>
+      <span class="step-label">Upload file</span>
+    </div>
+    <div class="step-track"></div>
+    <div class="step">
+      <div class="step-node">2</div>
+      <span class="step-label">Xem trước</span>
+    </div>
+    <div class="step-track"></div>
+    <div class="step">
+      <div class="step-node">3</div>
+      <span class="step-label">Xác nhận</span>
+    </div>
+    <div class="step-track"></div>
+    <div class="step">
+      <div class="step-node">4</div>
+      <span class="step-label">Kết quả</span>
+    </div>
+  </div>
+
+  <div class="breadcrumb">
+    <span>Ca thi: </span>
+    <strong th:text="${caThi.kyThiMonThi.monThi.tenMon + ' — ' + caThi.gioBatDau}"></strong>
+  </div>
+
+  <div class="section-card" style="max-width:520px;">
+    <div class="section-header"><span class="section-title">Upload danh sách thí sinh (Excel)</span></div>
+    <div class="section-body">
+
+      <!-- Tải file mẫu -->
+      <div class="alert alert-info" style="margin-bottom:1rem;">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span>Tải <a th:href="@{/quan-ly/import/mau-excel}" style="color:var(--info);font-weight:600;">file Excel mẫu</a>
+          để đảm bảo đúng định dạng cột.</span>
+      </div>
+
+      <form th:action="@{'/quan-ly/ca-thi/' + ${caThi.id} + '/import/preview'}"
+            method="post" enctype="multipart/form-data" id="form-upload">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+        <div class="form-group">
+          <label class="form-label" for="file">Chọn file Excel (.xlsx) <span style="color:var(--danger)">*</span></label>
+          <input id="file" type="file" name="file" class="form-control"
+                 accept=".xlsx,.xls" required/>
+          <span class="form-hint">Hỗ trợ định dạng .xlsx và .xls, tối đa 10MB</span>
+        </div>
+
+        <div class="flex gap-3">
+          <button type="submit" class="btn btn-primary" id="btn-preview">Xem trước →</button>
+          <a th:href="@{'/quan-ly/ca-thi/' + ${caThi.id} + '/phong-thi'}" class="btn btn-ghost">← Quay lại</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

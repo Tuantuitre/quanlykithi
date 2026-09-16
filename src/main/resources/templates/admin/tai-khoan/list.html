@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title>Phân quyền tài khoản</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="flex flex-col w-full space-y-space-lg pb-space-2xl">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm bg-surface-container-lowest p-space-md rounded-xl shadow-sm">
+            <div class="flex flex-col space-y-space-2xs">
+                <nav class="flex items-center gap-space-2xs text-outline font-label-sm uppercase tracking-wider">
+                    <span class="hover:text-primary transition-colors cursor-pointer">Quản lý hệ thống</span>
+                    <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+                    <span class="text-primary font-bold">Phân quyền tài khoản</span>
+                </nav>
+                <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight font-bold">Phân quyền tài khoản</h1>
+                <p class="text-on-surface-variant font-body-md">Tạo/sửa tài khoản Quản lý (Trưởng/Phó khoa); khoá, mở khoá hoặc xoá bất kỳ tài khoản nào.</p>
+            </div>
+        </div>
+
+        <div th:if="${successMessage}" class="bg-primary-container text-on-primary-container p-space-md rounded-lg font-body-md flex items-center shadow-sm">
+            <span class="material-symbols-outlined mr-2">check_circle</span>
+            <span th:text="${successMessage}"></span>
+        </div>
+        <div th:if="${errorMessage}" class="bg-error-container text-on-error-container p-space-md rounded-lg font-body-md flex items-center shadow-sm">
+            <span class="material-symbols-outlined mr-2">error</span>
+            <span th:text="${errorMessage}"></span>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
+            <div class="xl:col-span-8 flex flex-col space-y-space-md">
+
+                <!-- Filter theo vai trò -->
+                <div class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm flex items-center gap-2 flex-wrap">
+                    <a th:href="@{/admin/tai-khoan}" th:class="${vaiTroLoc == null} ? 'px-4 py-2 rounded-full bg-primary text-on-primary font-medium text-sm' : 'px-4 py-2 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-medium text-sm transition-colors'">Tất cả</a>
+                    <a th:href="@{/admin/tai-khoan(vaiTro='QUAN_LY')}" th:class="${vaiTroLoc != null and vaiTroLoc.name() == 'QUAN_LY'} ? 'px-4 py-2 rounded-full bg-primary text-on-primary font-medium text-sm' : 'px-4 py-2 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-medium text-sm transition-colors'">Quản lý</a>
+                    <a th:href="@{/admin/tai-khoan(vaiTro='GIANG_VIEN')}" th:class="${vaiTroLoc != null and vaiTroLoc.name() == 'GIANG_VIEN'} ? 'px-4 py-2 rounded-full bg-primary text-on-primary font-medium text-sm' : 'px-4 py-2 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-medium text-sm transition-colors'">Giảng viên</a>
+                    <a th:href="@{/admin/tai-khoan(vaiTro='SINH_VIEN')}" th:class="${vaiTroLoc != null and vaiTroLoc.name() == 'SINH_VIEN'} ? 'px-4 py-2 rounded-full bg-primary text-on-primary font-medium text-sm' : 'px-4 py-2 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-medium text-sm transition-colors'">Sinh viên</a>
+                    <a th:href="@{/admin/tai-khoan(vaiTro='ADMIN')}" th:class="${vaiTroLoc != null and vaiTroLoc.name() == 'ADMIN'} ? 'px-4 py-2 rounded-full bg-primary text-on-primary font-medium text-sm' : 'px-4 py-2 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-medium text-sm transition-colors'">Admin</a>
+                </div>
+
+                <div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto w-full">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                            <tr class="bg-surface-container-low text-outline font-label-sm text-label-sm uppercase tracking-wider">
+                                <th class="py-space-sm px-space-md font-semibold">Họ tên / Email</th>
+                                <th class="py-space-sm px-space-md font-semibold">Vai trò</th>
+                                <th class="py-space-sm px-space-md font-semibold">Chức vụ / Khoa</th>
+                                <th class="py-space-sm px-space-md font-semibold text-center">Trạng thái</th>
+                                <th class="py-space-sm px-space-md font-semibold text-right">Thao tác</th>
+                            </tr>
+                            </thead>
+                            <tbody class="divide-y divide-surface-container font-body-md text-body-md text-on-surface">
+                            <tr th:each="nd : ${taiKhoanPage.content}" class="hover:bg-surface-container-low/50 transition-colors">
+                                <td class="py-table-cell-padding-y px-space-md">
+                                    <div class="font-semibold" th:text="${nd.hoTen}">Nguyễn Văn A</div>
+                                    <div class="text-xs text-on-surface-variant" th:text="${nd.email}">a@eaut.edu.vn</div>
+                                </td>
+                                <td class="py-table-cell-padding-y px-space-md">
+                                    <span class="inline-flex px-2 py-0.5 rounded-md text-xs font-semibold"
+                                          th:classappend="${nd.vaiTro.name() == 'ADMIN'} ? 'bg-error-container text-on-error-container' : (${nd.vaiTro.name() == 'QUAN_LY'} ? 'bg-primary-container text-on-primary-container' : (${nd.vaiTro.name() == 'GIANG_VIEN'} ? 'bg-secondary-container text-on-secondary-container' : 'bg-surface-container text-on-surface-variant'))"
+                                          th:text="${nd.vaiTro}">QUAN_LY</span>
+                                </td>
+                                <td class="py-table-cell-padding-y px-space-md text-sm text-on-surface-variant">
+                                    <span th:if="${nd.vaiTro.name() == 'QUAN_LY'}"
+                                          th:text="(${nd.chucVuQuanLy != null} ? (${nd.chucVuQuanLy.name() == 'TRUONG_KHOA'} ? 'Trưởng khoa' : 'Phó khoa') : '') + (${nd.khoa != null} ? ' — ' + ${nd.khoa.tenKhoa} : '')"></span>
+                                    <span th:unless="${nd.vaiTro.name() == 'QUAN_LY'}">—</span>
+                                </td>
+                                <td class="py-table-cell-padding-y px-space-md text-center">
+                                    <span th:if="${nd.kichHoat}" class="inline-flex items-center px-2 py-0.5 rounded-md bg-secondary-container text-on-secondary-container text-xs font-semibold">Đang hoạt động</span>
+                                    <span th:unless="${nd.kichHoat}" class="inline-flex items-center px-2 py-0.5 rounded-md bg-error-container text-on-error-container text-xs font-semibold">Đã khoá</span>
+                                </td>
+                                <td class="py-table-cell-padding-y px-space-md text-right">
+                                    <div class="flex items-center justify-end gap-1" th:if="${nd.vaiTro.name() != 'ADMIN'}">
+                                        <button th:if="${nd.vaiTro.name() == 'QUAN_LY'}" type="button" class="p-1.5 rounded hover:bg-surface-container-high text-primary transition-colors"
+                                                th:data-id="${nd.id}" th:data-hoten="${nd.hoTen}" th:data-email="${nd.email}"
+                                                th:data-chucvu="${nd.chucVuQuanLy}" th:data-khoaid="${nd.khoa != null ? nd.khoa.id : ''}"
+                                                onclick="openEditModal(this)" title="Sửa">
+                                            <span class="material-symbols-outlined text-[20px]">edit</span>
+                                        </button>
+                                        <form th:action="@{/admin/tai-khoan/{id}/khoa-mo-khoa(id=${nd.id})}" method="post" class="inline-block">
+                                            <button type="submit" class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant transition-colors" th:title="${nd.kichHoat} ? 'Khoá tài khoản' : 'Mở khoá tài khoản'">
+                                                <span class="material-symbols-outlined text-[20px]" th:text="${nd.kichHoat} ? 'lock' : 'lock_open'"></span>
+                                            </button>
+                                        </form>
+                                        <form th:if="${nd.vaiTro.name() != 'GIANG_VIEN'}" th:action="@{/admin/tai-khoan/{id}/xoa(id=${nd.id})}" method="post" class="inline-block" onsubmit="return confirm('Xoá tài khoản này?');">
+                                            <button type="submit" class="p-1.5 rounded hover:bg-error-container hover:text-on-error-container text-on-surface-variant transition-colors" title="Xoá">
+                                                <span class="material-symbols-outlined text-[20px]">delete</span>
+                                            </button>
+                                        </form>
+                                        <a th:if="${nd.vaiTro.name() == 'GIANG_VIEN'}" th:href="@{/quan-ly/giang-vien}" class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant transition-colors" title="Quản lý qua Hồ sơ giảng viên">
+                                            <span class="material-symbols-outlined text-[20px]">open_in_new</span>
+                                        </a>
+                                    </div>
+                                    <span th:if="${nd.vaiTro.name() == 'ADMIN'}" class="text-xs text-outline italic">Không thể sửa</span>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(taiKhoanPage.content)}">
+                                <td colspan="5" class="py-space-xl text-center text-outline">Không có tài khoản nào phù hợp.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-between px-space-md py-space-sm bg-surface-container-low/50 gap-space-sm" th:if="${taiKhoanPage.totalPages > 1}">
+                        <span class="font-body-sm text-body-sm text-on-surface-variant">Trang <strong th:text="${taiKhoanPage.number + 1}">1</strong> / <strong th:text="${taiKhoanPage.totalPages}">1</strong></span>
+                        <div class="flex items-center gap-space-xs">
+                            <a th:href="@{/admin/tai-khoan(page=${taiKhoanPage.number - 1}, vaiTro=${vaiTroLoc})}" th:classappend="${taiKhoanPage.first} ? 'pointer-events-none opacity-40' : ''" class="p-1 rounded bg-surface-container text-outline hover:text-on-surface hover:bg-surface-container-high transition-colors">
+                                <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+                            </a>
+                            <a th:each="i : ${#numbers.sequence(0, taiKhoanPage.totalPages - 1)}" th:href="@{/admin/tai-khoan(page=${i}, vaiTro=${vaiTroLoc})}"
+                               th:class="${i == taiKhoanPage.number} ? 'px-space-sm py-0.5 rounded bg-primary text-on-primary font-label-sm text-label-sm font-semibold' : 'px-space-sm py-0.5 rounded hover:bg-surface-container text-on-surface font-label-sm text-label-sm transition-colors'"
+                               th:text="${i + 1}">1</a>
+                            <a th:href="@{/admin/tai-khoan(page=${taiKhoanPage.number + 1}, vaiTro=${vaiTroLoc})}" th:classappend="${taiKhoanPage.last} ? 'pointer-events-none opacity-40' : ''" class="p-1 rounded bg-surface-container text-outline hover:bg-surface-container-high transition-colors">
+                                <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form tạo/sửa tài khoản Quản lý -->
+            <div class="xl:col-span-4 flex flex-col space-y-space-md">
+                <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col space-y-space-sm sticky top-24">
+                    <div class="flex items-center gap-space-xs border-b border-surface-container pb-space-xs mb-space-xs">
+                        <span class="material-symbols-outlined text-primary text-[22px]" id="formIcon">person_add</span>
+                        <h2 id="formTitle" class="font-headline-sm text-headline-sm text-on-surface font-bold">Thêm tài khoản Quản lý</h2>
+                    </div>
+                    <form id="quanLyForm" th:action="@{/admin/tai-khoan}" th:object="${quanLyDTO}" method="post" class="flex flex-col gap-space-md">
+                        <input type="hidden" id="_method" name="_method" value="post"/>
+                        <input type="hidden" id="formId" name="id" th:field="*{id}"/>
+
+                        <div class="flex flex-col gap-space-2xs">
+                            <label for="hoTen" class="font-label-sm text-label-sm font-semibold text-on-surface">Họ tên *</label>
+                            <input type="text" id="hoTen" th:field="*{hoTen}" class="px-space-sm py-2 rounded-lg bg-surface-container-low border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface" required>
+                            <span th:if="${#fields.hasErrors('hoTen')}" th:errors="*{hoTen}" class="text-error font-body-sm mt-1"></span>
+                        </div>
+                        <div class="flex flex-col gap-space-2xs">
+                            <label for="email" class="font-label-sm text-label-sm font-semibold text-on-surface">Email *</label>
+                            <input type="email" id="email" th:field="*{email}" class="px-space-sm py-2 rounded-lg bg-surface-container-low border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface" required>
+                            <span th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="text-error font-body-sm mt-1"></span>
+                        </div>
+                        <div class="flex flex-col gap-space-2xs">
+                            <label for="matKhau" class="font-label-sm text-label-sm font-semibold text-on-surface">Mật khẩu <span id="matKhauHint" class="font-normal text-on-surface-variant">(bắt buộc khi tạo mới)</span></label>
+                            <input type="password" id="matKhau" th:field="*{matKhau}" class="px-space-sm py-2 rounded-lg bg-surface-container-low border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface" placeholder="Bỏ trống nếu không đổi mật khẩu">
+                        </div>
+                        <div class="flex flex-col gap-space-2xs">
+                            <label for="chucVuQuanLy" class="font-label-sm text-label-sm font-semibold text-on-surface">Chức vụ *</label>
+                            <select id="chucVuQuanLy" th:field="*{chucVuQuanLy}" class="px-space-sm py-2 rounded-lg bg-surface-container-low border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface" required>
+                                <option value="">-- Chọn chức vụ --</option>
+                                <option th:each="cv : ${chucVuList}" th:value="${cv}" th:text="${cv.name() == 'TRUONG_KHOA'} ? 'Trưởng khoa' : 'Phó khoa'"></option>
+                            </select>
+                            <span th:if="${#fields.hasErrors('chucVuQuanLy')}" th:errors="*{chucVuQuanLy}" class="text-error font-body-sm mt-1"></span>
+                        </div>
+                        <div class="flex flex-col gap-space-2xs">
+                            <label for="khoaId" class="font-label-sm text-label-sm font-semibold text-on-surface">Khoa phụ trách *</label>
+                            <select id="khoaId" th:field="*{khoaId}" class="px-space-sm py-2 rounded-lg bg-surface-container-low border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface" required>
+                                <option value="">-- Chọn khoa --</option>
+                                <option th:each="k : ${khoaList}" th:value="${k.id}" th:text="${k.tenKhoa}"></option>
+                            </select>
+                            <span th:if="${#fields.hasErrors('khoaId')}" th:errors="*{khoaId}" class="text-error font-body-sm mt-1"></span>
+                        </div>
+
+                        <div class="flex gap-space-sm pt-space-xs border-t border-surface-container">
+                            <button type="submit" id="btnSubmit" class="flex-1 bg-primary text-on-primary py-2 rounded-lg font-label-md font-semibold hover:bg-primary-container hover:text-on-primary-container shadow-sm transition-all active:scale-95">Tạo tài khoản</button>
+                            <button type="button" id="btnCancel" onclick="resetForm()" class="hidden flex-1 bg-surface-container-high text-on-surface py-2 rounded-lg font-label-md font-semibold hover:bg-surface-container transition-all">Huỷ</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        function openEditModal(btn) {
+            var id = btn.getAttribute("data-id");
+            document.getElementById("formTitle").innerText = "Sửa tài khoản (ID: " + id + ")";
+            document.getElementById("formIcon").innerText = "edit_square";
+            document.getElementById("formId").value = id;
+            document.getElementById("hoTen").value = btn.getAttribute("data-hoten");
+            document.getElementById("email").value = btn.getAttribute("data-email");
+            document.getElementById("matKhau").value = "";
+            document.getElementById("matKhauHint").innerText = "(bỏ trống nếu không đổi)";
+            document.getElementById("chucVuQuanLy").value = btn.getAttribute("data-chucvu");
+            document.getElementById("khoaId").value = btn.getAttribute("data-khoaid");
+            document.getElementById("_method").value = "put";
+            document.getElementById("quanLyForm").action = "/admin/tai-khoan/" + id;
+            document.getElementById("btnSubmit").innerText = "Cập nhật";
+            document.getElementById("btnCancel").classList.remove("hidden");
+        }
+        function resetForm() {
+            document.getElementById("formTitle").innerText = "Thêm tài khoản Quản lý";
+            document.getElementById("formIcon").innerText = "person_add";
+            document.getElementById("formId").value = "";
+            document.getElementById("hoTen").value = "";
+            document.getElementById("email").value = "";
+            document.getElementById("matKhau").value = "";
+            document.getElementById("matKhauHint").innerText = "(bắt buộc khi tạo mới)";
+            document.getElementById("chucVuQuanLy").value = "";
+            document.getElementById("khoaId").value = "";
+            document.getElementById("_method").value = "post";
+            document.getElementById("quanLyForm").action = "/admin/tai-khoan";
+            document.getElementById("btnSubmit").innerText = "Tạo tài khoản";
+            document.getElementById("btnCancel").classList.add("hidden");
+        }
+        var showEditId = /*[[${showEditId}]]*/ null;
+        if (showEditId) {
+            document.getElementById("formTitle").innerText = "Sửa tài khoản (ID: " + showEditId + ")";
+            document.getElementById("formIcon").innerText = "edit_square";
+            document.getElementById("matKhauHint").innerText = "(bỏ trống nếu không đổi)";
+            document.getElementById("_method").value = "put";
+            document.getElementById("quanLyForm").action = "/admin/tai-khoan/" + showEditId;
+            document.getElementById("btnSubmit").innerText = "Cập nhật";
+            document.getElementById("btnCancel").classList.remove("hidden");
+        }
+    </script>
+</div>
+</body>
+</html>

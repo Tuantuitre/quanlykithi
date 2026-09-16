@@ -13,6 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <link th:href="@{/css/responsive.css}" rel="stylesheet"/>
     
     <style>
         @layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}
@@ -36,7 +37,10 @@
     </script>
 </head>
 <body class="bg-background font-body-md text-body-md text-on-surface antialiased">
-    
+
+    <!-- Overlay cho sidebar off-canvas trên tablet/điện thoại (<=1024px) -->
+    <div id="sidebar-overlay" onclick="closeSidebar()"></div>
+
     <!-- Sidebar -->
     <aside class="fixed left-0 top-0 h-screen w-sidebar-width bg-surface-container-lowest z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
         <div class="flex flex-col">
@@ -55,6 +59,11 @@
                 <div class="px-space-xs pt-space-xs pb-space-2xs">
                     <span class="font-label-sm text-label-sm uppercase text-outline tracking-wider font-semibold">Tổng quan</span>
                 </div>
+                <a sec:authorize="hasRole('QUAN_LY')" th:href="@{/quan-ly}" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
+                   th:classappend="${currentUri == '/quan-ly' or currentUri == '/quan-ly/dashboard'} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
+                    <span class="material-symbols-outlined text-[20px]">dashboard</span>
+                    <span class="font-label-md text-label-md">Bàn làm việc</span>
+                </a>
                 <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
                    th:classappend="${currentUri == '/admin' or currentUri == '/admin/dashboard'} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
                     <span class="material-symbols-outlined text-[20px]">dashboard</span>
@@ -66,8 +75,10 @@
                     <span class="font-label-md text-label-md">Bàn làm việc</span>
                 </a>
 
-                <th:block sec:authorize="hasRole('ADMIN')">
-                <a href="/admin/lich-thi-tong-the" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors">
+                <!-- Riêng của Quản lý (Trưởng khoa/Phó khoa) — toàn bộ nghiệp vụ kỳ thi
+                     đã chuyển từ /admin/** sang /quan-ly/** (mục 1.2 ke-hoach-mo-rong-dot-2.md) -->
+                <th:block sec:authorize="hasRole('QUAN_LY')">
+                <a href="/quan-ly/lich-thi-tong-the" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors">
                       <span class="material-symbols-outlined text-[20px]">calendar_month</span>
                       <span class="font-label-md text-label-md">Lịch thi tổng thể</span>
                   </a>
@@ -76,62 +87,106 @@
                 <div class="px-space-xs pt-space-sm pb-space-2xs">
                     <span class="font-label-sm text-label-sm uppercase text-outline tracking-wider font-semibold">Quản lý kỳ thi</span>
                 </div>
-                <a th:href="@{/admin/ky-thi}" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
-                   th:classappend="${currentUri.startsWith('/admin/ky-thi') and !currentUri.contains('/mon-thi')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
+                <a th:href="@{/quan-ly/ky-thi}" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
+                   th:classappend="${currentUri.startsWith('/quan-ly/ky-thi')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
                     <span class="material-symbols-outlined text-[20px]">assignment</span>
                     <span class="font-label-md text-label-md">Danh sách kỳ thi</span>
                 </a>
                 
-                <a th:href="@{/admin/mon-thi}" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
-                   th:classappend="${currentUri.startsWith('/admin/mon-thi') or currentUri.contains('/mon-thi')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
+                <a th:href="@{/quan-ly/mon-thi}" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
+                   th:classappend="${currentUri.startsWith('/quan-ly/mon-thi') or currentUri.contains('/mon-thi')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
                     <span class="material-symbols-outlined text-[20px]">schedule</span>
                     <span class="font-label-md text-label-md">Môn thi &amp; Ca thi</span>
                 </a>
                 
-                <a th:href="@{/admin/phong-thi}" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
-                   th:classappend="${currentUri.startsWith('/admin/phong-thi')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
+                <a th:href="@{/quan-ly/phong-thi}" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
+                   th:classappend="${currentUri.startsWith('/quan-ly/phong-thi')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
                     <span class="material-symbols-outlined text-[20px]">meeting_room</span>
                     <span class="font-label-md text-label-md">Quản lý phòng thi</span>
                 </a>
                 
-                <a th:href="@{/admin/thi-sinh}" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
-                   th:classappend="${currentUri.startsWith('/admin/thi-sinh')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
+                <a th:href="@{/quan-ly/thi-sinh}" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
+                   th:classappend="${currentUri.startsWith('/quan-ly/thi-sinh')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
                     <span class="material-symbols-outlined text-[20px]">badge</span>
                     <span class="font-label-md text-label-md">Quản lý thí sinh</span>
                 </a>
                 
-                <a th:href="@{/admin/giang-vien}" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
-                   th:classappend="${currentUri.startsWith('/admin/giang-vien')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
+                <a th:href="@{/quan-ly/giang-vien}" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
+                   th:classappend="${currentUri.startsWith('/quan-ly/giang-vien')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
                     <span class="material-symbols-outlined text-[20px]">school</span>
                     <span class="font-label-md text-label-md">Hồ sơ Giảng viên</span>
+                </a>
+
+                <a th:href="@{/quan-ly/khoa}" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
+                   th:classappend="${currentUri.startsWith('/quan-ly/khoa')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
+                    <span class="material-symbols-outlined text-[20px]">account_balance</span>
+                    <span class="font-label-md text-label-md">Quản lý Khoa</span>
                 </a>
 
                 <!-- Xử lý nghiệp vụ -->
                 <div class="px-space-xs pt-space-sm pb-space-2xs">
                     <span class="font-label-sm text-label-sm uppercase text-outline tracking-wider font-semibold">Xử lý nghiệp vụ</span>
                 </div>
-                
-                <a th:href="@{/admin/nhat-ky-he-thong}" th:classappend="${currentUri.startsWith('/admin/nhat-ky-he-thong')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'" class="flex items-center justify-between px-space-sm py-space-xs rounded-lg transition-colors">
-                    <div class="flex items-center gap-space-xs">
-                        <span class="material-symbols-outlined text-[20px]">manage_history</span>
-                        <span class="font-label-md text-label-md">Quản lý hệ thống</span>
-                    </div>
-                    <span class="font-label-sm text-label-sm bg-secondary-container text-on-secondary-container px-space-xs py-0.5 rounded-full font-bold">Mới</span>
-                </a>
-                
-                <a th:href="@{/admin/phan-cong/all}" th:classappend="${currentUri.startsWith('/admin/phan-cong')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors">
+
+                <a th:href="@{/quan-ly/phan-cong/all}" th:classappend="${currentUri.startsWith('/quan-ly/phan-cong')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors">
                     <span class="material-symbols-outlined text-[20px]">how_to_reg</span>
                     <span class="font-label-md text-label-md">Phân công giám thị</span>
                 </a>
                 
-                <a th:href="@{/admin/bao-cao}" th:classappend="${currentUri.startsWith('/admin/bao-cao')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors">
+                <a th:href="@{/quan-ly/bao-cao}" th:classappend="${currentUri.startsWith('/quan-ly/bao-cao')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors">
                     <span class="material-symbols-outlined text-[20px]">print</span>
                     <span class="font-label-md text-label-md">Tra cứu &amp; In ấn</span>
+                </a>
+
+                <div class="px-space-xs pt-space-sm pb-space-2xs">
+                    <span class="font-label-sm text-label-sm uppercase text-outline tracking-wider font-semibold">Tài khoản</span>
+                </div>
+                <a th:href="@{/quan-ly/doi-mat-khau}" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
+                   th:classappend="${currentUri.startsWith('/quan-ly/doi-mat-khau')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
+                    <span class="material-symbols-outlined text-[20px]">lock</span>
+                    <span class="font-label-md text-label-md">Đổi mật khẩu</span>
+                </a>
+                </th:block>
+
+                <!-- Riêng của Admin — chỉ còn phân quyền tài khoản + giám sát hệ thống
+                     (mục 1.2 ke-hoach-mo-rong-dot-2.md) -->
+                <th:block sec:authorize="hasRole('ADMIN')">
+                <div class="px-space-xs pt-space-sm pb-space-2xs">
+                    <span class="font-label-sm text-label-sm uppercase text-outline tracking-wider font-semibold">Quản lý hệ thống</span>
+                </div>
+
+                <a th:href="@{/admin/nhat-ky-he-thong}" th:classappend="${currentUri.startsWith('/admin/nhat-ky-he-thong')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'" class="flex items-center justify-between px-space-sm py-space-xs rounded-lg transition-colors">
+                    <div class="flex items-center gap-space-xs">
+                        <span class="material-symbols-outlined text-[20px]">manage_history</span>
+                        <span class="font-label-md text-label-md">Nhật ký hệ thống</span>
+                    </div>
+                </a>
+
+                <a th:href="@{/admin/tai-khoan}" th:classappend="${currentUri.startsWith('/admin/tai-khoan') and !currentUri.contains('doi-mat-khau')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors">
+                    <span class="material-symbols-outlined text-[20px]">admin_panel_settings</span>
+                    <span class="font-label-md text-label-md">Phân quyền tài khoản</span>
+                </a>
+
+                <div class="px-space-xs pt-space-sm pb-space-2xs">
+                    <span class="font-label-sm text-label-sm uppercase text-outline tracking-wider font-semibold">Tài khoản</span>
+                </div>
+                <a th:href="@{/admin/tai-khoan/doi-mat-khau}" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
+                   th:classappend="${currentUri.startsWith('/admin/tai-khoan/doi-mat-khau')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
+                    <span class="material-symbols-outlined text-[20px]">lock</span>
+                    <span class="font-label-md text-label-md">Đổi mật khẩu</span>
                 </a>
                 </th:block>
 
                 <!-- Riêng của Giảng viên -->
                 <th:block sec:authorize="hasRole('GIANG_VIEN')">
+                <div class="px-space-xs pt-space-sm pb-space-2xs">
+                    <span class="font-label-sm text-label-sm uppercase text-outline tracking-wider font-semibold">Xử lý nghiệp vụ</span>
+                </div>
+                <a th:href="@{/giang-vien/phong-thi}" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors"
+                   th:classappend="${currentUri.startsWith('/giang-vien/phong-thi')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'">
+                    <span class="material-symbols-outlined text-[20px]">meeting_room</span>
+                    <span class="font-label-md text-label-md">Phòng thi của tôi</span>
+                </a>
                 <div class="px-space-xs pt-space-sm pb-space-2xs">
                     <span class="font-label-sm text-label-sm uppercase text-outline tracking-wider font-semibold">Tài khoản</span>
                 </div>
@@ -157,6 +212,10 @@
         <!-- Header -->
         <header class="fixed top-0 left-sidebar-width right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-lg">
             <div class="flex items-center gap-space-md">
+                <button id="sidebar-toggle-btn" onclick="toggleSidebar()" aria-label="Mở menu"
+                        class="hidden shrink-0 p-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors">
+                    <span class="material-symbols-outlined text-[24px]">menu</span>
+                </button>
                 <div class="flex flex-col">
                     <span class="font-label-sm text-label-sm font-semibold uppercase tracking-wider text-outline">TRƯỜNG ĐẠI HỌC CÔNG NGHỆ • PHÒNG ĐÀO TẠO</span>
                     <span class="font-headline-sm text-headline-sm font-bold text-primary tracking-tight" layout:fragment="page-title">HỆ THỐNG QUẢN LÝ KỲ THI TẬP TRUNG</span>
@@ -298,6 +357,7 @@
                         <span class="font-label-md text-label-md font-semibold text-on-surface leading-tight truncate" sec:authentication="name" title="Tên người dùng">Tên người dùng</span>
                         <span class="font-body-sm text-body-sm text-on-surface-variant leading-tight truncate">
                             <span sec:authorize="hasRole('ADMIN')">Quản trị viên</span>
+                            <span sec:authorize="hasRole('QUAN_LY')">Quản lý</span>
                             <span sec:authorize="hasRole('GIANG_VIEN')">Giảng viên</span>
                         </span>
                     </div>
@@ -319,7 +379,23 @@
         </main>
     </div>
 
+    <script>
+        // Sidebar off-canvas trên tablet/điện thoại (<=1024px) — mục 6 ke-hoach-mo-rong-dot-2.md.
+        function toggleSidebar() {
+            document.querySelector('aside.w-sidebar-width').classList.toggle('sidebar-open');
+            document.getElementById('sidebar-overlay').classList.toggle('active');
+        }
+        function closeSidebar() {
+            document.querySelector('aside.w-sidebar-width').classList.remove('sidebar-open');
+            document.getElementById('sidebar-overlay').classList.remove('active');
+        }
+        // Đóng sidebar mỗi khi chọn 1 mục menu trên màn hình nhỏ, tránh che mất nội dung vừa điều hướng tới.
+        document.querySelectorAll('aside.w-sidebar-width nav a').forEach(function (a) {
+            a.addEventListener('click', function () {
+                if (window.innerWidth <= 1024) closeSidebar();
+            });
+        });
+    </script>
     <th:block layout:fragment="scripts"></th:block>
 </body>
 </html>
-

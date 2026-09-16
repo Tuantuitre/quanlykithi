@@ -36,6 +36,19 @@ public class NguoiDung {
     @Column(name = "vai_tro", nullable = false)
     private VaiTro vaiTro;
 
+    // Chỉ có ý nghĩa khi vaiTro = QUAN_LY (Trưởng khoa / Phó khoa). Ràng buộc này là
+    // ràng buộc mức ỨNG DỤNG (validate ở Service), không phải vi phạm 3NF — xem mục 5.2
+    // ke-hoach-mo-rong-dot-2.md.
+    @Enumerated(EnumType.STRING)
+    @Column(name = "chuc_vu_quan_ly", length = 20)
+    private ChucVuQuanLy chucVuQuanLy;
+
+    // Khoa mà tài khoản QUAN_LY phụ trách — chỉ dùng để hiển thị/ghi log (vd "Trưởng
+    // khoa CNTT vừa..."), KHÔNG dùng để lọc dữ liệu theo khoa (xem giả định G1).
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "khoa_id")
+    private Khoa khoa;
+
     @Column(name = "kich_hoat", nullable = false)
     private boolean kichHoat = true;
 
@@ -70,6 +83,10 @@ public class NguoiDung {
     }
 
     public enum VaiTro {
-        ADMIN, GIANG_VIEN, SINH_VIEN
+        ADMIN, QUAN_LY, GIANG_VIEN, SINH_VIEN
+    }
+
+    public enum ChucVuQuanLy {
+        TRUONG_KHOA, PHO_KHOA
     }
 }

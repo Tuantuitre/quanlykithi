@@ -1,6 +1,10 @@
 package com.truong.quanlykythi.service;
 
 import com.truong.quanlykythi.dto.ThiSinhImportDTO;
+import com.truong.quanlykythi.entity.Khoa;
+import com.truong.quanlykythi.entity.KhoaHoc;
+import com.truong.quanlykythi.repository.KhoaHocRepository;
+import com.truong.quanlykythi.repository.KhoaRepository;
 import com.truong.quanlykythi.repository.ThiSinhRepository;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -11,15 +15,21 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 @Service
 public class ExcelImportService {
 
     private final ThiSinhRepository thiSinhRepository;
+    private final KhoaRepository khoaRepository;
+    private final KhoaHocRepository khoaHocRepository;
 
-    public ExcelImportService(ThiSinhRepository thiSinhRepository) {
+    public ExcelImportService(ThiSinhRepository thiSinhRepository, KhoaRepository khoaRepository,
+                               KhoaHocRepository khoaHocRepository) {
         this.thiSinhRepository = thiSinhRepository;
+        this.khoaRepository = khoaRepository;
+        this.khoaHocRepository = khoaHocRepository;
     }
 
     public List<ThiSinhImportDTO> readAndValidate(MultipartFile file, Long caThiId) throws Exception {
@@ -78,6 +88,30 @@ public class ExcelImportService {
                 // Môn thi
                 Cell cellMonThi = row.getCell(5);
                 dto.setMonThi(getCellValueAsString(cellMonThi));
+
+                // Khoa (cột 6, tuỳ chọn) — đối chiếu với bảng khoa theo mã hoặc tên (không phân biệt
+                // hoa/thường); để trống hoặc không khớp thì bỏ qua, KHÔNG chặn import vì khoa_id của
+                // thi_sinh là cột nullable (mục 2.4 ke-hoach-mo-rong-dot-2.md).
+                Cell cellKhoa = row.getCell(6);
+                String khoaText = getCellValueAsString(cellKhoa);
+                dto.setKhoa(khoaText);
+                if (khoaText != null && !khoaText.trim().isEmpty()) {
+                    Optional<Khoa> khoaOpt = khoaRepository.findByMaKhoaIgnoreCase(khoaText.trim());
+                    if (khoaOpt.isEmpty()) {
+                        khoaOpt = khoaRepository.findByTenKhoaIgnoreCase(khoaText.trim());
+                    }
+                    khoaOpt.ifPresent(k -> dto.setKhoaId(k.getId()));
+                }
+
+                // Khóa học (cột 7, tuỳ chọn) — đối chiếu với bảng khoa_hoc theo tên (không phân biệt
+                // hoa/thường); cùng quy tắc "không chặn import" như Khoa ở trên.
+                Cell cellKhoaHoc = row.getCell(7);
+                String khoaHocText = getCellValueAsString(cellKhoaHoc);
+                dto.setKhoaHoc(khoaHocText);
+                if (khoaHocText != null && !khoaHocText.trim().isEmpty()) {
+                    Optional<KhoaHoc> khoaHocOpt = khoaHocRepository.findByTenKhoaHocIgnoreCase(khoaHocText.trim());
+                    khoaHocOpt.ifPresent(kh -> dto.setKhoaHocId(kh.getId()));
+                }
 
                 dto.setLoi(loi);
                 dto.setChiTietLoi(chiTietLoi.toString().trim());

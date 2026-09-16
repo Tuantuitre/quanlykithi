@@ -14,4 +14,6 @@ public interface GiangVienRepository extends JpaRepository<GiangVien, Long> {
     boolean existsByMaGvAndIdNot(String maGv, Long id);
     
     Optional<GiangVien> findByNguoiDungId(Long nguoiDungId);
+
+    long countByKhoaId(Long khoaId);
 }

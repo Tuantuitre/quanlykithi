@@ -39,22 +39,22 @@ public class CaThiController {
 
     
     // ===================== LỊCH THI TỔNG THỂ =====================
-    @GetMapping("/admin/ca-thi/all")
+    @GetMapping("/quan-ly/ca-thi/all")
     public String listAllCaThi(@RequestParam(defaultValue = "0") int page,
                                @RequestParam(defaultValue = "20") int size, Model model) {
         org.springframework.data.domain.Page<CaThi> caThiPage = caThiService.findAll(org.springframework.data.domain.PageRequest.of(page, size, org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "kyThiMonThi.ngayThi")));
         model.addAttribute("caThiPage", caThiPage);
         model.addAttribute("activeMenu", "lich-thi-tong-the");
-        return "admin/ca-thi/all-list";
+        return "quan-ly/ca-thi/all-list";
     }
 
     // ===================== CA THI (thuộc KyThiMonThi) =====================
 
     /**
-     * GET /admin/ky-thi-mon-thi/{id}/ca-thi
+     * GET /quan-ly/ky-thi-mon-thi/{id}/ca-thi
      * Xem danh sách ca thi + form tạo mới
      */
-    @GetMapping("/admin/ky-thi-mon-thi/{kyThiMonThiId}/ca-thi")
+    @GetMapping("/quan-ly/ky-thi-mon-thi/{kyThiMonThiId}/ca-thi")
     public String listCaThi(@PathVariable Long kyThiMonThiId, Model model) {
         // Đồng bộ trạng thái Hoàn thành theo thời gian thực tế trước khi hiển thị,
         // để nút Sửa/Xoá bị khoá đúng ngay cả khi scheduler định kỳ chưa kịp chạy.
@@ -67,15 +67,15 @@ public class CaThiController {
         model.addAttribute("kyThiMonThiId", kyThiMonThiId);
         model.addAttribute("caThiList", caThiList);
         model.addAttribute("activeMenu", "ky-thi");
-        return "admin/ca-thi/list";
+        return "quan-ly/ca-thi/list";
     }
 
     /**
-     * POST /admin/ky-thi-mon-thi/{id}/ca-thi
+     * POST /quan-ly/ky-thi-mon-thi/{id}/ca-thi
      * Tạo ca thi mới
      */
-    @PostMapping("/admin/ky-thi-mon-thi/{kyThiMonThiId}/ca-thi")
-    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Tạo ca thi")
+    @PostMapping("/quan-ly/ky-thi-mon-thi/{kyThiMonThiId}/ca-thi")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_QUAN_LY, hanhDong = "Tạo ca thi")
     public String createCaThi(@PathVariable Long kyThiMonThiId,
                               @RequestParam @DateTimeFormat(pattern = "HH:mm") LocalTime gioBatDau,
                               @RequestParam @DateTimeFormat(pattern = "HH:mm") LocalTime gioKetThuc,
@@ -86,14 +86,14 @@ public class CaThiController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
-        return "redirect:/admin/ky-thi-mon-thi/" + kyThiMonThiId + "/ca-thi";
+        return "redirect:/quan-ly/ky-thi-mon-thi/" + kyThiMonThiId + "/ca-thi";
     }
 
     /**
-     * POST /admin/ca-thi/{id}/xoa  (hidden DELETE)
+     * POST /quan-ly/ca-thi/{id}/xoa  (hidden DELETE)
      */
-    @PostMapping("/admin/ca-thi/{caThiId}/xoa")
-    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Xóa ca thi")
+    @PostMapping("/quan-ly/ca-thi/{caThiId}/xoa")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_QUAN_LY, hanhDong = "Xóa ca thi")
     public String deleteCaThi(@PathVariable Long caThiId,
                               @RequestParam Long kyThiMonThiId,
                               RedirectAttributes redirectAttributes) {
@@ -103,14 +103,14 @@ public class CaThiController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
-        return "redirect:/admin/ky-thi-mon-thi/" + kyThiMonThiId + "/ca-thi";
+        return "redirect:/quan-ly/ky-thi-mon-thi/" + kyThiMonThiId + "/ca-thi";
     }
 
     /**
-     * POST /admin/ca-thi/{id}/chot  — Chốt hoàn thành ca thi
+     * POST /quan-ly/ca-thi/{id}/chot  — Chốt hoàn thành ca thi
      */
-    @PostMapping("/admin/ca-thi/{caThiId}/chot")
-    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Chốt hoàn thành ca thi")
+    @PostMapping("/quan-ly/ca-thi/{caThiId}/chot")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_QUAN_LY, hanhDong = "Chốt hoàn thành ca thi")
     public String chotCaThi(@PathVariable Long caThiId,
                             @RequestParam Long kyThiMonThiId,
                             RedirectAttributes redirectAttributes) {
@@ -122,13 +122,13 @@ public class CaThiController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
-        return "redirect:/admin/ky-thi-mon-thi/" + kyThiMonThiId + "/ca-thi";
+        return "redirect:/quan-ly/ky-thi-mon-thi/" + kyThiMonThiId + "/ca-thi";
     }
 
     /**
-     * GET /admin/ca-thi/{id}/chi-tiet — Xem chi tiết ca thi
+     * GET /quan-ly/ca-thi/{id}/chi-tiet — Xem chi tiết ca thi
      */
-    @GetMapping("/admin/ca-thi/{caThiId}/chi-tiet")
+    @GetMapping("/quan-ly/ca-thi/{caThiId}/chi-tiet")
     public String chiTietCaThi(@PathVariable Long caThiId, Model model) {
         CaThi caThi = caThiService.findById(caThiId);
         List<com.truong.quanlykythi.entity.ThiSinh> dsThiSinh = caThiService.getThiSinhByCaThi(caThiId);
@@ -145,16 +145,16 @@ public class CaThiController {
         model.addAttribute("soBinhThuong", soBinhThuong);
         model.addAttribute("soCamThi", soCamThi);
         model.addAttribute("activeMenu", "ky-thi");
-        return "admin/ca-thi/chi-tiet";
+        return "quan-ly/ca-thi/chi-tiet";
     }
 
     // ===================== PHONG THI CỦA CA THI =====================
 
     /**
-     * GET /admin/ca-thi/{id}/phong-thi
+     * GET /quan-ly/ca-thi/{id}/phong-thi
      * Cấu hình phòng thi cho ca thi
      */
-    @GetMapping("/admin/ca-thi/{caThiId}/phong-thi")
+    @GetMapping("/quan-ly/ca-thi/{caThiId}/phong-thi")
     public String phongThiConfig(@PathVariable Long caThiId, Model model) {
         caThiService.dongCacCaThiDaKetThuc();
         CaThi caThi = caThiService.findById(caThiId);
@@ -165,15 +165,15 @@ public class CaThiController {
         model.addAttribute("daGan", daGan);
         model.addAttribute("tatCaPhong", tatCaPhong);
         model.addAttribute("activeMenu", "ky-thi");
-        return "admin/ca-thi/phong-config";
+        return "quan-ly/ca-thi/phong-config";
     }
 
     /**
-     * POST /admin/ca-thi/{id}/phong-thi
+     * POST /quan-ly/ca-thi/{id}/phong-thi
      * Gán phòng thi vào ca thi
      */
-    @PostMapping("/admin/ca-thi/{caThiId}/phong-thi")
-    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Gán phòng thi vào ca thi")
+    @PostMapping("/quan-ly/ca-thi/{caThiId}/phong-thi")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_QUAN_LY, hanhDong = "Gán phòng thi vào ca thi")
     public String ganPhong(@PathVariable Long caThiId,
                            @RequestParam Long phongThiId,
                            RedirectAttributes redirectAttributes) {
@@ -183,15 +183,15 @@ public class CaThiController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
-        return "redirect:/admin/ca-thi/" + caThiId + "/phong-thi";
+        return "redirect:/quan-ly/ca-thi/" + caThiId + "/phong-thi";
     }
 
     /**
-     * POST /admin/ca-thi/{id}/phong-thi/{ctptId}/xoa
+     * POST /quan-ly/ca-thi/{id}/phong-thi/{ctptId}/xoa
      * Gỡ phòng thi khỏi ca thi
      */
-    @PostMapping("/admin/ca-thi/{caThiId}/phong-thi/{ctptId}/xoa")
-    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Gỡ phòng thi khỏi ca thi")
+    @PostMapping("/quan-ly/ca-thi/{caThiId}/phong-thi/{ctptId}/xoa")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_QUAN_LY, hanhDong = "Gỡ phòng thi khỏi ca thi")
     public String goPhong(@PathVariable Long caThiId,
                           @PathVariable Long ctptId,
                           RedirectAttributes redirectAttributes) {
@@ -201,6 +201,6 @@ public class CaThiController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
-        return "redirect:/admin/ca-thi/" + caThiId + "/phong-thi";
+        return "redirect:/quan-ly/ca-thi/" + caThiId + "/phong-thi";
     }
 }

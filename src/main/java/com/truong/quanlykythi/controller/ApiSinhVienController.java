@@ -12,7 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/admin/api/sinh-vien")
+@RequestMapping("/quan-ly/api/sinh-vien")
 public class ApiSinhVienController {
 
     private final NguoiDungRepository nguoiDungRepository;

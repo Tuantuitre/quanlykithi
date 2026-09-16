@@ -26,6 +26,16 @@ public class ThiSinh {
     @Column(name = "lop", length = 50)
     private String lop;
 
+    // Nullable: dữ liệu thí sinh cũ (trước đợt mở rộng) không đủ căn cứ suy ra Khoa/Khóa
+    // học chính xác nên để trống; bắt buộc nhập ở tầng ứng dụng cho thí sinh mới (Service).
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "khoa_id")
+    private Khoa khoa;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "khoa_hoc_id")
+    private KhoaHoc khoaHoc;
+
     @Column(name = "sbd", length = 20)
     private String sbd;
 

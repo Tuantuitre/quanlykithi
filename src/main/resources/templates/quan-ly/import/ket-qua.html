@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head><title>Kết quả Import</title></head>
+<body>
+<div layout:fragment="content">
+
+  <!-- Stepper -->
+  <div class="stepper">
+    <div class="step done">
+      <div class="step-node">1</div>
+      <span class="step-label">Upload file</span>
+    </div>
+    <div class="step-track"></div>
+    <div class="step done">
+      <div class="step-node">2</div>
+      <span class="step-label">Xem trước</span>
+    </div>
+    <div class="step-track"></div>
+    <div class="step done">
+      <div class="step-node">3</div>
+      <span class="step-label">Xác nhận</span>
+    </div>
+    <div class="step-track"></div>
+    <div class="step done">
+      <div class="step-node">4</div>
+      <span class="step-label">Kết quả</span>
+    </div>
+  </div>
+
+  <div class="alert alert-success" style="padding:1.25rem;">
+    <div>
+      <h3 style="font-size:16px;font-weight:700;margin-bottom:0.25rem;">Import thành công!</h3>
+      <p style="font-size:13px;opacity:0.9;">
+        Đã phân bổ <strong>[[${result.tongThiSinh}]]</strong> thí sinh vào
+        <strong>[[${result.soPhong}]]</strong> phòng thi và tự động phân công giám thị.
+      </p>
+    </div>
+  </div>
+
+  <div class="flex gap-3 mb-4">
+    <a th:href="@{'/quan-ly/ca-thi/' + ${caThi.id} + '/thi-sinh'}" class="btn btn-outline">Xem danh sách thí sinh</a>
+    <a th:href="@{'/quan-ly/ca-thi/' + ${caThi.id} + '/phan-cong'}" class="btn btn-outline">Xem lịch phân công</a>
+    <a th:href="@{'/quan-ly/ca-thi/' + ${caThi.id} + '/xuat/danh-sach-phong'}" class="btn btn-primary">Xuất Excel Danh sách</a>
+    <a th:href="@{'/quan-ly/ca-thi/' + ${caThi.id} + '/xuat/phan-cong-coi-thi'}" class="btn btn-secondary">Xuất Excel Phân công</a>
+  </div>
+
+  <h3 style="font-size:16px;font-weight:700;margin-bottom:1rem;">Chi tiết phân bổ</h3>
+
+  <div class="grid" style="display:grid; grid-template-columns:1fr; gap:1.5rem;">
+    <!-- Duyệt qua từng phòng -->
+    <div th:each="entry : ${result.phanPhong}" class="section-card">
+      <div class="section-header" style="background:#f1f5f9;">
+        <span class="section-title">
+          Phòng: <strong th:text="${entry.key.tenPhong}"></strong>
+          <span style="color:var(--text-secondary);font-weight:400;">
+            (Sức chứa: [[${entry.key.sucChua}]] | Đã xếp: [[${entry.value.size()}]])
+          </span>
+        </span>
+      </div>
+      <div class="section-body">
+        <!-- Giám thị -->
+        <div style="margin-bottom:1rem; padding:1rem; background:#f8fafc; border-radius:var(--radius-md); border:1px solid var(--border);">
+          <h4 style="font-size:12px;font-weight:600;margin-bottom:0.5rem;text-transform:uppercase;color:var(--text-secondary);">Giám thị coi thi</h4>
+          <div class="flex gap-3" style="flex-wrap:wrap;">
+            <div th:each="gv,gvStat : ${result.phanCongGiamThi.get(entry.key)}"
+                 style="display:flex;align-items:center;gap:0.5rem;background:#fff;padding:0.4rem 0.75rem;border-radius:var(--radius-full);border:1px solid var(--border);font-size:12px;">
+              <span th:text="${gvStat.index == 0 ? 'GT1' : 'GT2'}" class="badge badge-blue"></span>
+              <strong th:text="${gv.hoTen}"></strong>
+              <span style="color:var(--text-muted);" th:text="${'(' + gv.maGV + ')'}"></span>
+            </div>
+            <div th:if="${#lists.isEmpty(result.phanCongGiamThi.get(entry.key))}" class="text-muted" style="font-size:12px;">
+              Chưa có giám thị
+            </div>
+          </div>
+        </div>
+
+        <!-- Thí sinh -->
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>STT</th>
+                <th>SBD</th>
+                <th>Mã SV</th>
+                <th>Họ và tên</th>
+                <th>Lớp</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="ts : ${entry.value}">
+                <td class="font-mono" th:text="${ts.soThuTuPhong}"></td>
+                <td class="font-mono"><strong th:text="${ts.sbd}"></strong></td>
+                <td class="font-mono" th:text="${ts.maSV}"></td>
+                <td th:text="${ts.hoTen}"></td>
+                <td th:text="${ts.lop}"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

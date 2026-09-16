@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head><title>Preview Dữ liệu Import</title></head>
+<body>
+<div layout:fragment="content">
+<div class="flex flex-col w-full gap-space-lg">
+
+    <!-- Breadcrumb banner -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-2xs">
+        <div class="flex items-center gap-2 flex-wrap">
+            <a th:href="@{'/quan-ly/ca-thi/' + ${caThi.id} + '/import'}" class="flex items-center text-outline hover:text-primary transition-colors font-label-md font-medium">
+                <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                Tải lại file
+            </a>
+            <span class="text-outline">/</span>
+            <span class="font-label-md font-semibold text-on-surface">Preview Dữ liệu</span>
+        </div>
+        <h1 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">
+            Xác nhận danh sách Thí sinh
+        </h1>
+        <p class="font-body-md text-outline"
+           th:text="${caThi.kyThiMonThi.monThi.maMon} + ' - ' + ${caThi.kyThiMonThi.monThi.tenMon} + ' | Ca ' + ${caThi.gioBatDau} + ' đến ' + ${caThi.gioKetThuc}">
+        </p>
+    </div>
+
+    <!-- Tóm tắt -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+        <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm border-l-4 border-primary">
+            <p class="font-label-sm text-outline uppercase tracking-wider">Tổng số dòng đã đọc</p>
+            <p class="font-headline-lg font-bold text-on-surface mt-1" th:text="${previewData.tongSo}">0</p>
+        </div>
+        <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm border-l-4 border-tertiary">
+            <p class="font-label-sm text-outline uppercase tracking-wider">Số dòng hợp lệ</p>
+            <p class="font-headline-lg font-bold text-on-surface mt-1" th:text="${previewData.soLopLe}">0</p>
+        </div>
+        <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm border-l-4 border-error">
+            <p class="font-label-sm text-outline uppercase tracking-wider">Số dòng lỗi</p>
+            <p class="font-headline-lg font-bold text-error mt-1" th:text="${previewData.soLoi}">0</p>
+        </div>
+    </div>
+
+    <!-- Alert cảnh báo nếu có lỗi hoặc vượt sức chứa -->
+    <div th:if="${warningCapacity}" class="bg-amber-100 text-amber-900 p-space-md rounded-lg font-body-md flex items-start gap-2 shadow-sm border border-amber-300">
+        <span class="material-symbols-outlined mt-0.5">warning</span>
+        <div>
+            <strong>Lưu ý quan trọng:</strong> <span th:text="${warningCapacity}"></span>
+        </div>
+    </div>
+
+    <!-- Alert cảnh báo nếu có lỗi -->
+    <div th:if="${previewData.soLoi > 0}" class="bg-error-container text-on-error-container p-space-md rounded-lg font-body-md flex items-start gap-2">
+        <span class="material-symbols-outlined mt-0.5">warning</span>
+        <div>
+            <strong>Chú ý:</strong> Có <span th:text="${previewData.soLoi}"></span> dòng bị lỗi.
+            Các dòng này sẽ bị bỏ qua và không được xếp vào phòng thi. Hãy kiểm tra lại file Excel nếu cần thiết, hoặc bấm Xác nhận để tiếp tục với các dòng hợp lệ.
+        </div>
+    </div>
+
+    <!-- Bảng xem trước -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
+        <div class="flex items-center justify-between mb-space-md">
+            <h2 class="font-headline-md font-bold text-on-surface tracking-tight">Chi tiết dữ liệu</h2>
+            <form th:action="@{'/quan-ly/ca-thi/' + ${caThi.id} + '/import/xac-nhan'}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <button type="submit" 
+                        class="bg-primary text-on-primary px-space-lg py-2 rounded-lg font-label-md font-semibold hover:opacity-90 transition-opacity flex items-center gap-2"
+                        th:disabled="${previewData.soLopLe == 0}"
+                        th:classappend="${previewData.soLopLe == 0} ? 'opacity-50 cursor-not-allowed' : ''">
+                    <span class="material-symbols-outlined text-[20px]">play_arrow</span>
+                    Xác nhận & Tự động xếp phòng
+                </button>
+            </form>
+        </div>
+
+        <div class="overflow-x-auto w-full max-h-[600px] overflow-y-auto">
+            <table class="w-full text-left font-body-md text-body-md relative border-collapse">
+                <thead class="sticky top-0 bg-surface-container-lowest z-10 shadow-sm">
+                <tr class="bg-surface-container-low text-outline font-label-sm text-label-sm uppercase tracking-wider">
+                    <th class="py-space-xs px-space-sm">STT</th>
+                    <th class="py-space-xs px-space-sm">Mã SV</th>
+                    <th class="py-space-xs px-space-sm">Họ và Tên</th>
+                    <th class="py-space-xs px-space-sm">Ngày sinh</th>
+                    <th class="py-space-xs px-space-sm">Lớp</th>
+                    <th class="py-space-xs px-space-sm">Khoa</th>
+                    <th class="py-space-xs px-space-sm">Môn thi</th>
+                    <th class="py-space-xs px-space-sm">Tình trạng</th>
+                </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant/30">
+                
+                <!-- Dòng lỗi hiển thị trước -->
+                <tr th:each="ts : ${previewData.danhSachLoi}" class="bg-error-container/20">
+                    <td class="py-space-sm px-space-sm font-data-tabular" th:text="${ts.stt}"></td>
+                    <td class="py-space-sm px-space-sm font-data-tabular" th:text="${ts.maSv}"></td>
+                    <td class="py-space-sm px-space-sm font-semibold text-error" th:text="${ts.hoTen}"></td>
+                    <td class="py-space-sm px-space-sm font-data-tabular" th:text="${ts.ngaySinh}"></td>
+                    <td class="py-space-sm px-space-sm" th:text="${ts.lop}"></td>
+                    <td class="py-space-sm px-space-sm text-on-surface-variant" th:text="${ts.khoa}"></td>
+                    <td class="py-space-sm px-space-sm" th:text="${ts.monThi}"></td>
+                    <td class="py-space-sm px-space-sm text-error font-semibold flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[16px]">error</span>
+                        <span th:text="${ts.chiTietLoi}"></span>
+                    </td>
+                </tr>
+
+                <!-- Dòng hợp lệ -->
+                <tr th:each="ts : ${previewData.danhSachHopLe}" class="hover:bg-surface-container-low/50">
+                    <td class="py-space-sm px-space-sm font-data-tabular text-outline" th:text="${ts.stt}"></td>
+                    <td class="py-space-sm px-space-sm font-data-tabular" th:text="${ts.maSv}"></td>
+                    <td class="py-space-sm px-space-sm font-semibold" th:text="${ts.hoTen}"></td>
+                    <td class="py-space-sm px-space-sm font-data-tabular" th:text="${ts.ngaySinh}"></td>
+                    <td class="py-space-sm px-space-sm" th:text="${ts.lop}"></td>
+                    <td class="py-space-sm px-space-sm text-on-surface-variant" th:text="${ts.khoa}"></td>
+                    <td class="py-space-sm px-space-sm" th:text="${ts.monThi}"></td>
+                    <td class="py-space-sm px-space-sm">
+                        <span class="inline-flex px-2 py-0.5 rounded-full bg-tertiary-container text-on-tertiary-container font-label-sm">Hợp lệ</span>
+                    </td>
+                </tr>
+                
+                <tr th:if="${previewData.tongSo == 0}">
+                    <td colspan="7" class="py-space-lg text-center text-outline">Không có dữ liệu trong file.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+</div>
+</body>
+</html>

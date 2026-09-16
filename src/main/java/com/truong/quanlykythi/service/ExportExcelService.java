@@ -220,6 +220,9 @@ public class ExportExcelService {
                 row.createCell(5).setCellValue(pc.getCaThi().getGioBatDau().toString());
                 row.createCell(6).setCellValue(pc.getPhongThi().getTenPhong());
                 row.createCell(7).setCellValue(
+                        // Mọi giá trị khác GIAM_THI_1 coi là giám thị phụ. Xác nhận: sau khi bỏ
+                        // GIAM_SAT khỏi VaiTroGiamThi (mục 4 ke-hoach-mo-rong-dot-2.md), enum chỉ còn
+                        // đúng 2 giá trị nên điều kiện dưới đây vẫn đúng, không cần sửa.
                         pc.getVaiTro() == PhanCongCoiThi.VaiTroGiamThi.GIAM_THI_1
                                 ? "Giám thị 1" : "Giám thị 2");
             }

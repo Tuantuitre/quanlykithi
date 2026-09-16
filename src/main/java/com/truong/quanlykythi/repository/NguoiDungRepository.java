@@ -9,7 +9,11 @@ import java.util.Optional;
 public interface NguoiDungRepository extends JpaRepository<NguoiDung, Long> {
     Optional<NguoiDung> findByEmail(String email);
     boolean existsByEmail(String email);
+    boolean existsByEmailAndIdNot(String email, Long id);
     java.util.List<NguoiDung> findByVaiTro(NguoiDung.VaiTro vaiTro);
+    org.springframework.data.domain.Page<NguoiDung> findByVaiTroOrderByCreatedAtDesc(NguoiDung.VaiTro vaiTro, org.springframework.data.domain.Pageable pageable);
+    org.springframework.data.domain.Page<NguoiDung> findAllByOrderByCreatedAtDesc(org.springframework.data.domain.Pageable pageable);
     Optional<NguoiDung> findByMaNdAndVaiTro(String maNd, NguoiDung.VaiTro vaiTro);
     Optional<NguoiDung> findFirstByHoTenAndVaiTro(String hoTen, NguoiDung.VaiTro vaiTro);
+    long countByKhoaId(Long khoaId);
 }

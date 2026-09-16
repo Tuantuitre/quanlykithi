@@ -55,6 +55,15 @@
                 </div>
             </div>
             <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm border border-outline-variant/30 flex items-center gap-space-md">
+                <div class="w-11 h-11 rounded-lg bg-primary-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-on-primary-container">account_balance</span>
+                </div>
+                <div>
+                    <p class="text-on-surface-variant font-label-md">Hành vi Quản lý</p>
+                    <p class="font-title-lg font-semibold text-on-surface" th:text="${tongHanhViQuanLy}">0</p>
+                </div>
+            </div>
+            <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm border border-outline-variant/30 flex items-center gap-space-md">
                 <div class="w-11 h-11 rounded-lg bg-error-container flex items-center justify-center shrink-0">
                     <span class="material-symbols-outlined text-on-error-container">admin_panel_settings</span>
                 </div>
@@ -79,6 +88,10 @@
                 <a th:href="@{/admin/nhat-ky-he-thong(loai='HANH_VI_GIANG_VIEN', keyword=${keyword}, tuNgay=${tuNgay}, denNgay=${denNgay})}"
                    th:class="${loai != null and loai.name() == 'HANH_VI_GIANG_VIEN'} ? 'px-4 py-2 rounded-full bg-primary text-on-primary font-medium text-sm flex items-center gap-1' : 'px-4 py-2 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-medium text-sm transition-colors flex items-center gap-1'">
                     <span class="material-symbols-outlined text-[16px]">school</span> Hành vi Giảng viên
+                </a>
+                <a th:href="@{/admin/nhat-ky-he-thong(loai='HANH_VI_QUAN_LY', keyword=${keyword}, tuNgay=${tuNgay}, denNgay=${denNgay})}"
+                   th:class="${loai != null and loai.name() == 'HANH_VI_QUAN_LY'} ? 'px-4 py-2 rounded-full bg-primary text-on-primary font-medium text-sm flex items-center gap-1' : 'px-4 py-2 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-medium text-sm transition-colors flex items-center gap-1'">
+                    <span class="material-symbols-outlined text-[16px]">account_balance</span> Hành vi Quản lý
                 </a>
                 <a th:href="@{/admin/nhat-ky-he-thong(loai='HANH_VI_ADMIN', keyword=${keyword}, tuNgay=${tuNgay}, denNgay=${denNgay})}"
                    th:class="${loai != null and loai.name() == 'HANH_VI_ADMIN'} ? 'px-4 py-2 rounded-full bg-primary text-on-primary font-medium text-sm flex items-center gap-1' : 'px-4 py-2 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-medium text-sm transition-colors flex items-center gap-1'">
@@ -132,12 +145,16 @@
                                     <span class="material-symbols-outlined text-[14px]">login</span> Đăng nhập</span>
                                 <span th:if="${nk.loaiNhatKy.name() == 'HANH_VI_GIANG_VIEN'}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-secondary-container text-on-secondary-container text-xs font-semibold whitespace-nowrap">
                                     <span class="material-symbols-outlined text-[14px]">school</span> Giảng viên</span>
+                                <span th:if="${nk.loaiNhatKy.name() == 'HANH_VI_QUAN_LY'}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary-container text-on-primary-container text-xs font-semibold whitespace-nowrap">
+                                    <span class="material-symbols-outlined text-[14px]">account_balance</span> Quản lý</span>
                                 <span th:if="${nk.loaiNhatKy.name() == 'HANH_VI_ADMIN'}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-error-container text-on-error-container text-xs font-semibold whitespace-nowrap">
                                     <span class="material-symbols-outlined text-[14px]">admin_panel_settings</span> Admin</span>
                             </td>
                             <td class="py-space-md px-space-md">
                                 <div class="font-medium text-on-surface" th:text="${nk.hoTen ?: nk.taiKhoan}"></div>
                                 <div class="text-xs text-on-surface-variant" th:text="${nk.taiKhoan}"></div>
+                                <div th:if="${nk.loaiNhatKy.name() == 'HANH_VI_QUAN_LY' and khoaTheoTaiKhoan.get(nk.taiKhoan) != null}"
+                                     class="text-xs text-primary mt-0.5" th:text="'Khoa: ' + ${khoaTheoTaiKhoan.get(nk.taiKhoan)}"></div>
                             </td>
                             <td class="py-space-md px-space-md text-on-surface font-medium whitespace-nowrap" th:text="${nk.hanhDong}"></td>
                             <td class="py-space-md px-space-md text-on-surface-variant text-sm max-w-md break-words" th:text="${nk.moTa}"></td>

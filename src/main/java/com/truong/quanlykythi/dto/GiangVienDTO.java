@@ -14,8 +14,8 @@ public class GiangVienDTO {
     @NotBlank(message = "Họ tên không được để trống")
     private String hoTen;
 
-    @NotBlank(message = "Khoa không được để trống")
-    private String khoa;
+    @jakarta.validation.constraints.NotNull(message = "Vui lòng chọn khoa")
+    private Long khoaId;
 
     @NotBlank(message = "Môn giảng dạy chính không được để trống")
     private String monGiangDayChinh;

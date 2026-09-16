@@ -18,7 +18,7 @@ import com.truong.quanlykythi.entity.ThongBao;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
-@RequestMapping("/admin/phong-thi")
+@RequestMapping("/quan-ly/phong-thi")
 public class PhongThiController {
 
     private final PhongThiService phongThiService;
@@ -42,18 +42,18 @@ public class PhongThiController {
             model.addAttribute("phongThiDTO", new PhongThiDTO());
         }
         
-        return "admin/phong-thi/list";
+        return "quan-ly/phong-thi/list";
     }
 
     @PostMapping
-    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Tạo phòng thi")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_QUAN_LY, hanhDong = "Tạo phòng thi")
     public String createPhongThi(@Valid @ModelAttribute("phongThiDTO") PhongThiDTO dto,
                                  BindingResult result,
                                  RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
             redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.phongThiDTO", result);
             redirectAttributes.addFlashAttribute("phongThiDTO", dto);
-            return "redirect:/admin/phong-thi";
+            return "redirect:/quan-ly/phong-thi";
         }
         try {
             phongThiService.save(dto);
@@ -62,11 +62,11 @@ public class PhongThiController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
-        return "redirect:/admin/phong-thi";
+        return "redirect:/quan-ly/phong-thi";
     }
 
     @PutMapping("/{id}")
-    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Cập nhật phòng thi")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_QUAN_LY, hanhDong = "Cập nhật phòng thi")
     public String updatePhongThi(@PathVariable Long id,
                                  @Valid @ModelAttribute("phongThiDTO") PhongThiDTO dto,
                                  BindingResult result,
@@ -76,7 +76,7 @@ public class PhongThiController {
             redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.phongThiDTO", result);
             redirectAttributes.addFlashAttribute("phongThiDTO", dto);
             redirectAttributes.addFlashAttribute("showEditModalId", id);
-            return "redirect:/admin/phong-thi";
+            return "redirect:/quan-ly/phong-thi";
         }
         try {
             phongThiService.save(dto);
@@ -85,11 +85,11 @@ public class PhongThiController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
-        return "redirect:/admin/phong-thi";
+        return "redirect:/quan-ly/phong-thi";
     }
 
     @PostMapping("/{id}/xoa")
-    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Xóa phòng thi")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_QUAN_LY, hanhDong = "Xóa phòng thi")
     public String deletePhongThi(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
             phongThiService.delete(id);
@@ -98,6 +98,6 @@ public class PhongThiController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
-        return "redirect:/admin/phong-thi";
+        return "redirect:/quan-ly/phong-thi";
     }
 }

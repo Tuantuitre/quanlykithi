@@ -84,6 +84,7 @@ public class SecurityConfig {
                 // tấn công không cần thiết (nếu sau này ai đó lỡ tạo lại endpoint đó sẽ vô
                 // tình public nó ra ngoài mà không hay biết).
                 .requestMatchers("/admin/**").hasRole("ADMIN")
+                .requestMatchers("/quan-ly/**").hasRole("QUAN_LY")
                 .requestMatchers("/giang-vien/**").hasRole("GIANG_VIEN")
                 .anyRequest().authenticated()
             )

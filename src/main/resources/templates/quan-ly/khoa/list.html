@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title>Quản lý Khoa</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="flex flex-col w-full space-y-space-lg pb-space-2xl">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm bg-surface-container-lowest p-space-md rounded-xl shadow-sm">
+            <div class="flex flex-col space-y-space-2xs">
+                <nav class="flex items-center gap-space-2xs text-outline font-label-sm uppercase tracking-wider">
+                    <span class="hover:text-primary transition-colors cursor-pointer">Tổng quan</span>
+                    <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+                    <span class="text-primary font-bold">Quản lý Khoa</span>
+                </nav>
+                <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight font-bold">Quản lý Khoa &amp; Khóa học</h1>
+                <p class="text-on-surface-variant font-body-md">Dữ liệu Khoa dùng làm danh mục dùng chung cho Hồ sơ giảng viên và Quản lý thí sinh.</p>
+            </div>
+        </div>
+
+        <div th:if="${successMessage}" class="bg-primary-container text-on-primary-container p-space-md rounded-lg font-body-md flex items-center shadow-sm">
+            <span class="material-symbols-outlined mr-2">check_circle</span>
+            <span th:text="${successMessage}"></span>
+        </div>
+        <div th:if="${errorMessage}" class="bg-error-container text-on-error-container p-space-md rounded-lg font-body-md flex items-center shadow-sm">
+            <span class="material-symbols-outlined mr-2">error</span>
+            <span th:text="${errorMessage}"></span>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-space-lg items-start">
+
+            <!-- ===================== KHOA ===================== -->
+            <div class="flex flex-col space-y-space-md">
+                <div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+                    <div class="p-space-md border-b border-surface-container flex justify-between items-center bg-surface-container-low/30">
+                        <h2 class="font-headline-md text-headline-md font-bold text-on-surface">Danh sách Khoa</h2>
+                        <span class="font-label-sm text-label-sm bg-surface-container text-on-surface-variant px-space-sm py-1 rounded-full font-semibold" th:text="${khoaList.size()} + ' khoa'">0 khoa</span>
+                    </div>
+                    <div class="overflow-x-auto w-full">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                            <tr class="bg-surface-container-low text-outline font-label-sm text-label-sm uppercase tracking-wider">
+                                <th class="py-space-sm px-space-md font-semibold">Mã khoa</th>
+                                <th class="py-space-sm px-space-md font-semibold">Tên khoa</th>
+                                <th class="py-space-sm px-space-md font-semibold text-right">Thao tác</th>
+                            </tr>
+                            </thead>
+                            <tbody class="divide-y divide-surface-container font-body-md text-body-md text-on-surface">
+                            <tr th:each="k : ${khoaList}" class="hover:bg-surface-container-low/50 transition-colors">
+                                <td class="py-table-cell-padding-y px-space-md font-data-tabular font-semibold text-primary" th:text="${k.maKhoa}">CNTT</td>
+                                <td class="py-table-cell-padding-y px-space-md" th:text="${k.tenKhoa}">Công nghệ thông tin</td>
+                                <td class="py-table-cell-padding-y px-space-md text-right">
+                                    <div class="flex items-center justify-end gap-1">
+                                        <button type="button" class="p-1.5 rounded hover:bg-surface-container-high text-primary transition-colors"
+                                                th:data-id="${k.id}" th:data-ma="${k.maKhoa}" th:data-ten="${k.tenKhoa}"
+                                                onclick="openEditKhoaModal(this)" title="Sửa khoa">
+                                            <span class="material-symbols-outlined text-[20px]">edit</span>
+                                        </button>
+                                        <form th:action="@{/quan-ly/khoa/{id}/xoa(id=${k.id})}" method="post" class="inline-block" onsubmit="return confirm('Xoá khoa này? (Sẽ báo lỗi nếu còn giảng viên/thí sinh/tài khoản quản lý thuộc khoa)');">
+                                            <button type="submit" class="p-1.5 rounded hover:bg-error-container hover:text-on-error-container text-on-surface-variant transition-colors" title="Xoá khoa">
+                                                <span class="material-symbols-outlined text-[20px]">delete</span>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(khoaList)}">
+                                <td colspan="3" class="py-space-xl text-center text-outline">Chưa có khoa nào được khai báo.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col space-y-space-sm">
+                    <div class="flex items-center gap-space-xs border-b border-surface-container pb-space-xs mb-space-xs">
+                        <span class="material-symbols-outlined text-primary text-[22px]" id="khoaFormIcon">add_business</span>
+                        <h2 id="khoaFormTitle" class="font-headline-sm text-headline-sm text-on-surface font-bold">Thêm khoa mới</h2>
+                    </div>
+                    <form id="khoaForm" th:action="@{/quan-ly/khoa}" th:object="${khoaDTO}" method="post" class="flex flex-col gap-space-md">
+                        <input type="hidden" id="_methodKhoa" name="_method" value="post"/>
+                        <input type="hidden" id="khoaFormId" name="id" th:field="*{id}"/>
+                        <div class="flex flex-col gap-space-2xs">
+                            <label for="maKhoa" class="font-label-sm text-label-sm font-semibold text-on-surface">Mã khoa *</label>
+                            <input type="text" id="maKhoa" th:field="*{maKhoa}" placeholder="VD: CNTT"
+                                   class="px-space-sm py-2 rounded-lg bg-surface-container-low border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface" required>
+                            <span th:if="${#fields.hasErrors('maKhoa')}" th:errors="*{maKhoa}" class="text-error font-body-sm mt-1"></span>
+                        </div>
+                        <div class="flex flex-col gap-space-2xs">
+                            <label for="tenKhoa" class="font-label-sm text-label-sm font-semibold text-on-surface">Tên khoa *</label>
+                            <input type="text" id="tenKhoa" th:field="*{tenKhoa}" placeholder="VD: Công nghệ thông tin"
+                                   class="px-space-sm py-2 rounded-lg bg-surface-container-low border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface" required>
+                            <span th:if="${#fields.hasErrors('tenKhoa')}" th:errors="*{tenKhoa}" class="text-error font-body-sm mt-1"></span>
+                        </div>
+                        <div class="flex gap-space-sm pt-space-xs border-t border-surface-container">
+                            <button type="submit" id="khoaBtnSubmit" class="flex-1 bg-primary text-on-primary py-2 rounded-lg font-label-md font-semibold hover:bg-primary-container hover:text-on-primary-container shadow-sm transition-all active:scale-95">Lưu</button>
+                            <button type="button" id="khoaBtnCancel" onclick="resetKhoaForm()" class="hidden flex-1 bg-surface-container-high text-on-surface py-2 rounded-lg font-label-md font-semibold hover:bg-surface-container transition-all">Huỷ</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- ===================== KHÓA HỌC ===================== -->
+            <div class="flex flex-col space-y-space-md">
+                <div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+                    <div class="p-space-md border-b border-surface-container flex justify-between items-center bg-surface-container-low/30">
+                        <h2 class="font-headline-md text-headline-md font-bold text-on-surface">Danh sách Khóa học</h2>
+                        <span class="font-label-sm text-label-sm bg-surface-container text-on-surface-variant px-space-sm py-1 rounded-full font-semibold" th:text="${khoaHocList.size()} + ' khóa'">0 khóa</span>
+                    </div>
+                    <div class="overflow-x-auto w-full">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                            <tr class="bg-surface-container-low text-outline font-label-sm text-label-sm uppercase tracking-wider">
+                                <th class="py-space-sm px-space-md font-semibold">Tên khóa học</th>
+                                <th class="py-space-sm px-space-md font-semibold">Năm bắt đầu</th>
+                                <th class="py-space-sm px-space-md font-semibold text-right">Thao tác</th>
+                            </tr>
+                            </thead>
+                            <tbody class="divide-y divide-surface-container font-body-md text-body-md text-on-surface">
+                            <tr th:each="kh : ${khoaHocList}" class="hover:bg-surface-container-low/50 transition-colors">
+                                <td class="py-table-cell-padding-y px-space-md font-semibold" th:text="${kh.tenKhoaHoc}">K18</td>
+                                <td class="py-table-cell-padding-y px-space-md font-data-tabular" th:text="${kh.namBatDau}">2021</td>
+                                <td class="py-table-cell-padding-y px-space-md text-right">
+                                    <div class="flex items-center justify-end gap-1">
+                                        <button type="button" class="p-1.5 rounded hover:bg-surface-container-high text-primary transition-colors"
+                                                th:data-id="${kh.id}" th:data-ten="${kh.tenKhoaHoc}" th:data-nam="${kh.namBatDau}"
+                                                onclick="openEditKhoaHocModal(this)" title="Sửa khóa học">
+                                            <span class="material-symbols-outlined text-[20px]">edit</span>
+                                        </button>
+                                        <form th:action="@{/quan-ly/khoa/khoa-hoc/{id}/xoa(id=${kh.id})}" method="post" class="inline-block" onsubmit="return confirm('Xoá khóa học này? (Sẽ báo lỗi nếu còn thí sinh thuộc khóa học)');">
+                                            <button type="submit" class="p-1.5 rounded hover:bg-error-container hover:text-on-error-container text-on-surface-variant transition-colors" title="Xoá khóa học">
+                                                <span class="material-symbols-outlined text-[20px]">delete</span>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(khoaHocList)}">
+                                <td colspan="3" class="py-space-xl text-center text-outline">Chưa có khóa học nào được khai báo.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col space-y-space-sm">
+                    <div class="flex items-center gap-space-xs border-b border-surface-container pb-space-xs mb-space-xs">
+                        <span class="material-symbols-outlined text-primary text-[22px]" id="khoaHocFormIcon">add</span>
+                        <h2 id="khoaHocFormTitle" class="font-headline-sm text-headline-sm text-on-surface font-bold">Thêm khóa học mới</h2>
+                    </div>
+                    <form id="khoaHocForm" th:action="@{/quan-ly/khoa/khoa-hoc}" th:object="${khoaHocDTO}" method="post" class="flex flex-col gap-space-md">
+                        <input type="hidden" id="_methodKhoaHoc" name="_method" value="post"/>
+                        <input type="hidden" id="khoaHocFormId" name="id" th:field="*{id}"/>
+                        <div class="flex flex-col gap-space-2xs">
+                            <label for="tenKhoaHoc" class="font-label-sm text-label-sm font-semibold text-on-surface">Tên khóa học *</label>
+                            <input type="text" id="tenKhoaHoc" th:field="*{tenKhoaHoc}" placeholder="VD: K18"
+                                   class="px-space-sm py-2 rounded-lg bg-surface-container-low border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface" required>
+                            <span th:if="${#fields.hasErrors('tenKhoaHoc')}" th:errors="*{tenKhoaHoc}" class="text-error font-body-sm mt-1"></span>
+                        </div>
+                        <div class="flex flex-col gap-space-2xs">
+                            <label for="namBatDau" class="font-label-sm text-label-sm font-semibold text-on-surface">Năm bắt đầu</label>
+                            <input type="number" id="namBatDau" th:field="*{namBatDau}" placeholder="VD: 2021"
+                                   class="px-space-sm py-2 rounded-lg bg-surface-container-low border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface">
+                        </div>
+                        <div class="flex gap-space-sm pt-space-xs border-t border-surface-container">
+                            <button type="submit" id="khoaHocBtnSubmit" class="flex-1 bg-primary text-on-primary py-2 rounded-lg font-label-md font-semibold hover:bg-primary-container hover:text-on-primary-container shadow-sm transition-all active:scale-95">Lưu</button>
+                            <button type="button" id="khoaHocBtnCancel" onclick="resetKhoaHocForm()" class="hidden flex-1 bg-surface-container-high text-on-surface py-2 rounded-lg font-label-md font-semibold hover:bg-surface-container transition-all">Huỷ</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        function openEditKhoaModal(btn) {
+            var id = btn.getAttribute("data-id"), ma = btn.getAttribute("data-ma"), ten = btn.getAttribute("data-ten");
+            document.getElementById("khoaFormTitle").innerText = "Sửa khoa (ID: " + id + ")";
+            document.getElementById("khoaFormIcon").innerText = "edit_square";
+            document.getElementById("khoaFormId").value = id;
+            document.getElementById("maKhoa").value = ma;
+            document.getElementById("tenKhoa").value = ten;
+            document.getElementById("_methodKhoa").value = "put";
+            document.getElementById("khoaForm").action = "/quan-ly/khoa/" + id;
+            document.getElementById("khoaBtnSubmit").innerText = "Cập nhật";
+            document.getElementById("khoaBtnCancel").classList.remove("hidden");
+        }
+        function resetKhoaForm() {
+            document.getElementById("khoaFormTitle").innerText = "Thêm khoa mới";
+            document.getElementById("khoaFormIcon").innerText = "add_business";
+            document.getElementById("khoaFormId").value = "";
+            document.getElementById("maKhoa").value = "";
+            document.getElementById("tenKhoa").value = "";
+            document.getElementById("_methodKhoa").value = "post";
+            document.getElementById("khoaForm").action = "/quan-ly/khoa";
+            document.getElementById("khoaBtnSubmit").innerText = "Lưu";
+            document.getElementById("khoaBtnCancel").classList.add("hidden");
+        }
+
+        function openEditKhoaHocModal(btn) {
+            var id = btn.getAttribute("data-id"), ten = btn.getAttribute("data-ten"), nam = btn.getAttribute("data-nam");
+            document.getElementById("khoaHocFormTitle").innerText = "Sửa khóa học (ID: " + id + ")";
+            document.getElementById("khoaHocFormIcon").innerText = "edit_square";
+            document.getElementById("khoaHocFormId").value = id;
+            document.getElementById("tenKhoaHoc").value = ten;
+            document.getElementById("namBatDau").value = (nam === "null" ? "" : nam);
+            document.getElementById("_methodKhoaHoc").value = "put";
+            document.getElementById("khoaHocForm").action = "/quan-ly/khoa/khoa-hoc/" + id;
+            document.getElementById("khoaHocBtnSubmit").innerText = "Cập nhật";
+            document.getElementById("khoaHocBtnCancel").classList.remove("hidden");
+        }
+        function resetKhoaHocForm() {
+            document.getElementById("khoaHocFormTitle").innerText = "Thêm khóa học mới";
+            document.getElementById("khoaHocFormIcon").innerText = "add";
+            document.getElementById("khoaHocFormId").value = "";
+            document.getElementById("tenKhoaHoc").value = "";
+            document.getElementById("namBatDau").value = "";
+            document.getElementById("_methodKhoaHoc").value = "post";
+            document.getElementById("khoaHocForm").action = "/quan-ly/khoa/khoa-hoc";
+            document.getElementById("khoaHocBtnSubmit").innerText = "Lưu";
+            document.getElementById("khoaHocBtnCancel").classList.add("hidden");
+        }
+
+        var showEditKhoaId = /*[[${showEditKhoaId}]]*/ null;
+        if (showEditKhoaId) {
+            document.getElementById("khoaFormTitle").innerText = "Sửa khoa (ID: " + showEditKhoaId + ")";
+            document.getElementById("khoaFormIcon").innerText = "edit_square";
+            document.getElementById("_methodKhoa").value = "put";
+            document.getElementById("khoaForm").action = "/quan-ly/khoa/" + showEditKhoaId;
+            document.getElementById("khoaBtnSubmit").innerText = "Cập nhật";
+            document.getElementById("khoaBtnCancel").classList.remove("hidden");
+        }
+        var showEditKhoaHocId = /*[[${showEditKhoaHocId}]]*/ null;
+        if (showEditKhoaHocId) {
+            document.getElementById("khoaHocFormTitle").innerText = "Sửa khóa học (ID: " + showEditKhoaHocId + ")";
+            document.getElementById("khoaHocFormIcon").innerText = "edit_square";
+            document.getElementById("_methodKhoaHoc").value = "put";
+            document.getElementById("khoaHocForm").action = "/quan-ly/khoa/khoa-hoc/" + showEditKhoaHocId;
+            document.getElementById("khoaHocBtnSubmit").innerText = "Cập nhật";
+            document.getElementById("khoaHocBtnCancel").classList.remove("hidden");
+        }
+    </script>
+</div>
+</body>
+</html>

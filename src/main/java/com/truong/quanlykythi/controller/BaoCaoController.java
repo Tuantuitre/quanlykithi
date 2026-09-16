@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Controller
-@RequestMapping("/admin/bao-cao")
+@RequestMapping("/quan-ly/bao-cao")
 public class BaoCaoController {
 
     private final ExportDataService exportDataService;
@@ -44,7 +44,7 @@ public class BaoCaoController {
     public String index(Model model) {
         model.addAttribute("kyThiList", kyThiRepository.findAll(org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "id")));
         model.addAttribute("activeMenu", "bao-cao");
-        return "admin/bao-cao/index";
+        return "quan-ly/bao-cao/index";
     }
     
     @GetMapping("/ky-thi/{kyThiId}/ca-thi")

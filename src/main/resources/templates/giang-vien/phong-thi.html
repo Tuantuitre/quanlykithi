@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title>Phòng thi của tôi</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="flex flex-col w-full space-y-space-lg pb-space-2xl">
+
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm bg-surface-container-lowest p-space-md rounded-xl shadow-sm">
+            <div class="flex flex-col space-y-space-2xs">
+                <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight font-bold">Phòng thi của tôi</h1>
+                <p class="font-body-md text-body-md text-on-surface-variant">Toàn bộ thông tin phòng thi cho mỗi lượt bạn được phân công coi thi.</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-space-md">
+            <div th:each="pc : ${dsPhanCong}" class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm border border-outline-variant/30 flex flex-col gap-space-sm">
+                <div class="flex items-start justify-between">
+                    <div class="flex items-center gap-space-xs">
+                        <div class="w-11 h-11 rounded-lg bg-primary-container flex items-center justify-center shrink-0">
+                            <span class="material-symbols-outlined text-on-primary-container">meeting_room</span>
+                        </div>
+                        <div>
+                            <p class="font-title-lg font-bold text-on-surface" th:text="${pc.phongThi.tenPhong}">A1-101</p>
+                            <p class="text-xs text-on-surface-variant" th:text="'Sức chứa: ' + ${pc.phongThi.sucChua} + ' thí sinh'">Sức chứa: 40 thí sinh</p>
+                        </div>
+                    </div>
+                    <span class="inline-flex px-2 py-0.5 rounded-md text-xs font-semibold whitespace-nowrap"
+                          th:classappend="${pc.vaiTro.name() == 'GIAM_THI_1'} ? 'bg-primary-container text-on-primary-container' : 'bg-secondary-container text-on-secondary-container'"
+                          th:text="${pc.vaiTro.name() == 'GIAM_THI_1'} ? 'Giám thị 1' : 'Giám thị 2'">Giám thị 1</span>
+                </div>
+
+                <div class="border-t border-outline-variant/20 pt-space-sm flex flex-col gap-1 text-sm">
+                    <div class="flex items-center gap-1 text-on-surface">
+                        <span class="material-symbols-outlined text-[16px] text-outline">menu_book</span>
+                        <span class="font-medium" th:text="${pc.caThi.kyThiMonThi.monThi.tenMon}">Toán rời rạc</span>
+                    </div>
+                    <div class="flex items-center gap-1 text-on-surface-variant">
+                        <span class="material-symbols-outlined text-[16px] text-outline">assignment</span>
+                        <span th:text="${pc.caThi.kyThiMonThi.kyThi.tenKyThi}">Thi cuối kỳ HK1 2026-2027</span>
+                    </div>
+                    <div class="flex items-center gap-1 text-on-surface-variant">
+                        <span class="material-symbols-outlined text-[16px] text-outline">calendar_today</span>
+                        <span th:text="${#temporals.format(pc.caThi.kyThiMonThi.ngayThi, 'dd/MM/yyyy')}">15/12/2026</span>
+                        <span>•</span>
+                        <span th:text="${#temporals.format(pc.caThi.gioBatDau, 'HH:mm')} + ' - ' + ${#temporals.format(pc.caThi.gioKetThuc, 'HH:mm')}">07:30 - 09:00</span>
+                    </div>
+                    <div class="flex items-center gap-1 text-on-surface-variant">
+                        <span class="material-symbols-outlined text-[16px] text-outline">groups</span>
+                        <span th:text="(${soThiSinhTheoPhanCong.get(pc.id)} ?: 0) + ' / ' + ${pc.phongThi.sucChua} + ' thí sinh đã xếp phòng'">30 / 40 thí sinh đã xếp phòng</span>
+                    </div>
+                </div>
+
+                <div class="pt-space-xs">
+                    <span class="status-badge inline-flex items-center gap-1 px-3 py-1 rounded-full text-label-md font-bold"
+                          th:classappend="${pc.trangThai.name() == 'DA_HOAN_THANH' ? 'bg-primary-container text-on-primary-container' : (pc.trangThai.name() == 'THAT_BAI' ? 'bg-error-container text-on-error-container' : 'bg-surface-container text-on-surface-variant')}">
+                        <span th:text="${pc.trangThai.name() == 'DA_HOAN_THANH' ? 'Đã hoàn thành' : (pc.trangThai.name() == 'THAT_BAI' ? 'Thất bại' : 'Chưa xác nhận')}"></span>
+                    </span>
+                </div>
+            </div>
+
+            <div th:if="${dsPhanCong.isEmpty()}" class="md:col-span-2 xl:col-span-3 p-space-xl bg-surface-container-lowest rounded-xl text-center">
+                <span class="material-symbols-outlined text-[48px] text-outline mb-2">meeting_room</span>
+                <p class="text-on-surface-variant text-body-lg">Bạn chưa được phân công phòng thi nào.</p>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

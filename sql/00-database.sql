@@ -104,9 +104,13 @@ DROP TABLE IF EXISTS `ky_thi`;
 CREATE TABLE `ky_thi` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT,
   `ten_ky_thi` varchar(300) NOT NULL,
+  `nam_hoc` varchar(20) DEFAULT NULL,
+  `hoc_ky` varchar(20) DEFAULT NULL COMMENT 'HOC_KY_1 | HOC_KY_2 | HOC_KY_HE',
+  `loai_ky_thi` varchar(20) DEFAULT NULL COMMENT 'GIUA_KY | CUOI_KY',
+  `dot` varchar(20) DEFAULT NULL COMMENT 'DOT_1 | DOT_2 | DOT_HE',
   `ngay_bat_dau` date NOT NULL,
   `ngay_ket_thuc` date NOT NULL,
-  `trang_thai` enum('NHAP','DANG_TO_CHUC','DA_KET_THUC') NOT NULL DEFAULT 'NHAP',
+  `trang_thai` enum('NHAP','DANG_TO_CHUC','DA_KET_THUC','DA_HUY') NOT NULL DEFAULT 'NHAP',
   `mo_ta` text DEFAULT NULL,
   `created_at` datetime DEFAULT current_timestamp(),
   `updated_at` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp(),
@@ -118,11 +122,12 @@ CREATE TABLE `ky_thi` (
 
 /*Data for the table `ky_thi` */
 
-insert  into `ky_thi`(`id`,`ten_ky_thi`,`ngay_bat_dau`,`ngay_ket_thuc`,`trang_thai`,`mo_ta`,`created_at`,`updated_at`,`ly_do_huy`) values 
-(1,'Thi cuối kỳ HK1 2025-2026','2025-12-15','2025-12-28','DA_KET_THUC','Kỳ thi cuối học kỳ 1 năm học 2025-2026','2026-09-06 03:42:02','2026-09-06 03:42:02',NULL),
-(2,'Thi cuối kỳ HK2 2025-2026','2026-05-20','2026-06-05','DANG_TO_CHUC','Kỳ thi cuối học kỳ 2 năm học 2025-2026','2026-09-06 03:42:02','2026-09-08 16:58:03',NULL),
-(3,'Thi cuối kỳ HK1 2026-2027','2026-12-10','2026-12-25','NHAP','Kỳ thi cuối học kỳ 1 năm học 2026-2027','2026-09-06 03:42:02','2026-09-06 03:42:02',NULL),
-(4,'Kỳ thi Giữa kỳ Tháng 10 năm 2026','2026-10-01','2026-10-31','NHAP','Kỳ thi mẫu tháng 10','2026-09-06 16:13:54','2026-09-06 16:13:54',NULL);
+insert  into `ky_thi`(`id`,`ten_ky_thi`,`nam_hoc`,`hoc_ky`,`loai_ky_thi`,`dot`,`ngay_bat_dau`,`ngay_ket_thuc`,`trang_thai`,`mo_ta`,`created_at`,`updated_at`,`ly_do_huy`) values 
+(1,'Thi cuối kỳ HK1 2025-2026','2025-2026','HOC_KY_1','CUOI_KY','DOT_1','2025-12-15','2025-12-28','DA_KET_THUC','Kỳ thi cuối học kỳ 1 năm học 2025-2026','2026-09-06 03:42:02','2026-09-06 03:42:02',NULL),
+(2,'Thi cuối kỳ HK2 2025-2026','2025-2026','HOC_KY_2','CUOI_KY','DOT_1','2026-05-20','2026-06-05','DANG_TO_CHUC','Kỳ thi cuối học kỳ 2 năm học 2025-2026','2026-09-06 03:42:02','2026-09-08 16:58:03',NULL),
+(3,'Thi cuối kỳ HK1 2026-2027','2026-2027','HOC_KY_1','CUOI_KY','DOT_1','2026-12-10','2026-12-25','NHAP','Kỳ thi cuối học kỳ 1 năm học 2026-2027','2026-09-06 03:42:02','2026-09-06 03:42:02',NULL),
+(4,'Kỳ thi Giữa kỳ Tháng 10 năm 2026','2026-2027','HOC_KY_1','GIUA_KY','DOT_1','2026-10-01','2026-10-31','NHAP','Kỳ thi mẫu tháng 10','2026-09-06 16:13:54','2026-09-06 16:13:54',NULL),
+(5,'Thi hè 2025-2026','2025-2026','HOC_KY_HE','CUOI_KY','DOT_HE','2026-07-01','2026-07-15','DA_KET_THUC','Kỳ thi hè năm học 2025-2026','2026-09-16 10:00:00','2026-09-16 10:00:00',NULL);
 
 /*Table structure for table `ky_thi_mon_thi` */
 

@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 @Controller
-@RequestMapping("/admin/lich-thi-tong-the")
+@RequestMapping("/quan-ly/lich-thi-tong-the")
 public class LichThiTongTheController {
 
     private final KyThiService kyThiService;
@@ -46,7 +46,7 @@ public class LichThiTongTheController {
         model.addAttribute("keyword", keyword);
         model.addAttribute("currentPage", page);
         model.addAttribute("pageSize", size);
-        return "admin/lich-thi-tong-the/list";
+        return "quan-ly/lich-thi-tong-the/list";
     }
 
     @GetMapping("/{id}")
@@ -67,6 +67,6 @@ public class LichThiTongTheController {
         model.addAttribute("thiSinhMap", thiSinhMap);
         model.addAttribute("phongThiMap", phongThiMap);
         
-        return "admin/lich-thi-tong-the/detail";
+        return "quan-ly/lich-thi-tong-the/detail";
     }
 }

@@ -5,6 +5,8 @@ import com.truong.quanlykythi.dto.ThiSinhImportDTO;
 import com.truong.quanlykythi.entity.*;
 import com.truong.quanlykythi.entity.PhanCongCoiThi.VaiTroGiamThi;
 import com.truong.quanlykythi.exception.BusinessException;
+import com.truong.quanlykythi.repository.KhoaHocRepository;
+import com.truong.quanlykythi.repository.KhoaRepository;
 import com.truong.quanlykythi.repository.PhanCongCoiThiRepository;
 import com.truong.quanlykythi.repository.ThiSinhRepository;
 import com.truong.quanlykythi.util.VietnameseNameSortUtil;
@@ -23,17 +25,23 @@ public class ImportExamOrchestratorService {
     private final ThiSinhRepository thiSinhRepository;
     private final PhanCongCoiThiRepository phanCongCoiThiRepository;
     private final CaThiService caThiService;
+    private final KhoaRepository khoaRepository;
+    private final KhoaHocRepository khoaHocRepository;
 
     public ImportExamOrchestratorService(PhongThiAssignmentService phongThiAssignmentService,
                                          GiangVienAssignmentService giangVienAssignmentService,
                                          ThiSinhRepository thiSinhRepository,
                                          PhanCongCoiThiRepository phanCongCoiThiRepository,
-                                         CaThiService caThiService) {
+                                         CaThiService caThiService,
+                                         KhoaRepository khoaRepository,
+                                         KhoaHocRepository khoaHocRepository) {
         this.phongThiAssignmentService = phongThiAssignmentService;
         this.giangVienAssignmentService = giangVienAssignmentService;
         this.thiSinhRepository = thiSinhRepository;
         this.phanCongCoiThiRepository = phanCongCoiThiRepository;
         this.caThiService = caThiService;
+        this.khoaRepository = khoaRepository;
+        this.khoaHocRepository = khoaHocRepository;
     }
 
     @Transactional
@@ -70,6 +78,13 @@ public class ImportExamOrchestratorService {
                 ts.setPhongThi(pt);
                 ts.setMaSv(dto.getMaSv());
                 ts.setHoTen(dto.getHoTen());
+                ts.setLop(dto.getLop());
+                if (dto.getKhoaId() != null) {
+                    khoaRepository.findById(dto.getKhoaId()).ifPresent(ts::setKhoa);
+                }
+                if (dto.getKhoaHocId() != null) {
+                    khoaHocRepository.findById(dto.getKhoaHocId()).ifPresent(ts::setKhoaHoc);
+                }
                 ts.setSbd(""); // SBD sẽ được tạo lúc khác, hoặc generate ở đây nếu có yêu cầu
                 ts.setTrangThai(ThiSinh.TrangThaiThiSinh.BINH_THUONG);
                 

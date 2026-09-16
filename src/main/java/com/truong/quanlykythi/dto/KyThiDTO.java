@@ -27,4 +27,18 @@ public class KyThiDTO {
     private String moTa;
 
     private KyThi.TrangThai trangThai;
+
+    // Bắt buộc nhập cho kỳ thi mới ở tầng Service (dữ liệu cũ có thể để trống) — xem
+    // mục 3.3/5.1 ke-hoach-mo-rong-dot-2.md.
+    @NotBlank(message = "Vui lòng nhập năm học")
+    private String namHoc;
+
+    @NotNull(message = "Vui lòng chọn học kỳ")
+    private KyThi.HocKy hocKy;
+
+    @NotNull(message = "Vui lòng chọn loại kỳ thi")
+    private KyThi.LoaiKyThi loaiKyThi;
+
+    @NotNull(message = "Vui lòng chọn đợt thi")
+    private KyThi.Dot dot;
 }

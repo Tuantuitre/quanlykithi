@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head><title>Preview Import Thí sinh</title></head>
+<body>
+<div layout:fragment="content">
+
+  <!-- Stepper -->
+  <div class="stepper">
+    <div class="step done">
+      <div class="step-node">1</div>
+      <span class="step-label">Upload file</span>
+    </div>
+    <div class="step-track"></div>
+    <div class="step active">
+      <div class="step-node">2</div>
+      <span class="step-label">Xem trước</span>
+    </div>
+    <div class="step-track"></div>
+    <div class="step">
+      <div class="step-node">3</div>
+      <span class="step-label">Xác nhận</span>
+    </div>
+    <div class="step-track"></div>
+    <div class="step">
+      <div class="step-node">4</div>
+      <span class="step-label">Kết quả</span>
+    </div>
+  </div>
+
+  <div class="flex items-center justify-between mb-4">
+    <div>
+      <h2 style="font-size:18px;font-weight:700;">Xem trước dữ liệu import</h2>
+      <div style="font-size:13px;color:var(--text-secondary);" class="mt-1">
+        Ca thi: <strong th:text="${caThi.kyThiMonThi.monThi.tenMon + ' (' + caThi.gioBatDau + ')'}"></strong>
+      </div>
+    </div>
+    <div class="flex gap-3">
+      <div class="badge badge-emerald" style="padding:0.4rem 0.75rem; font-size:13px;">
+        Hợp lệ: <strong th:text="${hopLe}">0</strong>
+      </div>
+      <div class="badge badge-crimson" style="padding:0.4rem 0.75rem; font-size:13px;">
+        Lỗi: <strong th:text="${soLoi}">0</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-card mb-4">
+    <div class="data-table-wrap" style="max-height: 500px; overflow-y: auto;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Dòng Excel</th>
+            <th>Mã SV</th>
+            <th>Họ và tên</th>
+            <th>Ngày sinh</th>
+            <th>Lớp</th>
+            <th>Trạng thái</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="ts : ${previewList}" th:classappend="${ts.coLoi ? 'row-error' : ''}">
+            <td class="font-mono" th:text="${ts.dongExcel}"></td>
+            <td class="font-mono" th:text="${ts.maSV}"></td>
+            <td th:text="${ts.hoTen}"></td>
+            <td class="font-mono" th:text="${ts.ngaySinh != null ? #temporals.format(ts.ngaySinh, 'dd/MM/yyyy') : ''}"></td>
+            <td th:text="${ts.lop}"></td>
+            <td>
+              <span th:if="${!ts.coLoi}" class="badge badge-emerald">Hợp lệ</span>
+              <span th:if="${ts.coLoi}" class="badge badge-crimson" th:text="${ts.thongBaoLoi}"></span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Form Xác nhận -->
+  <div class="section-card" style="max-width:560px;">
+    <div class="section-body">
+      <div th:if="${soLoi > 0}" class="alert alert-warning">
+        Có <strong>[[${soLoi}]]</strong> dòng dữ liệu bị lỗi. Nếu tiếp tục, hệ thống sẽ BỎ QUA các dòng lỗi này.
+      </div>
+
+      <form th:action="@{'/quan-ly/ca-thi/' + ${caThi.id} + '/import/xac-nhan'}" method="post" id="form-xac-nhan">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+        <div class="form-group" style="margin-bottom:1.5rem;">
+          <label class="form-label" for="soGiamThiMoiPhong">Cấu hình phân công giám thị</label>
+          <select id="soGiamThiMoiPhong" name="soGiamThiMoiPhong" class="form-control">
+            <option value="1">1 giám thị / phòng</option>
+            <option value="2" selected>2 giám thị / phòng</option>
+            <option value="3">3 giám thị / phòng</option>
+          </select>
+          <span class="form-hint">Hệ thống sẽ tự động gán giám thị khả dụng vào các phòng theo thuật toán round-robin.</span>
+        </div>
+
+        <div class="flex gap-3">
+          <button type="submit" class="btn btn-primary" th:disabled="${hopLe == 0}">
+            Xác nhận & Tiến hành chia phòng
+          </button>
+          <a th:href="@{'/quan-ly/ca-thi/' + ${caThi.id} + '/import'}" class="btn btn-ghost">Upload lại file khác</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

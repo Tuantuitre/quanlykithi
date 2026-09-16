@@ -1,0 +1,95 @@
+﻿<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head><title>Lịch sử thi</title></head>
+<body>
+<div layout:fragment="content">
+<div class="flex flex-col w-full gap-space-lg">
+
+    <!-- Breadcrumb banner -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+        <div class="flex flex-col gap-space-2xs">
+            <h1 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">Lịch sử thi</h1>
+            <p class="font-body-md text-outline">Chọn một kỳ thi để xem danh sách thí sinh đã dự thi trong kỳ đó</p>
+        </div>
+        <a th:href="@{/quan-ly/thi-sinh}" class="flex items-center gap-2 bg-surface-container-high text-on-surface-variant px-space-md py-2 rounded-lg font-label-md font-semibold hover:bg-surface-container-highest transition-colors border border-outline-variant/30">
+            <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+            Quay lại danh sách thí sinh
+        </a>
+    </div>
+
+    <!-- Chọn kỳ thi -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
+        <form th:action="@{/quan-ly/thi-sinh/lich-su}" method="get" class="flex flex-col sm:flex-row gap-space-sm items-end">
+            <div class="w-full sm:w-96">
+                <label class="block text-label-md font-medium text-on-surface mb-2">Kỳ thi</label>
+                <select name="kyThiId" onchange="this.form.submit()" class="w-full bg-surface-container-lowest border border-outline px-space-sm py-2 rounded-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary">
+                    <option value="">-- Chọn kỳ thi --</option>
+                    <option th:each="kt : ${kyThiList}" th:value="${kt.id}" th:text="${kt.tenKyThi}" th:selected="${kyThiId != null and kyThiId == kt.id}"></option>
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <!-- Chưa chọn kỳ thi -->
+    <div th:if="${kyThiId == null}" class="bg-surface-container-lowest rounded-xl p-space-2xl shadow-sm flex flex-col items-center justify-center text-center gap-space-sm">
+        <span class="material-symbols-outlined text-[48px] text-outline">calendar_month</span>
+        <p class="font-body-lg text-outline">Vui lòng chọn một kỳ thi ở trên để xem danh sách thí sinh đã dự thi.</p>
+    </div>
+
+    <!-- Kết quả -->
+    <div th:if="${kyThiId != null}" class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+        <div class="p-space-lg border-b border-outline-variant/30">
+            <h2 class="font-title-lg text-title-lg font-bold text-on-surface" th:text="'Danh sách thí sinh — ' + (${kyThi != null} ? ${kyThi.tenKyThi} : '')"></h2>
+            <p class="font-body-md text-outline mt-1" th:text="'Tổng số: ' + ${thiSinhPage.totalElements} + ' thí sinh'"></p>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead class="bg-surface-container">
+                    <tr>
+                        <th class="py-space-sm px-space-md w-16 text-center">STT</th>
+                        <th class="py-space-sm px-space-md">Mã SV</th>
+                        <th class="py-space-sm px-space-md">Họ và tên</th>
+                        <th class="py-space-sm px-space-md">Môn thi</th>
+                        <th class="py-space-sm px-space-md">Ngày thi</th>
+                        <th class="py-space-sm px-space-md">Phòng thi</th>
+                        <th class="py-space-sm px-space-md">Trạng thái</th>
+                        <th class="py-space-sm px-space-md text-right">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant/20">
+                    <tr th:if="${thiSinhPage.empty}">
+                        <td colspan="8" class="py-space-lg text-center text-outline">Chưa có thí sinh nào dự thi trong kỳ thi này.</td>
+                    </tr>
+                    <tr th:each="ts, stat : ${thiSinhPage.content}" class="hover:bg-surface-container-low/50 transition-colors">
+                        <td class="py-space-sm px-space-md text-center" th:text="${stat.index + 1 + (currentPage * 50)}"></td>
+                        <td class="py-space-sm px-space-md font-mono" th:text="${ts.maSv}"></td>
+                        <td class="py-space-sm px-space-md" th:text="${ts.hoTen}"></td>
+                        <td class="py-space-sm px-space-md" th:text="${ts.caThi?.kyThiMonThi?.monThi?.tenMon} ?: '—'"></td>
+                        <td class="py-space-sm px-space-md" th:text="${ts.caThi?.kyThiMonThi?.ngayThi != null} ? ${#temporals.format(ts.caThi.kyThiMonThi.ngayThi, 'dd/MM/yyyy')} : '—'"></td>
+                        <td class="py-space-sm px-space-md" th:text="${ts.phongThi?.tenPhong} ?: 'Chưa xếp'"></td>
+                        <td class="py-space-sm px-space-md" th:text="${ts.trangThai}"></td>
+                        <td class="py-space-sm px-space-md text-right">
+                            <a th:href="@{'/quan-ly/thi-sinh/' + ${ts.id} + '/chi-tiet'}" class="inline-flex p-1 text-on-surface-variant hover:text-primary rounded hover:bg-surface-container transition-colors" title="Xem chi tiết">
+                                <span class="material-symbols-outlined text-[18px]">visibility</span>
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <!-- Pagination -->
+        <div th:if="${thiSinhPage.totalPages > 1}" class="flex items-center justify-center gap-1 p-space-md border-t border-outline-variant/30">
+            <a th:each="i : ${#numbers.sequence(0, thiSinhPage.totalPages - 1)}"
+               th:href="@{/quan-ly/thi-sinh/lich-su(kyThiId=${kyThiId}, page=${i})}"
+               th:text="${i + 1}"
+               th:class="${i == currentPage} ? 'px-3 py-1 rounded bg-primary text-on-primary font-semibold' : 'px-3 py-1 rounded hover:bg-surface-container-high text-on-surface-variant'">
+            </a>
+        </div>
+    </div>
+</div>
+</div>
+</body>
+</html>

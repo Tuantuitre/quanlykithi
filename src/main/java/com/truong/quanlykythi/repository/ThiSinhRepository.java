@@ -49,4 +49,8 @@ public interface ThiSinhRepository extends JpaRepository<ThiSinh, Long> {
 
     // Xem lịch sử thi theo kỳ thi (màn "Lịch sử thi" trong Quản lý thí sinh)
     Page<ThiSinh> findByCaThi_KyThiMonThi_KyThi_IdOrderByHoTenAsc(Long kyThiId, Pageable pageable);
+
+    long countByKhoaId(Long khoaId);
+
+    long countByKhoaHocId(Long khoaHocId);
 }

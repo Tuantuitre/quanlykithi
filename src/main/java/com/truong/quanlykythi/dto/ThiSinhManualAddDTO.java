@@ -34,6 +34,10 @@ public class ThiSinhManualAddDTO {
     @Size(max = 50, message = "Lớp tối đa 50 ký tự.")
     private String lop;
 
+    private Long khoaId;
+
+    private Long khoaHocId;
+
     @NotBlank(message = "Vui lòng chọn kỳ thi.")
     private String kyThiId;
 

@@ -39,4 +39,7 @@ public interface NhatKyHeThongRepository extends JpaRepository<NhatKyHeThong, Lo
     long countByLoaiNhatKyAndThoiGianAfter(LoaiNhatKy loai, LocalDateTime tuThoiDiem);
 
     long countByThoiGianAfter(LocalDateTime tuThoiDiem);
+
+    /** Hoạt động gần đây của QUAN_LY/GIANG_VIEN — dùng cho dashboard giám sát của ADMIN. */
+    java.util.List<NhatKyHeThong> findTop10ByLoaiNhatKyInOrderByThoiGianDesc(java.util.List<LoaiNhatKy> loaiList);
 }

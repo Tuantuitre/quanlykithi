@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
@@ -206,7 +206,7 @@
             document.getElementById("email").value = btn.getAttribute("data-email");
             document.getElementById("matKhau").value = ""; 
             
-            document.getElementById("_method").value = "post";
+            document.getElementById("_method").value = "put";
             document.getElementById("giangVienForm").action = "/admin/giang-vien/" + id;
             document.getElementById("btnSubmit").innerText = "Cập nhật";
             
@@ -236,7 +236,7 @@
         if (showCreateForm || showEditId) {
             if (showEditId) {
                 document.getElementById("formTitle").innerText = "Sửa thông tin (ID: " + showEditId + ")";
-                document.getElementById("_method").value = "post";
+                document.getElementById("_method").value = "put";
                 document.getElementById("giangVienForm").action = "/admin/giang-vien/" + showEditId;
                 document.getElementById("btnSubmit").innerText = "Cập nhật";
             } else {

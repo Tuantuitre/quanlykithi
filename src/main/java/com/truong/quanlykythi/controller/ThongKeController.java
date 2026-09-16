@@ -13,7 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
 @Controller
-@RequestMapping("/admin/ky-thi")
+@RequestMapping("/quan-ly/ky-thi")
 public class ThongKeController {
 
     private final KyThiRepository kyThiRepository;
@@ -34,7 +34,7 @@ public class ThongKeController {
         model.addAttribute("kyThi", kyThi);
         model.addAttribute("thongKe", dto);
 
-        return "admin/ky-thi/thong-ke";
+        return "quan-ly/ky-thi/thong-ke";
     }
 }
 

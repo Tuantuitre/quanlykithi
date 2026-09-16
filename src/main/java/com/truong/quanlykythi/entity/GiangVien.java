@@ -19,8 +19,9 @@ public class GiangVien {
     @Column(name = "ho_ten", nullable = false, length = 200)
     private String hoTen;
 
-    @Column(name = "khoa", nullable = false, length = 150)
-    private String khoa;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "khoa_id", nullable = false)
+    private Khoa khoa;
 
     @Column(name = "mon_giang_day_chinh", nullable = false, length = 200)
     private String monGiangDayChinh;

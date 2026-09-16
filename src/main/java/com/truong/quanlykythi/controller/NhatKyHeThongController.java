@@ -1,6 +1,8 @@
 package com.truong.quanlykythi.controller;
 
 import com.truong.quanlykythi.entity.NhatKyHeThong.LoaiNhatKy;
+import com.truong.quanlykythi.entity.NguoiDung;
+import com.truong.quanlykythi.repository.NguoiDungRepository;
 import com.truong.quanlykythi.service.NhatKyHeThongService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -25,9 +27,11 @@ import java.time.LocalTime;
 public class NhatKyHeThongController {
 
     private final NhatKyHeThongService nhatKyHeThongService;
+    private final NguoiDungRepository nguoiDungRepository;
 
-    public NhatKyHeThongController(NhatKyHeThongService nhatKyHeThongService) {
+    public NhatKyHeThongController(NhatKyHeThongService nhatKyHeThongService, NguoiDungRepository nguoiDungRepository) {
         this.nhatKyHeThongService = nhatKyHeThongService;
+        this.nguoiDungRepository = nguoiDungRepository;
     }
 
     @GetMapping
@@ -52,8 +56,19 @@ public class NhatKyHeThongController {
 
         model.addAttribute("tongDangNhap", nhatKyHeThongService.demTheoLoai(LoaiNhatKy.DANG_NHAP));
         model.addAttribute("tongHanhViGiangVien", nhatKyHeThongService.demTheoLoai(LoaiNhatKy.HANH_VI_GIANG_VIEN));
+        model.addAttribute("tongHanhViQuanLy", nhatKyHeThongService.demTheoLoai(LoaiNhatKy.HANH_VI_QUAN_LY));
         model.addAttribute("tongHanhViAdmin", nhatKyHeThongService.demTheoLoai(LoaiNhatKy.HANH_VI_ADMIN));
         model.addAttribute("dangNhapHomNay", nhatKyHeThongService.demTheoLoaiTuDauNgay(LoaiNhatKy.DANG_NHAP));
+
+        // Cột "Khoa" cho các dòng nhật ký của tài khoản QUAN_LY (mục 1.3
+        // ke-hoach-mo-rong-dot-2.md) — để Admin phân biệt hoạt động của từng Trưởng/Phó khoa.
+        java.util.Map<String, String> khoaTheoTaiKhoan = new java.util.HashMap<>();
+        for (NguoiDung nd : nguoiDungRepository.findByVaiTro(NguoiDung.VaiTro.QUAN_LY)) {
+            if (nd.getKhoa() != null) {
+                khoaTheoTaiKhoan.put(nd.getEmail(), nd.getKhoa().getTenKhoa());
+            }
+        }
+        model.addAttribute("khoaTheoTaiKhoan", khoaTheoTaiKhoan);
 
         return "admin/nhat-ky-he-thong/index";
     }

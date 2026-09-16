@@ -25,7 +25,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.List;
 
 @Controller
-@RequestMapping("/admin/ky-thi/{kyThiId}/mon-thi")
+@RequestMapping("/quan-ly/ky-thi/{kyThiId}/mon-thi")
 public class KyThiMonThiController {
 
     private final KyThiMonThiService kyThiMonThiService;
@@ -73,11 +73,11 @@ public class KyThiMonThiController {
             model.addAttribute("formDTO", new KyThiMonThiFormDTO());
         }
 
-        return "admin/mon-thi/list";
+        return "quan-ly/mon-thi/list";
     }
 
     @PostMapping
-    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Thêm môn thi vào kỳ thi")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_QUAN_LY, hanhDong = "Thêm môn thi vào kỳ thi")
     public String addMonThi(@PathVariable Long kyThiId,
                             @Valid @ModelAttribute("formDTO") KyThiMonThiFormDTO formDTO,
                             BindingResult result,
@@ -85,7 +85,7 @@ public class KyThiMonThiController {
         if (result.hasErrors()) {
             redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.formDTO", result);
             redirectAttributes.addFlashAttribute("formDTO", formDTO);
-            return "redirect:/admin/ky-thi/" + kyThiId + "/mon-thi";
+            return "redirect:/quan-ly/ky-thi/" + kyThiId + "/mon-thi";
         }
         try {
             kyThiMonThiService.addMonThiToKyThi(kyThiId, formDTO);
@@ -94,11 +94,11 @@ public class KyThiMonThiController {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
             redirectAttributes.addFlashAttribute("formDTO", formDTO);
         }
-        return "redirect:/admin/ky-thi/" + kyThiId + "/mon-thi";
+        return "redirect:/quan-ly/ky-thi/" + kyThiId + "/mon-thi";
     }
 
     @PostMapping("/{ktmtId}/xoa")
-    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Xóa môn thi khỏi kỳ thi")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_QUAN_LY, hanhDong = "Xóa môn thi khỏi kỳ thi")
     public String deleteMonThi(@PathVariable Long kyThiId,
                                @PathVariable Long ktmtId,
                                RedirectAttributes redirectAttributes) {
@@ -108,7 +108,7 @@ public class KyThiMonThiController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
-        return "redirect:/admin/ky-thi/" + kyThiId + "/mon-thi";
+        return "redirect:/quan-ly/ky-thi/" + kyThiId + "/mon-thi";
     }
 
     @GetMapping("/{ktmtId}/chi-tiet")
@@ -156,7 +156,7 @@ public class KyThiMonThiController {
         model.addAttribute("dsCaThiStats", dsCaThiStats);
         model.addAttribute("activeMenu", "ky-thi");
         
-        return "admin/mon-thi/chi-tiet";
+        return "quan-ly/mon-thi/chi-tiet";
     }
 }
 

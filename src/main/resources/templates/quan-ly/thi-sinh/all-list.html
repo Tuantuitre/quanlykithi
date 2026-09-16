@@ -1,0 +1,354 @@
+﻿<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head><title>Quản lý Tất cả Thí sinh</title></head>
+<body>
+<div layout:fragment="content">
+<div class="flex flex-col w-full gap-space-lg">
+
+    <!-- Breadcrumb banner -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+        <div class="flex flex-col gap-space-2xs">
+            <h1 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">Quản lý Tất cả Thí sinh</h1>
+            <p class="font-body-md text-outline">Thí sinh thuộc các ca thi hiện tại / sắp tới. Các ca thi đã kết thúc không hiển thị ở đây — xem ở "Lịch sử thi".</p>
+        </div>
+        <div class="flex items-center gap-space-sm">
+            <a th:href="@{/quan-ly/thi-sinh/lich-su}" class="flex items-center gap-2 bg-surface-container-high text-on-surface-variant px-space-md py-2 rounded-lg font-label-md font-semibold hover:bg-surface-container-highest transition-colors border border-outline-variant/30">
+                <span class="material-symbols-outlined text-[20px]">history</span>
+                Lịch sử thi
+            </a>
+            <button onclick="document.getElementById('manualAddModal').classList.remove('hidden')" class="flex items-center gap-2 bg-surface-container-high text-on-surface-variant px-space-md py-2 rounded-lg font-label-md font-semibold hover:bg-surface-container-highest transition-colors border border-outline-variant/30">
+                <span class="material-symbols-outlined text-[20px]">person_add</span>
+                Thêm sinh viên
+            </button>
+            <button onclick="document.getElementById('importModal').classList.remove('hidden')" class="flex items-center gap-2 bg-surface-container-high text-on-surface-variant px-space-md py-2 rounded-lg font-label-md font-semibold hover:bg-surface-container-highest transition-colors border border-outline-variant/30">
+                <span class="material-symbols-outlined text-[20px]">upload_file</span>
+                Nhập từ Excel
+            </button>
+            <button onclick="document.getElementById('autoAssignModal').classList.remove('hidden')" class="flex items-center gap-2 bg-primary text-on-primary px-space-md py-2 rounded-lg font-label-md font-semibold hover:opacity-90 transition-opacity">
+                <span class="material-symbols-outlined text-[20px]">magic_button</span>
+                Xếp phòng tự động
+            </button>
+        </div>
+    </div>
+
+    <!-- Alert Messages -->
+    <div th:if="${successMessage}" class="bg-primary-container text-on-primary-container p-space-md rounded-lg font-body-md flex items-center gap-2 shadow-sm">
+        <span class="material-symbols-outlined">check_circle</span>
+        <span th:text="${successMessage}"></span>
+    </div>
+    <div th:if="${errorMessage}" class="bg-error-container text-on-error-container p-space-md rounded-lg font-body-md flex items-center gap-2 shadow-sm">
+        <span class="material-symbols-outlined">error</span>
+        <span th:text="${errorMessage}"></span>
+    </div>
+
+    <!-- Main Content -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+        <div class="overflow-x-auto w-full">
+            <table class="w-full text-left font-body-md whitespace-nowrap">
+                <thead>
+                <tr class="bg-surface-container-low text-outline font-label-sm uppercase tracking-wider">
+                    <th class="py-space-xs px-space-sm rounded-l-lg">Mã SV</th>
+                    <th class="py-space-xs px-space-sm">Họ Tên</th>
+                    <th class="py-space-xs px-space-sm">Khoa</th>
+                    <th class="py-space-xs px-space-sm">Môn Thi</th>
+                    <th class="py-space-xs px-space-sm">Ca Thi</th>
+                    <th class="py-space-xs px-space-sm text-center">Trạng Thái Xếp Phòng</th>
+                    <th class="py-space-xs px-space-sm text-right rounded-r-lg">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant/30">
+                <tr th:if="${#lists.isEmpty(thiSinhPage.content)}">
+                    <td colspan="7" class="text-center py-space-xl text-outline font-body-md">Không có thí sinh nào trong hệ thống.</td>
+                </tr>
+                <tr th:each="ts : ${thiSinhPage.content}" class="hover:bg-surface-container-low/50 transition-colors">
+                    <td class="py-space-sm px-space-sm font-data-tabular font-semibold text-on-surface" th:text="${ts.maSv}">SV001</td>
+                    <td class="py-space-sm px-space-sm font-semibold text-primary" th:text="${ts.hoTen}">Nguyễn Văn A</td>
+                    <td class="py-space-sm px-space-sm text-on-surface-variant text-sm" th:text="${ts.khoa != null ? ts.khoa.tenKhoa : '—'}">CNTT</td>
+                    <td class="py-space-sm px-space-sm text-on-surface">
+                        <div class="flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[16px] text-outline">menu_book</span>
+                            <span th:text="${ts.caThi.kyThiMonThi.monThi.tenMon}">Kiểm thử phần mềm</span>
+                        </div>
+                    </td>
+                    <td class="py-space-sm px-space-sm text-on-surface font-data-tabular">
+                        <div class="flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[16px] text-outline">schedule</span>
+                            <span th:text="${ts.caThi.kyThiMonThi.ngayThi != null ? #temporals.format(ts.caThi.kyThiMonThi.ngayThi, 'dd/MM/yyyy') : 'Chưa xếp'} + ' ' + ${ts.caThi.gioBatDau} + '-' + ${ts.caThi.gioKetThuc}">15/10/2026 07:30-09:00</span>
+                        </div>
+                    </td>
+                    <td class="py-space-sm px-space-sm text-center">
+                        <span th:if="${ts.phongThi != null}" class="inline-flex items-center gap-1 bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full font-label-sm">
+                            <span class="material-symbols-outlined text-[14px]">meeting_room</span>
+                            <span th:text="${ts.phongThi.tenPhong}">A201</span>
+                        </span>
+                        <span th:if="${ts.phongThi == null}" class="inline-flex items-center gap-1 bg-surface-container-high text-on-surface-variant px-2 py-0.5 rounded-full font-label-sm">
+                            <span class="material-symbols-outlined text-[14px]">help</span>
+                            Chưa xếp
+                        </span>
+                    </td>
+                    <td class="py-space-sm px-space-sm text-right whitespace-nowrap">
+                        <a th:href="@{'/quan-ly/thi-sinh/' + ${ts.id} + '/chi-tiet'}"
+                           class="inline-flex p-1 text-on-surface-variant hover:text-primary rounded hover:bg-surface-container transition-colors"
+                           title="Xem chi tiết thí sinh">
+                            <span class="material-symbols-outlined text-[18px]">visibility</span>
+                        </a>
+                        <a th:href="@{'/quan-ly/ca-thi/' + ${ts.caThi.id} + '/thi-sinh?editId=' + ${ts.id}}" 
+                           class="inline-flex p-1 text-on-surface-variant hover:text-primary rounded hover:bg-surface-container transition-colors" 
+                           title="Sửa phòng thi (Chuyển đến màn quản lý Ca thi)">
+                            <span class="material-symbols-outlined text-[18px]">edit</span>
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div th:if="${thiSinhPage.totalPages > 1}" class="flex items-center justify-between mt-space-md border-t border-outline-variant/30 pt-space-md">
+            <span class="font-body-sm text-outline" th:text="'Trang ' + (${currentPage + 1}) + ' / ' + ${thiSinhPage.totalPages}"></span>
+            <div class="flex gap-1">
+                <a th:if="${currentPage > 0}"
+                   th:href="@{/quan-ly/thi-sinh(page=${currentPage - 1})}"
+                   class="px-3 py-1 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm transition-colors">
+                    Trước
+                </a>
+                <span th:unless="${currentPage > 0}"
+                      class="px-3 py-1 rounded bg-surface-container/50 text-outline/50 font-label-sm cursor-not-allowed">
+                    Trước
+                </span>
+                
+                <a th:if="${currentPage < thiSinhPage.totalPages - 1}"
+                   th:href="@{/quan-ly/thi-sinh(page=${currentPage + 1})}"
+                   class="px-3 py-1 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm transition-colors">
+                    Sau
+                </a>
+                <span th:unless="${currentPage < thiSinhPage.totalPages - 1}"
+                      class="px-3 py-1 rounded bg-surface-container/50 text-outline/50 font-label-sm cursor-not-allowed">
+                    Sau
+                </span>
+            </div>
+        </div>
+    </div>
+    <!-- Modal Xếp phòng tự động (bắt buộc chọn kỳ thi trước) -->
+    <div id="autoAssignModal" class="hidden fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-surface-variant/80 backdrop-blur-sm transition-opacity" aria-hidden="true" onclick="document.getElementById('autoAssignModal').classList.add('hidden')"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div class="inline-block align-bottom bg-surface-container-lowest rounded-2xl text-left overflow-hidden shadow-lg transform transition-all sm:my-8 sm:align-middle sm:max-w-lg w-full p-space-lg border border-outline-variant/30">
+                <div class="flex justify-between items-center mb-space-md">
+                    <h3 class="text-title-lg font-bold text-on-surface flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">magic_button</span>
+                        Xếp phòng tự động
+                    </h3>
+                    <button type="button" onclick="document.getElementById('autoAssignModal').classList.add('hidden')" class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-full p-1 transition-colors">
+                        <span class="material-symbols-outlined">close</span>
+                    </button>
+                </div>
+                <form th:action="@{/quan-ly/thi-sinh/auto-assign}" method="post" class="flex flex-col gap-space-md"
+                      onsubmit="return confirm('Hệ thống sẽ tự động xếp phòng cho các sinh viên chưa có phòng trong kỳ thi đã chọn (phân bổ theo tên Alphabet vào các phòng còn trống của từng ca thi). Bạn có chắc chắn muốn thực hiện?');">
+                    <div>
+                        <label class="block text-label-md font-medium text-on-surface mb-2">Chọn kỳ thi <span class="text-error">*</span></label>
+                        <select name="kyThiId" required class="w-full bg-surface-container-lowest border border-outline px-space-sm py-2 rounded-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all">
+                            <option value="">-- Vui lòng chọn kỳ thi --</option>
+                            <option th:each="kt : ${kyThiList}" th:value="${kt.id}" th:text="${kt.tenKyThi}"></option>
+                        </select>
+                        <p class="mt-1 text-body-sm text-outline">Chỉ các thí sinh chưa có phòng trong kỳ thi này sẽ được xếp.</p>
+                    </div>
+                    <div class="mt-space-sm flex gap-space-sm justify-end">
+                        <button type="button" onclick="document.getElementById('autoAssignModal').classList.add('hidden')" class="px-space-md py-2 text-label-md font-medium text-on-surface-variant bg-surface-container-high hover:bg-surface-container-highest rounded-lg transition-colors">Hủy</button>
+                        <button type="submit" class="px-space-md py-2 text-label-md font-medium text-on-primary bg-primary hover:opacity-90 rounded-lg transition-opacity shadow-sm">Xếp phòng</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Thêm sinh viên thủ công (chọn kỳ thi -> chọn nhiều môn thi/ca thi) -->
+    <div id="manualAddModal" class="hidden fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-surface-variant/80 backdrop-blur-sm transition-opacity" aria-hidden="true" onclick="document.getElementById('manualAddModal').classList.add('hidden')"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div class="inline-block align-bottom bg-surface-container-lowest rounded-2xl text-left overflow-hidden shadow-lg transform transition-all sm:my-8 sm:align-middle sm:max-w-lg w-full p-space-lg border border-outline-variant/30">
+                <div class="flex justify-between items-center mb-space-md">
+                    <h3 class="text-title-lg font-bold text-on-surface flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">person_add</span>
+                        Thêm sinh viên
+                    </h3>
+                    <button type="button" onclick="document.getElementById('manualAddModal').classList.add('hidden')" class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-full p-1 transition-colors">
+                        <span class="material-symbols-outlined">close</span>
+                    </button>
+                </div>
+                <form th:action="@{/quan-ly/thi-sinh/them-thu-cong}" th:object="${manualAddDTO}" method="post" class="flex flex-col gap-space-md">
+                    <div class="grid grid-cols-2 gap-space-sm">
+                        <div>
+                            <label class="block text-label-md font-medium text-on-surface mb-1">Mã sinh viên <span class="text-error">*</span></label>
+                            <input type="text" th:field="*{maSv}" required class="w-full bg-surface-container-lowest border border-outline px-space-sm py-2 rounded-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary">
+                        </div>
+                        <div>
+                            <label class="block text-label-md font-medium text-on-surface mb-1">Lớp</label>
+                            <input type="text" th:field="*{lop}" class="w-full bg-surface-container-lowest border border-outline px-space-sm py-2 rounded-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-space-sm">
+                        <div>
+                            <label class="block text-label-md font-medium text-on-surface mb-1">Khoa</label>
+                            <select th:field="*{khoaId}" class="w-full bg-surface-container-lowest border border-outline px-space-sm py-2 rounded-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary">
+                                <option value="">-- Chọn khoa --</option>
+                                <option th:each="k : ${khoaList}" th:value="${k.id}" th:text="${k.tenKhoa}"></option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-label-md font-medium text-on-surface mb-1">Khóa học</label>
+                            <select th:field="*{khoaHocId}" class="w-full bg-surface-container-lowest border border-outline px-space-sm py-2 rounded-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary">
+                                <option value="">-- Chọn khóa học --</option>
+                                <option th:each="kh : ${khoaHocList}" th:value="${kh.id}" th:text="${kh.tenKhoaHoc}"></option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-label-md font-medium text-on-surface mb-1">Họ và tên <span class="text-error">*</span></label>
+                        <input type="text" th:field="*{hoTen}" required class="w-full bg-surface-container-lowest border border-outline px-space-sm py-2 rounded-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary">
+                    </div>
+                    <div>
+                        <label class="block text-label-md font-medium text-on-surface mb-1">Ngày sinh</label>
+                        <input type="date" th:field="*{ngaySinh}" class="w-full bg-surface-container-lowest border border-outline px-space-sm py-2 rounded-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary">
+                    </div>
+                    <div>
+                        <label class="block text-label-md font-medium text-on-surface mb-1">Kỳ thi <span class="text-error">*</span></label>
+                        <select id="manualAddKyThi" name="kyThiId" required onchange="locMonThiTheoKyThi()" class="w-full bg-surface-container-lowest border border-outline px-space-sm py-2 rounded-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary">
+                            <option value="">-- Chọn kỳ thi --</option>
+                            <option th:each="kt : ${kyThiList}" th:value="${kt.id}" th:text="${kt.tenKyThi}"></option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-label-md font-medium text-on-surface mb-1">Môn thi / Ca thi (có thể chọn nhiều) <span class="text-error">*</span></label>
+                        <div id="manualAddCaThiList" class="max-h-48 overflow-y-auto border border-outline rounded-lg p-space-sm flex flex-col gap-1 bg-surface-container-lowest">
+                            <label th:each="ct : ${caThiList}"
+                                   th:attr="data-kythi=${ct.kyThiMonThi.kyThi.id}"
+                                   class="manual-add-cathi-option hidden items-center gap-2 text-body-sm text-on-surface py-1 cursor-pointer">
+                                <input type="checkbox" name="caThiIds" th:value="${ct.id}">
+                                <span th:text="${ct.kyThiMonThi.monThi.tenMon} + ' — ' + ${#temporals.format(ct.kyThiMonThi.ngayThi, 'dd/MM/yyyy')} + ' (' + ${ct.gioBatDau} + '-' + ${ct.gioKetThuc} + ')'"></span>
+                            </label>
+                            <span id="manualAddCaThiEmpty" class="text-body-sm text-outline italic">Vui lòng chọn kỳ thi để hiện danh sách môn thi.</span>
+                        </div>
+                        <p class="mt-1 text-body-sm text-outline">Hệ thống sẽ tự kiểm tra và chặn nếu các môn được chọn bị trùng giờ thi.</p>
+                    </div>
+                    <div class="mt-space-sm flex gap-space-sm justify-end">
+                        <button type="button" onclick="document.getElementById('manualAddModal').classList.add('hidden')" class="px-space-md py-2 text-label-md font-medium text-on-surface-variant bg-surface-container-high hover:bg-surface-container-highest rounded-lg transition-colors">Hủy</button>
+                        <button type="submit" class="px-space-md py-2 text-label-md font-medium text-on-primary bg-primary hover:opacity-90 rounded-lg transition-opacity shadow-sm">Thêm sinh viên</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Import Excel -->
+    <div id="importModal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <!-- Background overlay -->
+            <div class="fixed inset-0 bg-surface-variant/80 backdrop-blur-sm transition-opacity" aria-hidden="true" onclick="document.getElementById('importModal').classList.add('hidden')"></div>
+
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+            <div class="inline-block align-bottom bg-surface-container-lowest rounded-2xl text-left overflow-hidden shadow-lg transform transition-all sm:my-8 sm:align-middle sm:max-w-lg w-full p-space-lg border border-outline-variant/30">
+                <div class="flex justify-between items-center mb-space-md">
+                    <h3 class="text-title-lg font-bold text-on-surface flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">upload_file</span>
+                        Nhập Thí sinh từ Excel
+                    </h3>
+                    <button type="button" onclick="document.getElementById('importModal').classList.add('hidden')" class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-full p-1 transition-colors">
+                        <span class="material-symbols-outlined">close</span>
+                    </button>
+                </div>
+                
+                <form id="importForm" method="post" enctype="multipart/form-data" class="flex flex-col gap-space-md">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                    <div>
+                        <label class="block text-label-md font-medium text-on-surface mb-2">Chọn Ca thi đích <span class="text-error">*</span></label>
+                        <select id="caThiSelect" required class="w-full bg-surface-container-lowest border border-outline px-space-sm py-2 rounded-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all">
+                            <option value="">-- Vui lòng chọn Ca thi --</option>
+                            <option th:each="ct : ${caThiList}" 
+                                    th:value="${ct.id}" 
+                                    th:text="${ct.kyThiMonThi.kyThi.tenKyThi} + ' - ' + ${ct.kyThiMonThi.monThi.tenMon} + ' | Ca ' + ${ct.gioBatDau} + ' (Ngày ' + ${#temporals.format(ct.kyThiMonThi.ngayThi, 'dd/MM/yyyy')} + ')'">
+                            </option>
+                        </select>
+                        <p class="mt-1 text-body-sm text-outline">Thí sinh trong file Excel sẽ được gán vào Ca thi này.</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-label-md font-medium text-on-surface mb-2">File Excel (.xlsx) <span class="text-error">*</span></label>
+                        <input type="file" name="file" accept=".xlsx,.xls" required class="w-full text-body-md text-on-surface file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-label-md file:font-semibold file:bg-primary-container file:text-on-primary-container hover:file:bg-primary-container/80 transition-all border border-outline rounded-lg bg-surface-container-lowest">
+                    </div>
+                    
+                    <div class="mt-space-sm text-body-sm text-outline bg-surface-container p-3 rounded-lg flex items-start gap-2">
+                        <span class="material-symbols-outlined text-[18px]">info</span>
+                        <div>
+                            <span>Bạn cần sử dụng đúng biểu mẫu Excel của hệ thống.</span>
+                            <a th:href="@{/quan-ly/import/mau-excel}" class="text-primary hover:underline font-medium ml-1">Tải file mẫu tại đây</a>
+                        </div>
+                    </div>
+
+                    <div class="mt-space-lg flex gap-space-sm justify-end">
+                        <button type="button" onclick="document.getElementById('importModal').classList.add('hidden')" class="px-space-md py-2 text-label-md font-medium text-on-surface-variant bg-surface-container-high hover:bg-surface-container-highest rounded-lg transition-colors">
+                            Hủy
+                        </button>
+                        <button type="button" onclick="submitImportForm()" class="px-space-md py-2 text-label-md font-medium text-on-primary bg-primary hover:opacity-90 rounded-lg transition-opacity flex items-center gap-2 shadow-sm">
+                            <span class="material-symbols-outlined text-[18px]">check_circle</span>
+                            Tiếp tục Preview
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function submitImportForm() {
+            const form = document.getElementById('importForm');
+            const select = document.getElementById('caThiSelect');
+            const fileInput = form.querySelector('input[type="file"]');
+            
+            if (!select.value) {
+                alert('Vui lòng chọn Ca thi!');
+                return;
+            }
+            if (!fileInput.files.length) {
+                alert('Vui lòng chọn file Excel!');
+                return;
+            }
+            
+            form.action = '/quan-ly/ca-thi/' + select.value + '/import/preview';
+            form.submit();
+        }
+
+        function locMonThiTheoKyThi() {
+            var kyThiId = document.getElementById('manualAddKyThi').value;
+            var options = document.querySelectorAll('.manual-add-cathi-option');
+            var soHienThi = 0;
+            options.forEach(function (opt) {
+                if (kyThiId && opt.getAttribute('data-kythi') === kyThiId) {
+                    opt.classList.remove('hidden');
+                    opt.classList.add('flex');
+                    soHienThi++;
+                } else {
+                    opt.classList.add('hidden');
+                    opt.classList.remove('flex');
+                    var cb = opt.querySelector('input[type="checkbox"]');
+                    if (cb) cb.checked = false;
+                }
+            });
+            var empty = document.getElementById('manualAddCaThiEmpty');
+            if (empty) {
+                empty.classList.toggle('hidden', soHienThi > 0);
+            }
+        }
+    </script>
+</div>
+</div>
+</body>
+</html>
+
+

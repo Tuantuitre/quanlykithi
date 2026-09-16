@@ -14,10 +14,10 @@ import org.springframework.web.bind.annotation.RequestParam;
  * Trang chọn kỳ thi cho mục "Môn thi & Ca thi" ở menu bên trái. Trước đây menu này chỉ
  * là 1 thông báo (javascript:alert) yêu cầu người dùng tự đi tới Danh sách kỳ thi để bấm
  * xem — nay thay bằng 1 trang thật: liệt kê các kỳ thi, chọn 1 kỳ thi để xem chi tiết
- * môn thi & ca thi của kỳ thi đó (/admin/ky-thi/{id}/mon-thi).
+ * môn thi & ca thi của kỳ thi đó (/quan-ly/ky-thi/{id}/mon-thi).
  */
 @Controller
-@RequestMapping("/admin/mon-thi")
+@RequestMapping("/quan-ly/mon-thi")
 public class MonThiSelectController {
 
     private final KyThiService kyThiService;
@@ -35,6 +35,6 @@ public class MonThiSelectController {
         model.addAttribute("keyword", keyword);
         model.addAttribute("currentPage", page);
         model.addAttribute("activeMenu", "mon-thi");
-        return "admin/mon-thi/chon-ky-thi";
+        return "quan-ly/mon-thi/chon-ky-thi";
     }
 }

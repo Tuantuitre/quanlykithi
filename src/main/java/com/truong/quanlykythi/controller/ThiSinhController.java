@@ -9,6 +9,8 @@ import com.truong.quanlykythi.entity.KyThi;
 import com.truong.quanlykythi.entity.NhatKyHeThong.LoaiNhatKy;
 import com.truong.quanlykythi.entity.ThiSinh;
 import com.truong.quanlykythi.service.CaThiService;
+import com.truong.quanlykythi.service.KhoaHocService;
+import com.truong.quanlykythi.service.KhoaService;
 import com.truong.quanlykythi.service.KyThiService;
 import com.truong.quanlykythi.service.ThiSinhService;
 import jakarta.validation.Valid;
@@ -33,17 +35,22 @@ public class ThiSinhController {
     private ThongBaoService thongBaoService;
     private final CaThiService caThiService;
     private final KyThiService kyThiService;
+    private final KhoaService khoaService;
+    private final KhoaHocService khoaHocService;
 
-    public ThiSinhController(ThiSinhService thiSinhService, CaThiService caThiService, KyThiService kyThiService) {
+    public ThiSinhController(ThiSinhService thiSinhService, CaThiService caThiService, KyThiService kyThiService,
+                              KhoaService khoaService, KhoaHocService khoaHocService) {
         this.thiSinhService = thiSinhService;
         this.caThiService = caThiService;
         this.kyThiService = kyThiService;
+        this.khoaService = khoaService;
+        this.khoaHocService = khoaHocService;
     }
 
     // =====================================================================
-    // GET /admin/ca-thi/{caThiId}/thi-sinh — danh sách thí sinh + form thêm
+    // GET /quan-ly/ca-thi/{caThiId}/thi-sinh — danh sách thí sinh + form thêm
     // =====================================================================
-    @GetMapping("/admin/ca-thi/{caThiId}/thi-sinh")
+    @GetMapping("/quan-ly/ca-thi/{caThiId}/thi-sinh")
     public String listThiSinh(@PathVariable Long caThiId,
                               @RequestParam(defaultValue = "0") int page,
                               @RequestParam(required = false) Long editId,
@@ -59,6 +66,8 @@ public class ThiSinhController {
         model.addAttribute("currentPage", page);
         model.addAttribute("phongDaGan", phongDaGan);
         model.addAttribute("activeMenu", "ky-thi");
+        model.addAttribute("khoaList", khoaService.findAll());
+        model.addAttribute("khoaHocList", khoaHocService.findAll());
 
         // Form thêm mới
         if (!model.containsAttribute("formDTO")) {
@@ -74,20 +83,22 @@ public class ThiSinhController {
             editDTO.setHoTen(ts.getHoTen());
             editDTO.setNgaySinh(ts.getNgaySinh());
             editDTO.setLop(ts.getLop());
+            editDTO.setKhoaId(ts.getKhoa() != null ? ts.getKhoa().getId() : null);
+            editDTO.setKhoaHocId(ts.getKhoaHoc() != null ? ts.getKhoaHoc().getId() : null);
             editDTO.setTrangThai(ts.getTrangThai().name());
             editDTO.setLyDoCamThi(ts.getLyDoCamThi());
             editDTO.setPhongThiId(ts.getPhongThi() != null ? ts.getPhongThi().getId() : null);
             model.addAttribute("editDTO", editDTO);
         }
 
-        return "admin/thi-sinh/list";
+        return "quan-ly/thi-sinh/list";
     }
 
     // =====================================================================
-    // POST /admin/ca-thi/{caThiId}/thi-sinh — thêm thí sinh
+    // POST /quan-ly/ca-thi/{caThiId}/thi-sinh — thêm thí sinh
     // =====================================================================
-    @PostMapping("/admin/ca-thi/{caThiId}/thi-sinh")
-    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Thêm thí sinh")
+    @PostMapping("/quan-ly/ca-thi/{caThiId}/thi-sinh")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_QUAN_LY, hanhDong = "Thêm thí sinh")
     public String themThiSinh(@PathVariable Long caThiId,
                               @Valid @ModelAttribute("formDTO") ThiSinhDTO formDTO,
                               BindingResult result,
@@ -95,7 +106,7 @@ public class ThiSinhController {
         if (result.hasErrors()) {
             redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.formDTO", result);
             redirectAttributes.addFlashAttribute("formDTO", formDTO);
-            return "redirect:/admin/ca-thi/" + caThiId + "/thi-sinh";
+            return "redirect:/quan-ly/ca-thi/" + caThiId + "/thi-sinh";
         }
         try {
             thiSinhService.them(caThiId, formDTO);
@@ -103,14 +114,14 @@ public class ThiSinhController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
-        return "redirect:/admin/ca-thi/" + caThiId + "/thi-sinh";
+        return "redirect:/quan-ly/ca-thi/" + caThiId + "/thi-sinh";
     }
 
     // =====================================================================
-    // POST /admin/thi-sinh/{id}/sua — cập nhật thí sinh (dùng POST hidden PUT)
+    // POST /quan-ly/thi-sinh/{id}/sua — cập nhật thí sinh (dùng POST hidden PUT)
     // =====================================================================
-    @PostMapping("/admin/thi-sinh/{id}/sua")
-    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Sửa thí sinh")
+    @PostMapping("/quan-ly/thi-sinh/{id}/sua")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_QUAN_LY, hanhDong = "Sửa thí sinh")
     public String suaThiSinh(@PathVariable Long id,
                              @Valid @ModelAttribute("editDTO") ThiSinhDTO editDTO,
                              BindingResult result,
@@ -118,7 +129,7 @@ public class ThiSinhController {
                              RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
             redirectAttributes.addFlashAttribute("errorMessage", "Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.");
-            return "redirect:/admin/ca-thi/" + caThiId + "/thi-sinh?editId=" + id;
+            return "redirect:/quan-ly/ca-thi/" + caThiId + "/thi-sinh?editId=" + id;
         }
         try {
             editDTO.setId(id);
@@ -127,14 +138,14 @@ public class ThiSinhController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
-        return "redirect:/admin/ca-thi/" + caThiId + "/thi-sinh";
+        return "redirect:/quan-ly/ca-thi/" + caThiId + "/thi-sinh";
     }
 
     // =====================================================================
-    // POST /admin/thi-sinh/{id}/xoa — xoá thí sinh
+    // POST /quan-ly/thi-sinh/{id}/xoa — xoá thí sinh
     // =====================================================================
-    @PostMapping("/admin/thi-sinh/{id}/xoa")
-    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Xóa thí sinh")
+    @PostMapping("/quan-ly/thi-sinh/{id}/xoa")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_QUAN_LY, hanhDong = "Xóa thí sinh")
     public String xoaThiSinh(@PathVariable Long id,
                              @RequestParam Long caThiId,
                              RedirectAttributes redirectAttributes) {
@@ -144,12 +155,12 @@ public class ThiSinhController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
-        return "redirect:/admin/ca-thi/" + caThiId + "/thi-sinh";
+        return "redirect:/quan-ly/ca-thi/" + caThiId + "/thi-sinh";
     }
     // =====================================================================
-    // GET /admin/thi-sinh - Danh sách tất cả thí sinh (Global)
+    // GET /quan-ly/thi-sinh - Danh sách tất cả thí sinh (Global)
     // =====================================================================
-    @GetMapping("/admin/thi-sinh")
+    @GetMapping("/quan-ly/thi-sinh")
     public String listAllThiSinh(@RequestParam(defaultValue = "0") int page, Model model) {
         Pageable pageable = PageRequest.of(page, 50, Sort.by("hoTen").ascending());
         // Chỉ hiển thị các lượt đăng ký thuộc ca thi hiện tại/sắp tới — không hiển thị
@@ -161,19 +172,21 @@ public class ThiSinhController {
         model.addAttribute("activeMenu", "thi-sinh");
         model.addAttribute("caThiList", caThiService.findAll());
         model.addAttribute("kyThiList", kyThiService.findAllSapXep());
+        model.addAttribute("khoaList", khoaService.findAll());
+        model.addAttribute("khoaHocList", khoaHocService.findAll());
 
         if (!model.containsAttribute("manualAddDTO")) {
             model.addAttribute("manualAddDTO", new ThiSinhManualAddDTO());
         }
         
-        return "admin/thi-sinh/all-list";
+        return "quan-ly/thi-sinh/all-list";
     }
 
     // =====================================================================
-    // POST /admin/thi-sinh/auto-assign - Tự động xếp phòng (bắt buộc chọn kỳ thi)
+    // POST /quan-ly/thi-sinh/auto-assign - Tự động xếp phòng (bắt buộc chọn kỳ thi)
     // =====================================================================
-    @PostMapping("/admin/thi-sinh/auto-assign")
-    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Tự động xếp phòng thí sinh")
+    @PostMapping("/quan-ly/thi-sinh/auto-assign")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_QUAN_LY, hanhDong = "Tự động xếp phòng thí sinh")
     public String autoAssign(@RequestParam(required = false) Long kyThiId, RedirectAttributes redirectAttributes) {
         try {
             int count = thiSinhService.autoAssignRooms(kyThiId);
@@ -181,20 +194,20 @@ public class ThiSinhController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
-        return "redirect:/admin/thi-sinh";
+        return "redirect:/quan-ly/thi-sinh";
     }
 
     // =====================================================================
-    // POST /admin/thi-sinh/them-thu-cong - Thêm sinh viên thủ công (nhiều môn thi)
+    // POST /quan-ly/thi-sinh/them-thu-cong - Thêm sinh viên thủ công (nhiều môn thi)
     // =====================================================================
-    @PostMapping("/admin/thi-sinh/them-thu-cong")
-    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Thêm thí sinh thủ công nhiều môn")
+    @PostMapping("/quan-ly/thi-sinh/them-thu-cong")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_QUAN_LY, hanhDong = "Thêm thí sinh thủ công nhiều môn")
     public String themThuCong(@Valid @ModelAttribute("manualAddDTO") ThiSinhManualAddDTO dto,
                               BindingResult result,
                               RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
             redirectAttributes.addFlashAttribute("errorMessage", "Dữ liệu không hợp lệ. Vui lòng kiểm tra lại các trường bắt buộc.");
-            return "redirect:/admin/thi-sinh";
+            return "redirect:/quan-ly/thi-sinh";
         }
         try {
             List<ThiSinh> daTao = thiSinhService.themThuCongNhieuCaThi(dto);
@@ -203,13 +216,13 @@ public class ThiSinhController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
-        return "redirect:/admin/thi-sinh";
+        return "redirect:/quan-ly/thi-sinh";
     }
 
     // =====================================================================
-    // GET /admin/thi-sinh/{id}/chi-tiet - Xem chi tiết thí sinh + lịch sử thi
+    // GET /quan-ly/thi-sinh/{id}/chi-tiet - Xem chi tiết thí sinh + lịch sử thi
     // =====================================================================
-    @GetMapping("/admin/thi-sinh/{id}/chi-tiet")
+    @GetMapping("/quan-ly/thi-sinh/{id}/chi-tiet")
     public String chiTietThiSinh(@PathVariable Long id, Model model) {
         ThiSinh thiSinh = thiSinhService.findById(id);
         List<ThiSinh> lichSu = thiSinhService.findLichSuTheoMaSv(thiSinh.getMaSv());
@@ -224,13 +237,13 @@ public class ThiSinhController {
         model.addAttribute("lichSu", lichSu);
         model.addAttribute("dangXemId", dangXem != null ? dangXem.getId() : null);
         model.addAttribute("activeMenu", "thi-sinh");
-        return "admin/thi-sinh/chi-tiet";
+        return "quan-ly/thi-sinh/chi-tiet";
     }
 
     // =====================================================================
-    // GET /admin/thi-sinh/lich-su - Lịch sử thi theo kỳ thi đã chọn
+    // GET /quan-ly/thi-sinh/lich-su - Lịch sử thi theo kỳ thi đã chọn
     // =====================================================================
-    @GetMapping("/admin/thi-sinh/lich-su")
+    @GetMapping("/quan-ly/thi-sinh/lich-su")
     public String lichSuTheoKyThi(@RequestParam(required = false) Long kyThiId,
                                   @RequestParam(defaultValue = "0") int page,
                                   Model model) {
@@ -247,7 +260,7 @@ public class ThiSinhController {
             model.addAttribute("currentPage", page);
         }
 
-        return "admin/thi-sinh/lich-su";
+        return "quan-ly/thi-sinh/lich-su";
     }
 }
 

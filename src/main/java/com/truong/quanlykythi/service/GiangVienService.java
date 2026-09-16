@@ -2,9 +2,11 @@ package com.truong.quanlykythi.service;
 
 import com.truong.quanlykythi.dto.GiangVienDTO;
 import com.truong.quanlykythi.entity.GiangVien;
+import com.truong.quanlykythi.entity.Khoa;
 import com.truong.quanlykythi.entity.NguoiDung;
 import com.truong.quanlykythi.exception.BusinessException;
 import com.truong.quanlykythi.repository.GiangVienRepository;
+import com.truong.quanlykythi.repository.KhoaRepository;
 import com.truong.quanlykythi.repository.NguoiDungRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,11 +20,14 @@ public class GiangVienService {
 
     private final GiangVienRepository giangVienRepository;
     private final NguoiDungRepository nguoiDungRepository;
+    private final KhoaRepository khoaRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public GiangVienService(GiangVienRepository giangVienRepository, NguoiDungRepository nguoiDungRepository, PasswordEncoder passwordEncoder) {
+    public GiangVienService(GiangVienRepository giangVienRepository, NguoiDungRepository nguoiDungRepository,
+                             KhoaRepository khoaRepository, PasswordEncoder passwordEncoder) {
         this.giangVienRepository = giangVienRepository;
         this.nguoiDungRepository = nguoiDungRepository;
+        this.khoaRepository = khoaRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -50,9 +55,12 @@ public class GiangVienService {
             giangVien = new GiangVien();
         }
 
+        Khoa khoa = khoaRepository.findById(dto.getKhoaId())
+                .orElseThrow(() -> new BusinessException("Khoa không tồn tại."));
+
         giangVien.setMaGv(dto.getMaGv());
         giangVien.setHoTen(dto.getHoTen());
-        giangVien.setKhoa(dto.getKhoa());
+        giangVien.setKhoa(khoa);
         giangVien.setMonGiangDayChinh(dto.getMonGiangDayChinh());
 
         if (dto.getId() == null) {

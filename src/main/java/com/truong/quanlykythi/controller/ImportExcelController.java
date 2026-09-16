@@ -48,7 +48,7 @@ public class ImportExcelController {
 
 
     // 1. Tải template mẫu
-    @GetMapping("/admin/import/mau-excel")
+    @GetMapping("/quan-ly/import/mau-excel")
     public ResponseEntity<Resource> downloadTemplate() {
         try (Workbook workbook = new XSSFWorkbook()) {
             Sheet sheet = workbook.createSheet("DanhSachThiSinh");
@@ -59,6 +59,8 @@ public class ImportExcelController {
             headerRow.createCell(3).setCellValue("Ngày sinh");
             headerRow.createCell(4).setCellValue("Lớp");
             headerRow.createCell(5).setCellValue("Môn thi");
+            headerRow.createCell(6).setCellValue("Khoa");
+            headerRow.createCell(7).setCellValue("Khóa học");
 
             // Dữ liệu mẫu
             Row dataRow1 = sheet.createRow(1);
@@ -68,6 +70,8 @@ public class ImportExcelController {
             dataRow1.createCell(3).setCellValue("15/02/2004");
             dataRow1.createCell(4).setCellValue("CNTT03");
             dataRow1.createCell(5).setCellValue("Cơ sở dữ liệu");
+            dataRow1.createCell(6).setCellValue("CNTT");
+            dataRow1.createCell(7).setCellValue("K19");
 
             Row dataRow2 = sheet.createRow(2);
             dataRow2.createCell(0).setCellValue("2");
@@ -76,6 +80,8 @@ public class ImportExcelController {
             dataRow2.createCell(3).setCellValue("22/04/2004");
             dataRow2.createCell(4).setCellValue("CNTT03");
             dataRow2.createCell(5).setCellValue("Cơ sở dữ liệu");
+            dataRow2.createCell(6).setCellValue("CNTT");
+            dataRow2.createCell(7).setCellValue("K19");
 
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
             workbook.write(baos);
@@ -91,7 +97,7 @@ public class ImportExcelController {
     }
 
     // 2. View upload
-    @GetMapping("/admin/ca-thi/{id}/import")
+    @GetMapping("/quan-ly/ca-thi/{id}/import")
     public String uploadView(@PathVariable Long id, Model model, HttpSession session) {
         CaThi caThi = caThiService.findById(id);
         model.addAttribute("caThi", caThi);
@@ -99,11 +105,11 @@ public class ImportExcelController {
         // Clear session cũ nếu có
         session.removeAttribute("import_preview_" + id);
         session.removeAttribute("import_result_" + id);
-        return "admin/import/import-upload";
+        return "quan-ly/import/import-upload";
     }
 
     // 3. Xử lý file, Preview
-    @PostMapping("/admin/ca-thi/{id}/import/preview")
+    @PostMapping("/quan-ly/ca-thi/{id}/import/preview")
     public String previewImport(@PathVariable Long id, 
                                 @RequestParam("file") MultipartFile file, 
                                 Model model, 
@@ -117,7 +123,7 @@ public class ImportExcelController {
             
             if (tongSucChua == 0) {
                 redirectAttributes.addFlashAttribute("errorMessage", "Cần gán ít nhất 1 phòng thi cho Ca thi trước khi import danh sách thí sinh.");
-                return "redirect:/admin/ca-thi/" + id + "/import";
+                return "redirect:/quan-ly/ca-thi/" + id + "/import";
             }
 
             List<ThiSinhImportDTO> list = excelImportService.readAndValidate(file, id);
@@ -144,22 +150,22 @@ public class ImportExcelController {
             model.addAttribute("previewData", response);
             model.addAttribute("tongSucChua", tongSucChua);
             model.addAttribute("activeMenu", "ky-thi");
-            return "admin/import/import-preview";
+            return "quan-ly/import/import-preview";
             
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Lỗi đọc file Excel: " + e.getMessage());
-            return "redirect:/admin/ca-thi/" + id + "/import";
+            return "redirect:/quan-ly/ca-thi/" + id + "/import";
         }
     }
 
     // 4. Submit từ trang preview -> Chạy Orchestrator
-    @PostMapping("/admin/ca-thi/{id}/import/xac-nhan")
-    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Import danh sách thí sinh từ Excel")
+    @PostMapping("/quan-ly/ca-thi/{id}/import/xac-nhan")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_QUAN_LY, hanhDong = "Import danh sách thí sinh từ Excel")
     public String confirmImport(@PathVariable Long id, HttpSession session, RedirectAttributes redirectAttributes) {
         PreviewImportResponseDTO previewData = (PreviewImportResponseDTO) session.getAttribute("import_preview_" + id);
         if (previewData == null || previewData.getDanhSachHopLe().isEmpty()) {
             redirectAttributes.addFlashAttribute("errorMessage", "Session đã hết hạn hoặc không có dữ liệu hợp lệ.");
-            return "redirect:/admin/ca-thi/" + id + "/import";
+            return "redirect:/quan-ly/ca-thi/" + id + "/import";
         }
 
         try {
@@ -173,21 +179,21 @@ public class ImportExcelController {
             session.removeAttribute("import_preview_" + id);
             session.setAttribute("import_result_" + id, result);
 
-            return "redirect:/admin/ca-thi/" + id + "/import/ket-qua";
+            return "redirect:/quan-ly/ca-thi/" + id + "/import/ket-qua";
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Lỗi khi xử lý chia phòng/gán giám thị: " + e.getMessage());
             // Quay lại preview (nhưng vì dùng POST nên redirect về GET)
-            return "redirect:/admin/ca-thi/" + id + "/import";
+            return "redirect:/quan-ly/ca-thi/" + id + "/import";
         }
     }
 
     // 5. Hiển thị kết quả
-    @GetMapping("/admin/ca-thi/{id}/import/ket-qua")
+    @GetMapping("/quan-ly/ca-thi/{id}/import/ket-qua")
     public String importResult(@PathVariable Long id, Model model, HttpSession session, RedirectAttributes redirectAttributes) {
         ImportResultDTO result = (ImportResultDTO) session.getAttribute("import_result_" + id);
         if (result == null) {
             redirectAttributes.addFlashAttribute("errorMessage", "Không tìm thấy kết quả hoặc session đã hết hạn.");
-            return "redirect:/admin/ca-thi/" + id + "/import";
+            return "redirect:/quan-ly/ca-thi/" + id + "/import";
         }
 
         CaThi caThi = caThiService.findById(id);
@@ -195,7 +201,7 @@ public class ImportExcelController {
         model.addAttribute("result", result);
         model.addAttribute("activeMenu", "ky-thi");
 
-        return "admin/import/import-ket-qua-phong";
+        return "quan-ly/import/import-ket-qua-phong";
     }
 }
 

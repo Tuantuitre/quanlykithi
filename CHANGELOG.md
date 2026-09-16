@@ -4,6 +4,14 @@
 tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Unreleased]
+### Fixed
+- **Critical bugfix**: Tất cả form cập nhật (PUT) trong toàn hệ thống gửi sai `_method=post` thay
+  vì `_method=put` — Spring `HiddenHttpMethodFilter` không route được vào `@PutMapping` → 500
+  Whitelabel Error. Đã fix JavaScript `openEditModal()`, `resetForm()`, và block `showEditId` trong
+  5 template: `admin/tai-khoan/list.html`, `admin/phong-thi/list.html`, `admin/giang-vien/list.html`,
+  `quan-ly/phong-thi/list.html`, `quan-ly/giang-vien/list.html`, `quan-ly/khoa/list.html`
+  (gồm cả 2 form Khoa + KhoaHoc).
+
 ### Security
 - **Critical**: xoá `DebugController` (`/api/debug-auth` lộ hash mật khẩu admin); tắt
   `server.error.include-stacktrace/include-message`; `GlobalExceptionHandler` không còn

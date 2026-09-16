@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="'Giấy báo thi — Ca ' + ${caThi.gioBatDau} + '-' + ${caThi.gioKetThuc}">Giấy báo dự thi</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Times New Roman', Times, serif; margin: 0; padding: 0; background: #f5f5f5; }
+        .no-print { display: block; text-align: center; padding: 16px; background: #1e40af; }
+        .no-print button {
+            background: white; color: #1e40af; border: none; padding: 10px 28px;
+            font-size: 15px; font-weight: bold; border-radius: 6px; cursor: pointer;
+            margin-right: 8px;
+        }
+        .no-print button:hover { background: #e0e7ff; }
+        .page-wrap { max-width: 21cm; margin: 16px auto; }
+        .ticket-page { page-break-after: always; }
+        .ticket-page:last-child { page-break-after: auto; }
+        .ticket {
+            border: 2px solid #000; padding: 20px 24px; margin-bottom: 12px;
+            background: white; min-height: 160px;
+        }
+        .ticket-header {
+            text-align: center; border-bottom: 1px solid #333; margin-bottom: 12px; padding-bottom: 8px;
+        }
+        .ticket-header h3 { margin: 0 0 2px; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+        .ticket-header h2 { margin: 0; font-size: 18px; font-weight: bold; }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
+        .info-item { display: flex; gap: 4px; font-size: 14px; }
+        .info-item label { font-weight: bold; white-space: nowrap; }
+        .empty-state { text-align: center; padding: 60px; background: white; margin: 20px auto; max-width: 500px; border-radius: 8px; }
+        @media print {
+            body { background: none; }
+            .no-print { display: none !important; }
+            .page-wrap { margin: 0; max-width: none; }
+            .ticket { border-color: #000; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="no-print">
+    <button onclick="window.print()">🖨️ In tất cả giấy báo</button>
+    <button onclick="history.back()" style="background:#f0f0f0; color:#333;">← Quay lại</button>
+    <span style="color:white; margin-left: 16px; font-size: 13px;"
+          th:text="${#lists.size(dsThiSinh)} + ' thí sinh'"></span>
+</div>
+
+<div class="page-wrap">
+
+    <div th:each="ts : ${dsThiSinh}" class="ticket-page">
+        <div class="ticket">
+            <div class="ticket-header">
+                <h3>Trường Đại học Công nghệ — Phòng Đào tạo</h3>
+                <h2>GIẤY BÁO DỰ THI</h2>
+            </div>
+            <div class="info-grid">
+                <div class="info-item">
+                    <label>Họ và tên:</label>
+                    <span th:text="${ts.hoTen}">Nguyễn Văn A</span>
+                </div>
+                <div class="info-item">
+                    <label>Mã SV:</label>
+                    <span th:text="${ts.maSv}">SV001</span>
+                </div>
+                <div class="info-item">
+                    <label>Môn thi:</label>
+                    <span th:text="${caThi.kyThiMonThi.monThi.tenMon}">Toán</span>
+                </div>
+                <div class="info-item">
+                    <label>Ngày thi:</label>
+                    <span th:text="${#temporals.format(caThi.kyThiMonThi.ngayThi, 'dd/MM/yyyy')}">01/12/2026</span>
+                </div>
+                <div class="info-item">
+                    <label>Giờ thi:</label>
+                    <span th:text="${caThi.gioBatDau + ' – ' + caThi.gioKetThuc}">07:30 – 09:00</span>
+                </div>
+                <div class="info-item">
+                    <label>Phòng thi:</label>
+                    <span th:text="${ts.phongThi != null ? ts.phongThi.tenPhong : 'Chưa xếp phòng'}">A201</span>
+                </div>
+                <div class="info-item">
+                    <label>Số báo danh:</label>
+                    <span th:text="${ts.sbd != null and ts.sbd != '' ? ts.sbd : '—'}">001</span>
+                </div>
+                <div class="info-item">
+                    <label>Lớp:</label>
+                    <span th:text="${ts.lop != null ? ts.lop : '—'}">CNTT01</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(dsThiSinh)}" class="empty-state">
+        <p style="font-size: 18px; font-weight: bold; margin-bottom: 8px;">Chưa có thí sinh nào</p>
+        <p style="color: #666; font-size: 14px;">Ca thi này chưa có thí sinh được xếp vào. Hãy import danh sách thí sinh trước.</p>
+    </div>
+
+</div>
+</body>
+</html>

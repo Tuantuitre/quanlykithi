@@ -66,6 +66,27 @@ public class KyThiService {
                 .orElseThrow(() -> new BusinessException("Không tìm thấy kỳ thi với ID: " + id));
     }
 
+    // ===================== Lọc 3 tầng cho màn Phân công giám thị =====================
+    @Transactional(readOnly = true)
+    public List<String> findDistinctNamHoc() {
+        return kyThiRepository.findDistinctNamHoc();
+    }
+
+    @Transactional(readOnly = true)
+    public List<KyThi> findByNamHoc(String namHoc) {
+        return kyThiRepository.findByNamHocOrderByNgayBatDauDesc(namHoc);
+    }
+
+    @Transactional(readOnly = true)
+    public List<KyThi> findByNamHocAndHocKy(String namHoc, KyThi.HocKy hocKy) {
+        return kyThiRepository.findByNamHocAndHocKyOrderByNgayBatDauDesc(namHoc, hocKy);
+    }
+
+    @Transactional(readOnly = true)
+    public List<KyThi> findByNamHocAndHocKyAndDot(String namHoc, KyThi.HocKy hocKy, KyThi.Dot dot) {
+        return kyThiRepository.findByNamHocAndHocKyAndDotOrderByNgayBatDauDesc(namHoc, hocKy, dot);
+    }
+
     public void save(KyThiDTO dto) {
         KyThi kyThi;
         KyThi.TrangThai trangThaiTruocKhiLuu = null;
@@ -84,6 +105,10 @@ public class KyThiService {
         kyThi.setNgayKetThuc(dto.getNgayKetThuc());
         kyThi.setMoTa(dto.getMoTa());
         kyThi.setTrangThai(trangThaiMoi);
+        kyThi.setNamHoc(dto.getNamHoc());
+        kyThi.setHocKy(dto.getHocKy());
+        kyThi.setLoaiKyThi(dto.getLoaiKyThi());
+        kyThi.setDot(dto.getDot());
 
         kyThiRepository.save(kyThi);
 

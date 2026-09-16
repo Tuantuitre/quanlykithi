@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title th:text="${kyThi.id != null ? 'Chỉnh sửa kỳ thi' : 'Tạo mới kỳ thi'}">Form Kỳ Thi</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="flex flex-col w-full space-y-space-lg pb-space-2xl">
+        
+        <!-- BREADCRUMB & CONTEXT BANNER -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm bg-surface-container-lowest p-space-md rounded-xl shadow-sm">
+            <div class="flex flex-col space-y-space-2xs">
+                <nav class="flex items-center gap-space-2xs text-outline font-label-sm uppercase tracking-wider">
+                    <a th:href="@{/quan-ly/ky-thi}" class="hover:text-primary transition-colors cursor-pointer">Kỳ thi</a>
+                    <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+                    <span class="text-primary font-bold" th:text="${kyThi.id != null ? 'Chỉnh sửa' : 'Tạo mới'}">Tạo mới</span>
+                </nav>
+                <div class="flex items-center gap-space-sm mt-1">
+                    <span class="material-symbols-outlined text-primary text-[24px]">assignment</span>
+                    <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight font-bold" th:text="${kyThi.id != null ? 'Chỉnh sửa đợt thi' : 'Tạo mới kỳ thi'}">Tạo mới kỳ thi</h1>
+                </div>
+            </div>
+            <a th:href="@{/quan-ly/ky-thi}" class="inline-flex items-center gap-1 px-space-sm py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant font-label-md transition-colors">
+                <span class="material-symbols-outlined text-[18px]">arrow_back</span> Trở về danh sách
+            </a>
+        </div>
+
+        <div class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm border border-outline-variant/30 max-w-3xl">
+            <form th:action="@{/quan-ly/ky-thi}" th:object="${kyThi}" method="post" class="flex flex-col gap-space-lg">
+                <input type="hidden" th:field="*{id}" />
+                
+                <!-- Hiển thị lỗi chung -->
+                <div th:if="${#fields.hasGlobalErrors()}" class="p-space-sm bg-error-container text-on-error-container rounded-lg mb-4">
+                    <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+                </div>
+                
+                <div>
+                    <label for="tenKyThi" class="block text-sm font-medium text-on-surface mb-2">Tên kỳ thi <span class="text-error">*</span></label>
+                    <input type="text" id="tenKyThi" th:field="*{tenKyThi}" required
+                           placeholder="Nhập tên kỳ thi (VD: Kỳ thi cuối kỳ I năm 2026-2027)"
+                           class="w-full px-4 py-2 bg-surface rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary/20 focus:border-primary text-on-surface">
+                    <p th:if="${#fields.hasErrors('tenKyThi')}" th:errors="*{tenKyThi}" class="mt-1 text-sm text-error"></p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+                    <div>
+                        <label for="namHoc" class="block text-sm font-medium text-on-surface mb-2">Năm học <span class="text-error">*</span></label>
+                        <input type="text" id="namHoc" th:field="*{namHoc}" required
+                               placeholder="VD: 2026-2027"
+                               class="w-full px-4 py-2 bg-surface rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary/20 focus:border-primary text-on-surface">
+                        <p th:if="${#fields.hasErrors('namHoc')}" th:errors="*{namHoc}" class="mt-1 text-sm text-error"></p>
+                    </div>
+                    <div>
+                        <label for="hocKy" class="block text-sm font-medium text-on-surface mb-2">Học kỳ <span class="text-error">*</span></label>
+                        <select id="hocKy" th:field="*{hocKy}" required
+                                class="w-full px-4 py-2 bg-surface rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary/20 focus:border-primary text-on-surface">
+                            <option value="">-- Chọn học kỳ --</option>
+                            <option th:each="hk : ${hocKyList}" th:value="${hk}"
+                                    th:text="${hk.name() == 'HOC_KY_1'} ? 'Học kỳ 1' : (${hk.name() == 'HOC_KY_2'} ? 'Học kỳ 2' : 'Học kỳ hè')"></option>
+                        </select>
+                        <p th:if="${#fields.hasErrors('hocKy')}" th:errors="*{hocKy}" class="mt-1 text-sm text-error"></p>
+                    </div>
+                    <div>
+                        <label for="loaiKyThi" class="block text-sm font-medium text-on-surface mb-2">Loại kỳ thi <span class="text-error">*</span></label>
+                        <select id="loaiKyThi" th:field="*{loaiKyThi}" required
+                                class="w-full px-4 py-2 bg-surface rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary/20 focus:border-primary text-on-surface">
+                            <option value="">-- Chọn loại kỳ thi --</option>
+                            <option th:each="lkt : ${loaiKyThiList}" th:value="${lkt}"
+                                    th:text="${lkt.name() == 'GIUA_KY'} ? 'Giữa kỳ' : 'Cuối kỳ'"></option>
+                        </select>
+                        <p th:if="${#fields.hasErrors('loaiKyThi')}" th:errors="*{loaiKyThi}" class="mt-1 text-sm text-error"></p>
+                    </div>
+                    <div>
+                        <label for="dot" class="block text-sm font-medium text-on-surface mb-2">Đợt thi <span class="text-error">*</span></label>
+                        <select id="dot" th:field="*{dot}" required
+                                class="w-full px-4 py-2 bg-surface rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary/20 focus:border-primary text-on-surface">
+                            <option value="">-- Chọn đợt --</option>
+                            <option th:each="d : ${dotList}" th:value="${d}"
+                                    th:attr="data-dot-he=${d.name() == 'DOT_HE'}"
+                                    th:text="${d.name() == 'DOT_1'} ? 'Đợt 1' : (${d.name() == 'DOT_2'} ? 'Đợt 2' : 'Đợt hè')"></option>
+                        </select>
+                        <p class="mt-1 text-xs text-on-surface-variant">Học kỳ hè chỉ có đúng 1 đợt (Đợt hè); Học kỳ 1/2 chỉ chọn được Đợt 1 hoặc Đợt 2.</p>
+                        <p th:if="${#fields.hasErrors('dot')}" th:errors="*{dot}" class="mt-1 text-sm text-error"></p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+                    <div>
+                        <label for="ngayBatDau" class="block text-sm font-medium text-on-surface mb-2">Ngày bắt đầu <span class="text-error">*</span></label>
+                        <input type="date" id="ngayBatDau" th:field="*{ngayBatDau}" required
+                               class="w-full px-4 py-2 bg-surface rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary/20 focus:border-primary text-on-surface">
+                        <p th:if="${#fields.hasErrors('ngayBatDau')}" th:errors="*{ngayBatDau}" class="mt-1 text-sm text-error"></p>
+                    </div>
+                    
+                    <div>
+                        <label for="ngayKetThuc" class="block text-sm font-medium text-on-surface mb-2">Ngày kết thúc <span class="text-error">*</span></label>
+                        <input type="date" id="ngayKetThuc" th:field="*{ngayKetThuc}" required
+                               class="w-full px-4 py-2 bg-surface rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary/20 focus:border-primary text-on-surface">
+                        <p th:if="${#fields.hasErrors('ngayKetThuc')}" th:errors="*{ngayKetThuc}" class="mt-1 text-sm text-error"></p>
+                    </div>
+                </div>
+                
+                <div>
+                    <label for="trangThai" class="block text-sm font-medium text-on-surface mb-2">Trạng thái</label>
+                    <select id="trangThai" th:field="*{trangThai}"
+                            class="w-full px-4 py-2 bg-surface rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary/20 focus:border-primary text-on-surface">
+                        <option value="NHAP">Bản nháp</option>
+                        <option value="DANG_TO_CHUC">Đang tổ chức</option>
+                        <option value="DA_KET_THUC">Đã kết thúc</option>
+                    </select>
+                    <p class="mt-1 text-xs text-on-surface-variant">
+                        Lưu ý: chỉ được chuyển "Đang tổ chức" kể từ ngày 01 của tháng có ngày bắt đầu
+                        (VD: bắt đầu 15/10 thì được mở sớm nhất từ 01/10) và trước khi qua ngày kết thúc;
+                        chỉ được chuyển "Đã kết thúc" sau khi đã qua ngày kết thúc kỳ thi; và không thể lùi
+                        một kỳ thi đã qua ngày kết thúc về lại "Nháp"/"Đang tổ chức". Hệ thống sẽ từ chối
+                        lưu nếu chưa/đã qua mốc thời gian tương ứng.
+                    </p>
+                </div>
+                
+                <div>
+                    <label for="moTa" class="block text-sm font-medium text-on-surface mb-2">Mô tả thêm</label>
+                    <textarea id="moTa" th:field="*{moTa}" rows="4"
+                              placeholder="Ghi chú hoặc mô tả về đợt thi..."
+                              class="w-full px-4 py-2 bg-surface rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary/20 focus:border-primary text-on-surface"></textarea>
+                    <p th:if="${#fields.hasErrors('moTa')}" th:errors="*{moTa}" class="mt-1 text-sm text-error"></p>
+                </div>
+                
+                <div class="flex items-center gap-space-sm pt-space-md border-t border-outline-variant/30">
+                    <button type="submit" class="px-space-lg py-2.5 bg-primary text-on-primary font-semibold rounded-lg hover:opacity-90 transition-opacity">
+                        <span th:text="${kyThi.id != null ? 'Lưu thay đổi' : 'Tạo kỳ thi'}">Lưu</span>
+                    </button>
+                    <a th:href="@{/quan-ly/ky-thi}" class="px-space-lg py-2.5 bg-surface-container text-on-surface-variant font-semibold rounded-lg hover:bg-surface-container-high transition-colors">
+                        Hủy
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var hocKySelect = document.getElementById('hocKy');
+            var dotSelect = document.getElementById('dot');
+            if (!hocKySelect || !dotSelect) { return; }
+
+            function locDanhSachDot() {
+                var laKyHe = hocKySelect.value === 'HOC_KY_HE';
+                var dotDangChon = dotSelect.value;
+                var dotHeValue = null;
+                var conHopLe = false;
+
+                Array.prototype.forEach.call(dotSelect.options, function (opt) {
+                    if (!opt.value) { return; } // luôn giữ option rỗng "-- Chọn đợt --"
+                    var laDotHe = opt.getAttribute('data-dot-he') === 'true';
+                    if (laDotHe) { dotHeValue = opt.value; }
+                    var hienThi = laKyHe ? laDotHe : !laDotHe;
+                    opt.hidden = !hienThi;
+                    opt.disabled = !hienThi;
+                    if (hienThi && opt.value === dotDangChon) { conHopLe = true; }
+                });
+
+                if (laKyHe && dotHeValue) {
+                    // Kỳ hè chỉ có đúng 1 đợt -> tự chọn sẵn cho gọn.
+                    dotSelect.value = dotHeValue;
+                } else if (!conHopLe) {
+                    dotSelect.value = '';
+                }
+            }
+
+            hocKySelect.addEventListener('change', locDanhSachDot);
+            locDanhSachDot(); // áp dụng ngay khi tải trang, kể cả khi sửa kỳ thi có sẵn
+        });
+    </script>
+</div>
+</body>
+</html>

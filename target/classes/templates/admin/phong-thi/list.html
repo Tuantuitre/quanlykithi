@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
@@ -199,7 +199,7 @@
             document.getElementById("sucChua").value = suc;
             
             // Change form action to PUT
-            document.getElementById("_method").value = "post";
+            document.getElementById("_method").value = "put";
             document.getElementById("phongThiForm").action = "/admin/phong-thi/" + id;
             
             document.getElementById("btnSubmit").innerText = "Cập nhật";
@@ -230,7 +230,7 @@
         if (showEditId) {
             document.getElementById("formTitle").innerText = "Sửa thông tin (ID: " + showEditId + ")";
             document.getElementById("formIcon").innerText = "edit_square";
-            document.getElementById("_method").value = "post";
+            document.getElementById("_method").value = "put";
             document.getElementById("phongThiForm").action = "/admin/phong-thi/" + showEditId;
             document.getElementById("btnSubmit").innerText = "Cập nhật";
             document.getElementById("btnCancel").classList.remove("hidden");

@@ -1,44 +1,76 @@
-# 02. Thiết kế cơ sở dữ liệu (Entity)
+# 02. Thiết kế CSDL
 
-## Danh sách Entity chính
+> File này được tạo mới theo yêu cầu ở `docs/01-kien-truc-he-thong.md` ("Xem thiết kế
+> Entity chi tiết ở `02-thiet-ke-csdl.md`") — file này chưa tồn tại trong bản nộp trước
+> đợt mở rộng (xem mục 5.3 `ke-hoach-mo-rong-dot-2.md`). Nội dung phản ánh CSDL SAU khi
+> chạy `sql/02_migration_cleanup_seed.sql`.
 
-| Entity | Mô tả | Trường chính |
+## Bảng mới
+
+### `khoa`
+| Cột | Kiểu | Ghi chú |
 |---|---|---|
-| `NguoiDung` | Tài khoản đăng nhập | id, maNd, hoTen, email, matKhau, vaiTro (ADMIN, GIANG_VIEN, SINH_VIEN) |
-| `GiangVien` | Hồ sơ giảng viên | id, maGV, hoTen, khoa, monGiangDayChinh, nguoiDung_id |
-| `KyThi` | Kỳ thi (VD: Cuối kỳ HK1 2026-2027) | id, tenKyThi, ngayBatDau, ngayKetThuc, trangThai |
-| `MonThi` | Danh mục môn học | id, maMon, tenMon, thoiLuongPhut |
-| `KyThiMonThi` | Môn thi trong 1 kỳ thi cụ thể | id, kyThi_id, monThi_id, ngayThi |
-| `PhongThi` | Danh mục phòng thi | id, tenPhong, sucChua |
-| `CaThi` | 1 ca thi = 1 môn + 1 khung giờ | id, kyThiMonThi_id, gioBatDau, gioKetThuc |
-| `CaThiPhongThi` | Cấu hình phòng nào được dùng cho 1 ca thi (làm trước khi có thí sinh — xem `3.7-xep-lich-ca-thi.md`) | id, caThi_id, phongThi_id |
-| `ThiSinh` | Thí sinh trong 1 ca thi | id, maSV, hoTen, ngaySinh, lop, sbd, soThuTuPhong, caThi_id, phongThi_id |
-| `PhanCongCoiThi` | Gán giảng viên vào phòng+ca | id, giangVien_id, caThi_id, phongThi_id, vaiTro (chính/phụ) |
-| `LichSuImport` | Log các lần import Excel | id, tenFile, nguoiThucHien, thoiGian, ketQua |
+| id | BIGINT PK | |
+| ma_khoa | VARCHAR(20) UNIQUE | vd "CNTT" |
+| ten_khoa | VARCHAR(150) | vd "Công nghệ thông tin" |
+| created_at, updated_at | DATETIME | |
 
-## Quan hệ giữa các bảng
+### `khoa_hoc`
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| id | BIGINT PK | |
+| ten_khoa_hoc | VARCHAR(50) UNIQUE | vd "K18" |
+| nam_bat_dau | INT NULL | |
+| created_at | DATETIME | |
 
-- `KyThi` **1—n** `KyThiMonThi` **1—n** `CaThi`
-- `CaThi` **n—n** `PhongThi` **qua bảng trung gian `CaThiPhongThi`** — đây là bước cấu
-  hình "ca thi này dùng những phòng nào" (làm ở `3.7-xep-lich-ca-thi.md`, **trước khi**
-  có thí sinh, vì 1 ca thi có thể trải nhiều phòng).
-- `ThiSinh` **n—1** `CaThi`, **n—1** `PhongThi` — đây là phòng **thực tế** thí sinh đó
-  được xếp vào sau khi chia phòng (mục 4), và bắt buộc phải là 1 trong các `PhongThi` đã
-  được cấu hình cho `CaThi` đó ở `CaThiPhongThi` (không được gán thí sinh vào phòng chưa
-  cấu hình cho ca thi).
-- `PhanCongCoiThi` **n—1** `GiangVien`, **n—1** `CaThi`, **n—1** `PhongThi`
-- `GiangVien` **n—1** `NguoiDung` (1 tài khoản đăng nhập ứng với 1 hồ sơ giảng viên)
+## Bảng thay đổi cột
 
-## Ràng buộc dữ liệu quan trọng
-- `PhongThi.sucChua > 0`
-- `CaThiPhongThi`: không được trùng cặp (`caThi_id`, `phongThi_id`)
-- `ThiSinh.phongThi_id` phải thuộc tập `PhongThi` đã cấu hình trong `CaThiPhongThi` của
-  `ThiSinh.caThi_id` tương ứng (kiểm tra ở tầng Service)
-- `ThiSinh.maSV` không trùng trong cùng 1 `CaThi`
-- `PhanCongCoiThi`: không được có 2 bản ghi cùng `giangVien_id` với 2 `CaThi` trùng
-  khung giờ (ràng buộc kiểm tra ở tầng Service, không ép được bằng constraint DB thuần)
-- `KyThi.trangThai` chỉ nhận 1 trong 3 giá trị: `NHAP`, `DANG_TO_CHUC`, `DA_KET_THUC`
+### `nguoi_dung`
+- `vai_tro` — thêm giá trị `QUAN_LY` (enum: `ADMIN`, `QUAN_LY`, `GIANG_VIEN`, `SINH_VIEN`).
+- `chuc_vu_quan_ly` VARCHAR(20) NULL — chỉ có nghĩa khi `vai_tro = QUAN_LY`
+  (`TRUONG_KHOA` / `PHO_KHOA`).
+- `khoa_id` BIGINT NULL FK → `khoa.id` — khoa mà tài khoản QUAN_LY phụ trách (chỉ dùng để
+  hiển thị/ghi log, không lọc dữ liệu — xem giả định G1).
 
-Agent AI: khi tạo Entity JPA, dùng đúng tên trường/quan hệ ở trên. Nếu cần thêm cột
-(VD: `createdAt`, `updatedAt`), có thể bổ sung nhưng không đổi tên các trường đã liệt kê
-mà chưa hỏi người dùng.
+### `giang_vien`
+- `khoa` (VARCHAR, chuỗi tự do) → **đổi thành** `khoa_id` BIGINT NOT NULL FK → `khoa.id`.
+
+### `thi_sinh`
+- Thêm `khoa_id` BIGINT NULL FK → `khoa.id`.
+- Thêm `khoa_hoc_id` BIGINT NULL FK → `khoa_hoc.id`.
+- (`lop` giữ nguyên là cột chuỗi tự do — không tách bảng.)
+
+### `ky_thi`
+- Thêm `nam_hoc` VARCHAR(20) NULL — vd "2026-2027".
+- Thêm `hoc_ky` VARCHAR(20) NULL — enum Java `HocKy`: `HOC_KY_1`, `HOC_KY_2`, `HOC_KY_HE`.
+- Thêm `loai_ky_thi` VARCHAR(20) NULL — enum Java `LoaiKyThi`: `GIUA_KY`, `CUOI_KY`.
+- Thêm `dot` VARCHAR(20) NULL — enum Java `Dot`: `DOT_1`, `DOT_2`.
+- 4 cột trên NULL cho dữ liệu cũ, bắt buộc nhập cho kỳ thi mới (validate ở tầng Service).
+
+### `nhat_ky_he_thong`
+- `loai_nhat_ky` — thêm giá trị `HANH_VI_QUAN_LY` (song song `HANH_VI_ADMIN` đã có).
+
+### `phan_cong_coi_thi`
+- `vai_tro` — bỏ giá trị `GIAM_SAT` (chỉ ở tầng enum Java `VaiTroGiamThi`, cột DB là
+  VARCHAR thường nên không cần ALTER; không có dữ liệu nào dùng giá trị này).
+
+## Sơ đồ quan hệ (rút gọn)
+
+```
+khoa 1───N giang_vien
+khoa 1───N thi_sinh
+khoa 1───N nguoi_dung (vai_tro = QUAN_LY)
+khoa_hoc 1───N thi_sinh
+
+ky_thi 1───N ky_thi_mon_thi 1───N ca_thi 1───N thi_sinh
+                                        └──N phan_cong_coi_thi──1 giang_vien
+                                        └──N phan_cong_coi_thi──1 phong_thi
+
+nguoi_dung 1───1 giang_vien (nguoi_dung_id, chỉ với vai_tro = GIANG_VIEN)
+```
+
+## Chuẩn hoá 3NF
+Xem bảng đối chiếu "Trước / Sau / Lý do đạt 3NF" đầy đủ ở mục 5.2 của
+`ke-hoach-mo-rong-dot-2.md` — tóm tắt: mọi cột chuỗi gộp nhiều ý nghĩa (khoa nhập tay,
+tên kỳ thi gộp năm học/học kỳ/loại/đợt) đã được tách thành cột nguyên tử hoặc bảng FK
+riêng, loại bỏ phụ thuộc lặp/không nhất quán chính tả.

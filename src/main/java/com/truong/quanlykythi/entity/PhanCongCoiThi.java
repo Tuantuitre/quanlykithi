@@ -45,8 +45,7 @@ public class PhanCongCoiThi {
 
     public enum VaiTroGiamThi {
         GIAM_THI_1,
-        GIAM_THI_2,
-        GIAM_SAT
+        GIAM_THI_2
     }
 
     public enum TrangThaiGiamThi {

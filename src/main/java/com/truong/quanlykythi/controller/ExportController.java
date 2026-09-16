@@ -35,7 +35,7 @@ public class ExportController {
         this.thiSinhRepository = thiSinhRepository;
     }
 
-    @GetMapping("/admin/ca-thi/{id}/xuat/danh-sach-phong")
+    @GetMapping("/quan-ly/ca-thi/{id}/xuat/danh-sach-phong")
     public ResponseEntity<Resource> exportDanhSachPhong(@PathVariable Long id) {
         try {
             byte[] data = exportExcelService.exportDanhSachPhong(id);
@@ -51,7 +51,7 @@ public class ExportController {
         }
     }
 
-    @GetMapping("/admin/ky-thi/{id}/xuat/phan-cong-coi-thi")
+    @GetMapping("/quan-ly/ky-thi/{id}/xuat/phan-cong-coi-thi")
     public ResponseEntity<Resource> exportPhanCongCoiThi(@PathVariable Long id) {
         try {
             byte[] data = exportExcelService.exportPhanCongGiamThi(id);
@@ -67,7 +67,7 @@ public class ExportController {
         }
     }
 
-    @GetMapping("/admin/ca-thi/{id}/xuat/giay-bao-thi")
+    @GetMapping("/quan-ly/ca-thi/{id}/xuat/giay-bao-thi")
     public String xuatGiayBaoThiHtml(@PathVariable Long id, Model model) {
         CaThi caThi = caThiRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy Ca thi"));
@@ -78,7 +78,7 @@ public class ExportController {
         model.addAttribute("caThi", caThi);
         
         // Trả về view HTML đơn giản để in trực tiếp từ trình duyệt
-        return "admin/tra-cuu/giay-bao-thi";
+        return "quan-ly/tra-cuu/giay-bao-thi";
     }
 }
 

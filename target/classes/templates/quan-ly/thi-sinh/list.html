@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head><title>Danh sách Thí sinh — Quản lý Kỳ thi</title></head>
+<body>
+<div layout:fragment="content">
+<div class="flex flex-col w-full gap-space-lg" th:with="daKetThuc=${caThi.trangThaiHienTai.name() == 'HOAN_THANH'}">
+
+    <!-- Ca thi đã kết thúc: chỉ xem, khoá thêm/sửa/xoá thí sinh -->
+    <div th:if="${daKetThuc}" class="bg-surface-container-high text-on-surface-variant p-space-md rounded-lg font-body-md flex items-center gap-2 shadow-sm">
+        <span class="material-symbols-outlined">lock_clock</span>
+        <span>Ca thi này đã kết thúc — chỉ xem, không thể thêm/sửa/xoá thí sinh.</span>
+    </div>
+
+    <!-- Breadcrumb banner -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+        <div class="flex flex-col gap-space-2xs">
+            <div class="flex items-center gap-2 flex-wrap text-outline font-label-md">
+                <a th:href="@{/quan-ly/ky-thi}" class="flex items-center hover:text-primary transition-colors gap-1">
+                    <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+                    Kỳ thi
+                </a>
+                <span>/</span>
+                <a th:href="@{'/quan-ly/ky-thi/' + ${caThi.kyThiMonThi.kyThi.id} + '/mon-thi'}"
+                   class="hover:text-primary transition-colors"
+                   th:text="${caThi.kyThiMonThi.kyThi.tenKyThi}">Kỳ thi</a>
+                <span>/</span>
+                <a th:href="@{'/quan-ly/ky-thi-mon-thi/' + ${caThi.kyThiMonThi.id} + '/ca-thi'}"
+                   class="hover:text-primary transition-colors"
+                   th:text="${caThi.kyThiMonThi.monThi.tenMon}">Môn thi</a>
+                <span>/</span>
+                <span class="text-on-surface font-semibold"
+                      th:text="${'Ca ' + caThi.gioBatDau + '–' + caThi.gioKetThuc}">Ca thi</span>
+            </div>
+            <h1 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">
+                Danh sách Thí sinh
+            </h1>
+            <p class="font-body-md text-outline"
+               th:text="'Môn: ' + ${caThi.kyThiMonThi.monThi.tenMon}
+                        + '  •  Ngày thi: ' + ${#temporals.format(caThi.kyThiMonThi.ngayThi, 'dd/MM/yyyy')}
+                        + '  •  Ca: ' + ${caThi.gioBatDau} + '–' + ${caThi.gioKetThuc}">
+            </p>
+        </div>
+        <!-- Tổng số thí sinh -->
+        <div class="flex items-center gap-space-xs bg-surface-container-low px-space-md py-space-xs rounded-xl">
+            <span class="material-symbols-outlined text-primary text-[22px]">groups</span>
+            <div class="flex flex-col">
+                <span class="font-display-sm text-display-sm font-bold text-on-surface"
+                      th:text="${thiSinhPage.totalElements}">0</span>
+                <span class="font-label-sm text-label-sm text-outline">thí sinh</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerts -->
+    <div th:if="${successMessage}" class="bg-primary-container text-on-primary-container p-space-md rounded-lg font-body-md flex items-center gap-2">
+        <span class="material-symbols-outlined">check_circle</span>
+        <span th:text="${successMessage}"></span>
+    </div>
+    <div th:if="${errorMessage}" class="bg-error-container text-on-error-container p-space-md rounded-lg font-body-md flex items-center gap-2">
+        <span class="material-symbols-outlined">error</span>
+        <span th:text="${errorMessage}"></span>
+    </div>
+
+    <div class="flex flex-col xl:flex-row gap-space-md items-start">
+
+        <!-- ============================================================ -->
+        <!-- Bảng thí sinh (chiếm 3/4) -->
+        <!-- ============================================================ -->
+        <div class="w-full xl:w-3/4 bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+            <div class="flex items-center justify-between mb-space-md">
+                <h2 class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight">
+                    Danh sách thí sinh
+                </h2>
+            </div>
+
+            <div class="overflow-x-auto w-full">
+                <table class="w-full text-left font-body-md text-body-md">
+                    <thead>
+                    <tr class="bg-surface-container-low text-outline font-label-sm text-label-sm uppercase tracking-wider">
+                        <th class="py-space-xs px-space-sm rounded-l-lg">STT</th>
+                        <th class="py-space-xs px-space-sm">Mã SV</th>
+                        <th class="py-space-xs px-space-sm">Họ và tên</th>
+                        <th class="py-space-xs px-space-sm">Ngày sinh</th>
+                        <th class="py-space-xs px-space-sm">Lớp</th>
+                        <th class="py-space-xs px-space-sm">Phòng thi</th>
+                        <th class="py-space-xs px-space-sm">SBD</th>
+                        <th class="py-space-xs px-space-sm">Trạng thái</th>
+                        <th class="py-space-xs px-space-sm text-right rounded-r-lg">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="ts, stat : ${thiSinhPage.content}"
+                        th:classappend="${editDTO != null and editDTO.id == ts.id} ? 'bg-primary/5' : 'hover:bg-surface-container-low/50'"
+                        class="transition-colors">
+                        <td class="py-space-xs px-space-sm font-data-tabular text-outline"
+                            th:text="${stat.index + 1 + currentPage * 20}">1</td>
+                        <td class="py-space-xs px-space-sm font-data-tabular font-semibold"
+                            th:text="${ts.maSv}">SV001</td>
+                        <td class="py-space-xs px-space-sm font-medium text-on-surface"
+                            th:text="${ts.hoTen}">Nguyễn Văn A</td>
+                        <td class="py-space-xs px-space-sm font-data-tabular text-outline"
+                            th:text="${ts.ngaySinh != null ? #temporals.format(ts.ngaySinh,'dd/MM/yyyy') : '—'}">01/01/2003</td>
+                        <td class="py-space-xs px-space-sm text-outline"
+                            th:text="${ts.lop ?: '—'}">CNTT01</td>
+                        <td class="py-space-xs px-space-sm">
+                            <span th:if="${ts.phongThi != null}"
+                                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-on-surface">
+                                <span class="material-symbols-outlined text-[12px]">meeting_room</span>
+                                <span th:text="${ts.phongThi.tenPhong}">A201</span>
+                            </span>
+                            <span th:if="${ts.phongThi == null}" class="text-outline font-label-sm">Chưa xếp</span>
+                        </td>
+                        <td class="py-space-xs px-space-sm font-data-tabular"
+                            th:text="${ts.sbd ?: '—'}">001</td>
+                        <td class="py-space-xs px-space-sm">
+                            <span th:if="${ts.trangThai.name() == 'BINH_THUONG'}" class="inline-flex px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-sm">Bình thường</span>
+                            <span th:if="${ts.trangThai.name() == 'CAM_THI'}" th:title="${ts.lyDoCamThi}" class="inline-flex px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm cursor-help">Cấm thi</span>
+                        </td>
+                        <td class="py-space-xs px-space-sm text-right">
+                            <div th:if="${!daKetThuc}" class="flex items-center justify-end gap-1">
+                                <!-- Nút sửa -->
+                                <a th:href="@{'/quan-ly/ca-thi/' + ${caThi.id} + '/thi-sinh?editId=' + ${ts.id}}"
+                                   class="p-1 text-on-surface-variant hover:text-primary rounded hover:bg-surface-container"
+                                   title="Sửa thí sinh">
+                                    <span class="material-symbols-outlined text-[18px]">edit</span>
+                                </a>
+                                <!-- Nút xoá -->
+                                <form th:action="@{'/quan-ly/thi-sinh/' + ${ts.id} + '/xoa'}" method="post"
+                                      onsubmit="return confirm('Xác nhận xoá thí sinh này khỏi ca thi?')">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                    <input type="hidden" name="caThiId" th:value="${caThi.id}"/>
+                                    <button type="submit" class="p-1 text-on-surface-variant hover:text-error rounded hover:bg-surface-container" title="Xoá">
+                                        <span class="material-symbols-outlined text-[18px]">delete</span>
+                                    </button>
+                                </form>
+                            </div>
+                            <span th:if="${daKetThuc}" class="text-outline font-label-sm">—</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${thiSinhPage.content.isEmpty()}">
+                        <td colspan="8" class="py-space-xl text-center text-outline">
+                            Chưa có thí sinh nào trong ca thi này. Thêm thủ công hoặc Import Excel.
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Phân trang -->
+            <div class="mt-space-md flex justify-center gap-space-xs font-label-md" th:if="${thiSinhPage.totalPages > 1}">
+                <a th:href="@{'/quan-ly/ca-thi/' + ${caThi.id} + '/thi-sinh?page=' + ${currentPage - 1}}"
+                   th:classappend="${currentPage == 0} ? 'pointer-events-none opacity-40' : ''"
+                   class="w-8 h-8 rounded flex items-center justify-center bg-surface-container text-on-surface hover:bg-primary-container hover:text-on-primary-container transition-colors">‹</a>
+                <a th:each="i : ${#numbers.sequence(0, thiSinhPage.totalPages - 1)}"
+                   th:href="@{'/quan-ly/ca-thi/' + ${caThi.id} + '/thi-sinh?page=' + ${i}}"
+                   th:text="${i + 1}"
+                   th:classappend="${i == currentPage} ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface'"
+                   class="w-8 h-8 rounded flex items-center justify-center hover:bg-primary-container hover:text-on-primary-container transition-colors">1</a>
+                <a th:href="@{'/quan-ly/ca-thi/' + ${caThi.id} + '/thi-sinh?page=' + ${currentPage + 1}}"
+                   th:classappend="${currentPage == thiSinhPage.totalPages - 1} ? 'pointer-events-none opacity-40' : ''"
+                   class="w-8 h-8 rounded flex items-center justify-center bg-surface-container text-on-surface hover:bg-primary-container hover:text-on-primary-container transition-colors">›</a>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- Cột phải: Form thêm / sửa -->
+        <!-- ============================================================ -->
+        <div class="w-full xl:w-1/4 flex flex-col gap-space-md">
+
+            <!-- Ca thi đã kết thúc: không cho thêm/sửa nữa -->
+            <div th:if="${daKetThuc}" class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm text-center text-outline font-body-md">
+                <span class="material-symbols-outlined text-[28px] block mb-2">event_busy</span>
+                Ca thi đã kết thúc nên không thể thêm hoặc sửa thí sinh.
+            </div>
+
+            <!-- Form thêm thí sinh mới -->
+            <div th:if="${editDTO == null and !daKetThuc}" class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+                <h2 class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight mb-space-md">
+                    Thêm Thí sinh
+                </h2>
+                
+                <!-- Vùng tra cứu ajax -->
+                <div class="flex flex-col gap-space-sm mb-space-md pb-space-md border-b border-outline-variant">
+                    <div class="flex flex-col gap-space-2xs">
+                        <label class="font-label-sm text-label-sm font-semibold text-on-surface">Mã sinh viên hoặc Họ tên *</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="traCuuMaSv" placeholder="Nhập mã sinh viên hoặc họ tên"
+                                   class="flex-1 px-space-sm py-2 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary outline-none font-body-md text-on-surface placeholder-on-surface"/>
+                            <button type="button" onclick="traCuuSinhVien()"
+                                    class="bg-secondary-container text-on-secondary-container px-3 py-2 rounded-lg font-label-md hover:bg-secondary hover:text-on-secondary transition-colors">
+                                Tra cứu
+                            </button>
+                        </div>
+                        <span id="traCuuError" class="text-error font-body-sm text-[12px] hidden">Không tìm thấy sinh viên.</span>
+                    </div>
+                </div>
+
+                <form th:action="@{'/quan-ly/ca-thi/' + ${caThi.id} + '/thi-sinh'}"
+                      th:object="${formDTO}" method="post" class="flex flex-col gap-space-sm" id="formThemThiSinh">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <!-- Ẩn mã SV đi, chỉ hiển thị UI -->
+                    <input type="hidden" th:field="*{maSv}" id="hiddenMaSv" />
+
+                    <div class="bg-surface-container-low p-space-sm rounded-lg flex flex-col gap-1 mb-2 border border-outline-variant/30" id="boxThongTin" style="opacity: 0.5">
+                        <div class="p-space-sm bg-surface-container-low rounded-lg font-body-sm text-outline border border-outline-variant/30 text-on-surface/60" id="msgHuongDan">
+                            Nhập mã SV hoặc Họ tên và ấn Tra cứu để tải thông tin
+                        </div>
+                        <div id="thongTinChiTiet" style="display: none;">
+                            <p class="font-body-md"><span class="font-semibold text-primary">Họ tên:</span> <span id="lblHoTen" class="font-bold"></span></p>
+                            <p class="font-body-sm text-outline mt-1"><span class="font-semibold">Email:</span> <span id="lblEmail"></span></p>
+                            <p class="font-body-sm text-outline"><span class="font-semibold">Ngày sinh:</span> <span id="lblNgaySinh"></span></p>
+                            <p class="font-body-sm text-outline"><span class="font-semibold">Lớp:</span> <span id="lblLop"></span></p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-space-2xs">
+                        <label class="font-label-sm text-label-sm font-semibold text-on-surface">Phòng thi gán cho sinh viên *</label>
+                        <select th:field="*{phongThiId}" id="selectPhong" disabled
+                                class="px-space-sm py-2 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary outline-none font-body-md text-on-surface disabled:opacity-50">
+                            <option value="">-- Chọn phòng thi --</option>
+                            <option th:each="ctpt : ${phongDaGan}"
+                                    th:value="${ctpt.phongThi.id}"
+                                    th:text="${ctpt.phongThi.tenPhong + ' (sức chứa: ' + ctpt.phongThi.sucChua + ')'}">A201</option>
+                        </select>
+                        <p class="font-body-sm text-body-sm text-error hidden" id="errChuaCoPhong">Ca thi này chưa có phòng thi nào. Vui lòng gán phòng trước.</p>
+                    </div>
+
+                    <button type="submit" id="btnSubmitAdd" disabled
+                            class="w-full bg-primary text-on-primary py-2.5 rounded-lg font-label-md font-semibold hover:opacity-90 transition-opacity mt-space-xs disabled:opacity-50 disabled:cursor-not-allowed">
+                        Thêm Thí sinh vào Ca
+                    </button>
+                </form>
+
+                <script>
+                    function traCuuSinhVien() {
+                        const maSv = document.getElementById('traCuuMaSv').value.trim();
+                        if (!maSv) return;
+                        
+                        // Nút tra cứu loading
+                        const btn = event.currentTarget;
+                        const oldText = btn.textContent;
+                        btn.textContent = 'Đang tìm...';
+                        btn.disabled = true;
+
+                        fetch('/quan-ly/api/sinh-vien/' + maSv)
+                            .then(res => {
+                                if (!res.ok) throw new Error('Not found');
+                                return res.json();
+                            })
+                            .then(data => {
+                                document.getElementById('traCuuError').classList.add('hidden');
+                                document.getElementById('lblHoTen').textContent = data.hoTen;
+                                document.getElementById('lblEmail').textContent = data.email;
+                                document.getElementById('lblNgaySinh').textContent = data.ngaySinh || '—';
+                                document.getElementById('lblLop').textContent = data.lop || '—';
+                                
+                                document.getElementById('hiddenMaSv').value = data.maSv;
+                                
+                                // Hiển thị chi tiết
+                                document.getElementById('msgHuongDan').style.display = 'none';
+                                document.getElementById('thongTinChiTiet').style.display = 'block';
+                                document.getElementById('boxThongTin').style.opacity = '1';
+                                
+                                // Mở khoá Select phòng & Nút Submit
+                                const selectPhong = document.getElementById('selectPhong');
+                                selectPhong.disabled = false;
+                                if(selectPhong.options.length <= 1) { // Chỉ có option placeholder
+                                    document.getElementById('errChuaCoPhong').classList.remove('hidden');
+                                } else {
+                                    document.getElementById('btnSubmitAdd').disabled = false;
+                                    // Tự động select phòng đầu tiên nếu chưa chọn
+                                    if(selectPhong.value === "") selectPhong.selectedIndex = 1;
+                                }
+                            })
+                            .catch(err => {
+                                document.getElementById('traCuuError').classList.remove('hidden');
+                                document.getElementById('traCuuError').textContent = 'Mã sinh viên không hợp lệ hoặc không tồn tại.';
+                                
+                                document.getElementById('msgHuongDan').style.display = 'block';
+                                document.getElementById('thongTinChiTiet').style.display = 'none';
+                                document.getElementById('boxThongTin').style.opacity = '0.5';
+                                document.getElementById('selectPhong').disabled = true;
+                                document.getElementById('btnSubmitAdd').disabled = true;
+                            })
+                            .finally(() => {
+                                btn.textContent = oldText;
+                                btn.disabled = false;
+                            });
+                    }
+                </script>
+            </div>
+
+            <!-- Form sửa thí sinh (hiện khi editId != null và ca thi chưa kết thúc) -->
+            <div th:if="${editDTO != null and !daKetThuc}" class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+                <div class="flex items-center justify-between mb-space-md">
+                    <h2 class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight">
+                        Sửa Thí sinh
+                    </h2>
+                    <a th:href="@{'/quan-ly/ca-thi/' + ${caThi.id} + '/thi-sinh'}"
+                       class="p-1 rounded hover:bg-surface-container text-on-primary-container" title="Huỷ sửa">
+                        <span class="material-symbols-outlined">close</span>
+                    </a>
+                </div>
+                <form th:action="@{'/quan-ly/thi-sinh/' + ${editDTO.id} + '/sua'}"
+                      th:object="${editDTO}" method="post" class="flex flex-col gap-space-sm">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <input type="hidden" name="caThiId" th:value="${caThi.id}"/>
+
+                    <div class="flex flex-col gap-space-2xs">
+                        <span class="font-label-sm text-label-sm font-semibold text-on-surface">Thông tin sinh viên</span>
+                        <div class="bg-surface-container-low p-space-sm rounded-lg text-body-sm text-on-surface">
+                            <span class="font-semibold">Mã SV:</span> <span th:text="*{maSv}"></span><br/>
+                            <span class="font-semibold">Họ tên:</span> <span th:text="*{hoTen}"></span>
+                        </div>
+                        <input type="hidden" th:field="*{maSv}"/>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-space-sm">
+                        <div class="flex flex-col gap-space-2xs">
+                            <label class="font-label-sm text-label-sm font-semibold text-on-surface">Khoa</label>
+                            <select th:field="*{khoaId}" class="px-space-sm py-2 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary outline-none font-body-md text-on-surface">
+                                <option value="">-- Chọn khoa --</option>
+                                <option th:each="k : ${khoaList}" th:value="${k.id}" th:text="${k.tenKhoa}"></option>
+                            </select>
+                        </div>
+                        <div class="flex flex-col gap-space-2xs">
+                            <label class="font-label-sm text-label-sm font-semibold text-on-surface">Khóa học</label>
+                            <select th:field="*{khoaHocId}" class="px-space-sm py-2 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary outline-none font-body-md text-on-surface">
+                                <option value="">-- Chọn khóa học --</option>
+                                <option th:each="kh : ${khoaHocList}" th:value="${kh.id}" th:text="${kh.tenKhoaHoc}"></option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-space-2xs mt-2">
+                        <label class="font-label-sm text-label-sm font-semibold text-on-primary-container">Trạng thái thi</label>
+                        <div class="flex items-center gap-4 mt-1">
+                            <label class="flex items-center gap-2 cursor-pointer text-body-md">
+                                <input type="radio" th:field="*{trangThai}" value="BINH_THUONG" class="text-primary focus:ring-primary accent-primary" onchange="toggleLyDoCamThi(this.value)">
+                                Bình thường
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer text-body-md">
+                                <input type="radio" th:field="*{trangThai}" value="CAM_THI" class="text-error focus:ring-error accent-error" onchange="toggleLyDoCamThi(this.value)">
+                                Cấm thi
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-space-2xs" id="boxLyDoCamThi" th:style="*{trangThai == 'CAM_THI'} ? 'display:flex;' : 'display:none;'">
+                        <label class="font-label-sm text-label-sm font-semibold text-on-primary-container">Lý do cấm thi</label>
+                        <select id="selectLyDo" class="px-space-sm py-2 rounded-lg bg-surface border-none focus:ring-2 focus:ring-primary outline-none font-body-md text-on-surface mb-1" onchange="updateLyDoText()">
+                            <option value="">-- Chọn lý do --</option>
+                            <option value="Gian lận thi cử">Gian lận thi cử</option>
+                            <option value="Vắng mặt không lý do">Vắng mặt không lý do</option>
+                            <option value="Khác">Lý do khác (Nhập bên dưới)</option>
+                        </select>
+                        <input type="text" th:field="*{lyDoCamThi}" id="lyDoText" placeholder="Nhập lý do cấm thi"
+                               class="px-space-sm py-2 rounded-lg bg-surface border-none focus:ring-2 focus:ring-primary outline-none font-body-md text-on-surface"/>
+                        <script>
+                            function toggleLyDoCamThi(val) {
+                                document.getElementById('boxLyDoCamThi').style.display = val === 'CAM_THI' ? 'flex' : 'none';
+                                if (val !== 'CAM_THI') {
+                                    document.getElementById('lyDoText').value = '';
+                                }
+                            }
+                            function updateLyDoText() {
+                                const sel = document.getElementById('selectLyDo').value;
+                                if(sel && sel !== 'Khác') {
+                                    document.getElementById('lyDoText').value = sel;
+                                } else {
+                                    document.getElementById('lyDoText').value = '';
+                                    document.getElementById('lyDoText').focus();
+                                }
+                            }
+                        </script>
+                    </div>
+
+                        <input type="hidden" th:field="*{phongThiId}"/>
+
+                    <button type="submit"
+                            class="w-full bg-primary text-on-primary py-2 rounded-lg font-label-md font-semibold hover:opacity-90 transition-opacity mt-space-xs">
+                        Lưu thay đổi
+                    </button>
+                </form>
+            </div>
+
+            <!-- Thông tin phòng thi -->
+            <div th:if="${!#lists.isEmpty(phongDaGan)}"
+                 class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+                <h3 class="font-label-md text-label-md font-semibold text-on-surface mb-space-xs uppercase tracking-wider">
+                    Phòng thi trong ca này
+                </h3>
+                <div class="flex flex-col gap-space-2xs">
+                    <div th:each="ctpt : ${phongDaGan}"
+                         class="flex items-center justify-between py-1 border-b border-outline-variant last:border-0">
+                        <span class="font-body-md text-on-surface flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[16px] text-primary">meeting_room</span>
+                            <span th:text="${ctpt.phongThi.tenPhong}">A201</span>
+                        </span>
+                        <span class="font-label-sm text-outline"
+                              th:text="${ctpt.phongThi.sucChua + ' chỗ'}">35 chỗ</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+</div>
+</body>
+</html>

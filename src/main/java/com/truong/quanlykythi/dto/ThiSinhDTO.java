@@ -26,6 +26,10 @@ public class ThiSinhDTO {
     @Size(max = 50, message = "Lớp tối đa 50 ký tự.")
     private String lop;
 
+    private Long khoaId;
+
+    private Long khoaHocId;
+
     private String trangThai;
 
     private String lyDoCamThi;

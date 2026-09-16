@@ -1,0 +1,125 @@
+/* =====================================================================
+   responsive.css
+   Breakpoint cho giao diện web trên tablet (<=1024px, sidebar thu gọn
+   thành off-canvas) và điện thoại (<=768px / <=480px, bảng dữ liệu dày
+   được nén lại để đỡ phải cuộn ngang quá nhiều).
+   Tách riêng khỏi main.css (không dùng, xem ghi chú) để dễ rà soát —
+   mục 6.2 ke-hoach-mo-rong-dot-2.md. Layout chính của hệ thống dùng
+   Tailwind CDN (cấu hình trong layout/main.html); file này chỉ xử lý
+   phần Tailwind's utility classes chưa xử lý sẵn (sidebar cố định luôn
+   hiện, không có chế độ off-canvas).
+   ===================================================================== */
+
+/* ---------- Tablet trở xuống (<=1024px): sidebar thành off-canvas ---------- */
+@media (max-width: 1024px) {
+    aside.w-sidebar-width {
+        width: min(85vw, 320px);
+        transform: translateX(-100%);
+        transition: transform 0.25s ease-in-out;
+    }
+
+    aside.w-sidebar-width.sidebar-open {
+        transform: translateX(0);
+        box-shadow: 0 0 24px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Header và nội dung chính không còn chừa chỗ cho sidebar cố định. */
+    .pl-sidebar-width {
+        padding-left: 0 !important;
+    }
+
+    header.left-sidebar-width {
+        left: 0 !important;
+    }
+
+    /* Nút hamburger chỉ hiện khi sidebar đã thành off-canvas. */
+    #sidebar-toggle-btn {
+        display: inline-flex !important;
+    }
+
+    #sidebar-overlay.active {
+        display: block;
+    }
+}
+
+/* Trên desktop, đảm bảo nút hamburger + overlay không bao giờ hiện nhầm. */
+@media (min-width: 1025px) {
+    #sidebar-toggle-btn {
+        display: none !important;
+    }
+
+    #sidebar-overlay {
+        display: none !important;
+    }
+}
+
+#sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(11, 28, 48, 0.45);
+    z-index: 45;
+}
+
+/* ---------- Tablet (<=768px) ---------- */
+@media (max-width: 768px) {
+    main {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+
+    /* Thu nhỏ padding của các bảng dữ liệu dày (thí sinh, phân công, báo cáo...)
+       để nhìn được nhiều cột hơn trước khi phải cuộn ngang. */
+    table td, table th {
+        padding-top: 0.5rem !important;
+        padding-bottom: 0.5rem !important;
+    }
+
+    /* Grid KPI / thẻ tổng quan chuyển về 1-2 cột thay vì 3-4 cột. */
+    .grid.xl\:grid-cols-4,
+    .grid.xl\:grid-cols-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ---------- Điện thoại (<=480px) ---------- */
+@media (max-width: 480px) {
+    main {
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
+        padding-top: 4.5rem !important;
+    }
+
+    header {
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
+    }
+
+    /* Grid KPI / thẻ tổng quan về 1 cột trên điện thoại. */
+    .grid.xl\:grid-cols-4,
+    .grid.xl\:grid-cols-3,
+    .grid.sm\:grid-cols-2 {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    /* Bảng dữ liệu: cỡ chữ nhỏ lại + báo hiệu cuộn ngang mượt hơn, thay vì vỡ layout. */
+    .overflow-x-auto {
+        -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+        font-size: 13px;
+    }
+
+    table td, table th {
+        padding-left: 0.5rem !important;
+        padding-right: 0.5rem !important;
+        white-space: nowrap;
+    }
+
+    /* Form 2 cột (vd form thí sinh, giảng viên, tài khoản) về 1 cột. */
+    .grid.md\:grid-cols-2,
+    .grid.grid-cols-2 {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+}

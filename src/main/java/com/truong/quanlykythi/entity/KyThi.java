@@ -17,6 +17,24 @@ public class KyThi {
     @Column(name = "ten_ky_thi", nullable = false, length = 300)
     private String tenKyThi;
 
+    // 4 cột dưới đây để NULL cho dữ liệu cũ (trước đợt mở rộng, không đủ căn cứ suy luận
+    // tự động chính xác từ tenKyThi tự do) — bắt buộc nhập cho kỳ thi mới ở tầng Service,
+    // không ép NOT NULL ở DB để tránh vỡ dữ liệu cũ (xem mục 5.1 ke-hoach-mo-rong-dot-2.md).
+    @Column(name = "nam_hoc", length = 20)
+    private String namHoc;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "hoc_ky", length = 20)
+    private HocKy hocKy;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "loai_ky_thi", length = 20)
+    private LoaiKyThi loaiKyThi;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "dot", length = 20)
+    private Dot dot;
+
     @Column(name = "ngay_bat_dau", nullable = false)
     private LocalDate ngayBatDau;
 
@@ -52,6 +70,20 @@ public class KyThi {
 
     public enum TrangThai {
         NHAP, DANG_TO_CHUC, DA_KET_THUC, DA_HUY
+    }
+
+    /** 1 năm học có 3 học kỳ. */
+    public enum HocKy {
+        HOC_KY_1, HOC_KY_2, HOC_KY_HE
+    }
+
+    public enum LoaiKyThi {
+        GIUA_KY, CUOI_KY
+    }
+
+    /** Kỳ hè chỉ tổ chức 1 đợt duy nhất -> dùng DOT_HE riêng thay vì DOT_1/DOT_2. */
+    public enum Dot {
+        DOT_1, DOT_2, DOT_HE
     }
 
     /**

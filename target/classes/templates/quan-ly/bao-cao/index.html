@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title>Báo cáo & In ấn</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="flex flex-col w-full gap-space-lg">
+
+        <!-- Header & Breadcrumb -->
+        <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+            <div class="flex flex-col gap-space-2xs">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-outline font-label-md">Xử lý nghiệp vụ</span>
+                    <span class="text-outline">/</span>
+                    <span class="font-label-md font-semibold text-on-surface">Báo cáo & In ấn</span>
+                </div>
+                <h1 class="font-display-sm text-display-sm font-semibold text-on-surface">
+                    Báo cáo & In ấn
+                </h1>
+                <p class="text-on-surface-variant font-body-md mt-1">Xuất dữ liệu phòng thi ra file Excel, PDF, Word.</p>
+            </div>
+        </div>
+
+        <div class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm border border-outline-variant/30">
+            <h3 class="font-title-md font-semibold mb-space-md text-on-surface">Chọn thông số xuất báo cáo</h3>
+            
+            <form id="exportForm" action="/quan-ly/bao-cao/export" method="get" class="space-y-space-md max-w-2xl">
+                
+                <div>
+                    <label class="block text-sm font-medium text-on-surface mb-2">Kỳ thi <span class="text-error">*</span></label>
+                    <select id="kyThiId" name="kyThiId" required
+                            class="w-full rounded-lg border-outline-variant/50 focus:ring-primary focus:border-primary">
+                        <option value="">-- Chọn Kỳ thi --</option>
+                        <option th:each="kyThi : ${kyThiList}" 
+                                th:value="${kyThi.id}" 
+                                th:text="${kyThi.tenKyThi}"></option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-on-surface mb-2">Ca thi <span class="text-error">*</span></label>
+                    <select id="caThiId" name="caThiId" required disabled
+                            class="w-full rounded-lg border-outline-variant/50 focus:ring-primary focus:border-primary disabled:bg-surface-container-low disabled:text-on-surface-variant">
+                        <option value="">-- Chọn Ca thi --</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-on-surface mb-2">Phòng thi <span class="text-error">*</span></label>
+                    <select id="phongThiId" name="phongThiId" required disabled
+                            class="w-full rounded-lg border-outline-variant/50 focus:ring-primary focus:border-primary disabled:bg-surface-container-low disabled:text-on-surface-variant">
+                        <option value="">-- Chọn Phòng thi --</option>
+                    </select>
+                </div>
+
+                <div class="pt-space-md flex gap-space-sm">
+                    <button type="button" onclick="submitExport('excel')" disabled id="btnExcel"
+                            class="inline-flex items-center gap-2 px-space-md py-space-sm bg-[#107c41] text-white rounded-lg hover:bg-[#185c37] transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed">
+                        <span class="material-symbols-outlined text-[20px]">table_chart</span>
+                        Xuất Excel
+                    </button>
+                    <button type="button" onclick="submitExport('word')" disabled id="btnWord"
+                            class="inline-flex items-center gap-2 px-space-md py-space-sm bg-[#2b579a] text-white rounded-lg hover:bg-[#1f4277] transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed">
+                        <span class="material-symbols-outlined text-[20px]">description</span>
+                        Xuất Word
+                    </button>
+                    <button type="button" onclick="submitExport('pdf')" disabled id="btnPdf"
+                            class="inline-flex items-center gap-2 px-space-md py-space-sm bg-[#d32f2f] text-white rounded-lg hover:bg-[#b71c1c] transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed">
+                        <span class="material-symbols-outlined text-[20px]">picture_as_pdf</span>
+                        Xuất PDF
+                    </button>
+                </div>
+                
+                <input type="hidden" id="format" name="format" value="excel">
+            </form>
+        </div>
+    </div>
+</div>
+
+<th:block layout:fragment="scripts">
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const kyThiSelect = document.getElementById('kyThiId');
+        const caThiSelect = document.getElementById('caThiId');
+        const phongThiSelect = document.getElementById('phongThiId');
+        const btnExcel = document.getElementById('btnExcel');
+        const btnWord = document.getElementById('btnWord');
+        const btnPdf = document.getElementById('btnPdf');
+
+        function updateButtons() {
+            const isValid = phongThiSelect.value !== '';
+            btnExcel.disabled = !isValid;
+            btnWord.disabled = !isValid;
+            btnPdf.disabled = !isValid;
+        }
+
+        kyThiSelect.addEventListener('change', function() {
+            const kyThiId = this.value;
+            
+            // Reset Ca thi và Phòng thi
+            caThiSelect.innerHTML = '<option value="">-- Chọn Ca thi --</option>';
+            caThiSelect.disabled = true;
+            phongThiSelect.innerHTML = '<option value="">-- Chọn Phòng thi --</option>';
+            phongThiSelect.disabled = true;
+            updateButtons();
+
+            if (kyThiId) {
+                fetch(`/quan-ly/bao-cao/ky-thi/${kyThiId}/ca-thi`)
+                    .then(response => response.json())
+                    .then(data => {
+                        data.forEach(ct => {
+                            const option = document.createElement('option');
+                            option.value = ct.id;
+                            option.textContent = ct.label;
+                            caThiSelect.appendChild(option);
+                        });
+                        caThiSelect.disabled = false;
+                    })
+                    .catch(error => console.error('Error fetching Ca Thi:', error));
+            }
+        });
+
+        caThiSelect.addEventListener('change', function() {
+            const caThiId = this.value;
+            
+            phongThiSelect.innerHTML = '<option value="">-- Chọn Phòng thi --</option>';
+            phongThiSelect.disabled = true;
+            updateButtons();
+
+            if (caThiId) {
+                fetch(`/quan-ly/bao-cao/${caThiId}/phong-thi`)
+                    .then(response => response.json())
+                    .then(data => {
+                        data.forEach(pt => {
+                            const option = document.createElement('option');
+                            option.value = pt.id;
+                            option.textContent = pt.tenPhong;
+                            phongThiSelect.appendChild(option);
+                        });
+                        phongThiSelect.disabled = false;
+                    })
+                    .catch(error => console.error('Error fetching Phong Thi:', error));
+            }
+        });
+
+        phongThiSelect.addEventListener('change', updateButtons);
+    });
+
+    function submitExport(format) {
+        document.getElementById('format').value = format;
+        document.getElementById('exportForm').submit();
+    }
+</script>
+</th:block>
+</body>
+</html>

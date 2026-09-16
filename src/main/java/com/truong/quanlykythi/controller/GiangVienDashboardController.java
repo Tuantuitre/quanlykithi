@@ -9,6 +9,7 @@ import com.truong.quanlykythi.entity.ThongBao;
 import com.truong.quanlykythi.repository.GiangVienRepository;
 import com.truong.quanlykythi.repository.NguoiDungRepository;
 import com.truong.quanlykythi.repository.PhanCongCoiThiRepository;
+import com.truong.quanlykythi.repository.ThiSinhRepository;
 import com.truong.quanlykythi.service.ThongBaoService;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -28,17 +29,20 @@ public class GiangVienDashboardController {
     private final PhanCongCoiThiRepository phanCongCoiThiRepository;
     private final NguoiDungRepository nguoiDungRepository;
     private final GiangVienRepository giangVienRepository;
+    private final ThiSinhRepository thiSinhRepository;
     private final PasswordEncoder passwordEncoder;
     private final ThongBaoService thongBaoService;
 
     public GiangVienDashboardController(PhanCongCoiThiRepository phanCongCoiThiRepository, 
                                         NguoiDungRepository nguoiDungRepository, 
                                         GiangVienRepository giangVienRepository,
+                                        ThiSinhRepository thiSinhRepository,
                                         PasswordEncoder passwordEncoder,
                                         ThongBaoService thongBaoService) {
         this.phanCongCoiThiRepository = phanCongCoiThiRepository;
         this.nguoiDungRepository = nguoiDungRepository;
         this.giangVienRepository = giangVienRepository;
+        this.thiSinhRepository = thiSinhRepository;
         this.passwordEncoder = passwordEncoder;
         this.thongBaoService = thongBaoService;
     }
@@ -158,6 +162,39 @@ public class GiangVienDashboardController {
         
         redirectAttributes.addFlashAttribute("successMessage", "Đổi mật khẩu thành công!");
         return "redirect:/giang-vien/doi-mat-khau";
+    }
+
+    /**
+     * "Phòng thi của tôi" — mục 1.4 ke-hoach-mo-rong-dot-2.md. Liệt kê đầy đủ thông tin
+     * phòng thi cho mỗi lượt phân công của giảng viên đang đăng nhập: tên phòng, sức chứa,
+     * thời gian ca thi, môn thi, vai trò coi thi, và số thí sinh đã xếp vào đúng phòng đó
+     * cho đúng ca thi đó.
+     */
+    @GetMapping("/phong-thi")
+    public String phongThiCuaToi(Model model) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getName();
+
+        Optional<NguoiDung> ndOpt = nguoiDungRepository.findByEmail(email);
+        List<PhanCongCoiThi> dsPhanCong = List.of();
+        if (ndOpt.isPresent()) {
+            Optional<GiangVien> gvOpt = giangVienRepository.findByNguoiDungId(ndOpt.get().getId());
+            if (gvOpt.isPresent()) {
+                dsPhanCong = phanCongCoiThiRepository
+                        .findByGiangVienIdOrderByCaThiKyThiMonThiNgayThiDesc(gvOpt.get().getId());
+            }
+        }
+
+        // Số thí sinh đã xếp vào đúng phòng + đúng ca thi cho mỗi lượt phân công.
+        java.util.Map<Long, Long> soThiSinhTheoPhanCong = new java.util.HashMap<>();
+        for (PhanCongCoiThi pc : dsPhanCong) {
+            long soLuong = thiSinhRepository.countByCaThiIdAndPhongThiId(pc.getCaThi().getId(), pc.getPhongThi().getId());
+            soThiSinhTheoPhanCong.put(pc.getId(), soLuong);
+        }
+
+        model.addAttribute("dsPhanCong", dsPhanCong);
+        model.addAttribute("soThiSinhTheoPhanCong", soThiSinhTheoPhanCong);
+        return "giang-vien/phong-thi";
     }
 }
 

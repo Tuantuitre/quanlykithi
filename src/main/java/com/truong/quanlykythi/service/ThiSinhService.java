@@ -2,12 +2,16 @@ package com.truong.quanlykythi.service;
 
 import com.truong.quanlykythi.dto.ThiSinhDTO;
 import com.truong.quanlykythi.entity.CaThi;
+import com.truong.quanlykythi.entity.Khoa;
+import com.truong.quanlykythi.entity.KhoaHoc;
 import com.truong.quanlykythi.entity.PhongThi;
 import com.truong.quanlykythi.entity.ThiSinh;
 import com.truong.quanlykythi.entity.NguoiDung;
 import com.truong.quanlykythi.exception.BusinessException;
 import com.truong.quanlykythi.repository.CaThiPhongThiRepository;
 import com.truong.quanlykythi.repository.CaThiRepository;
+import com.truong.quanlykythi.repository.KhoaHocRepository;
+import com.truong.quanlykythi.repository.KhoaRepository;
 import com.truong.quanlykythi.repository.NguoiDungRepository;
 import com.truong.quanlykythi.repository.PhongThiRepository;
 import com.truong.quanlykythi.repository.ThiSinhRepository;
@@ -28,6 +32,8 @@ public class ThiSinhService {
     private final PhongThiRepository phongThiRepository;
     private final CaThiPhongThiRepository caThiPhongThiRepository;
     private final NguoiDungRepository nguoiDungRepository;
+    private final KhoaRepository khoaRepository;
+    private final KhoaHocRepository khoaHocRepository;
     private final CaThiService caThiService;
 
     public ThiSinhService(ThiSinhRepository thiSinhRepository,
@@ -35,13 +41,29 @@ public class ThiSinhService {
                           PhongThiRepository phongThiRepository,
                           CaThiPhongThiRepository caThiPhongThiRepository,
                           NguoiDungRepository nguoiDungRepository,
+                          KhoaRepository khoaRepository,
+                          KhoaHocRepository khoaHocRepository,
                           CaThiService caThiService) {
         this.thiSinhRepository = thiSinhRepository;
         this.caThiRepository = caThiRepository;
         this.phongThiRepository = phongThiRepository;
         this.caThiPhongThiRepository = caThiPhongThiRepository;
         this.nguoiDungRepository = nguoiDungRepository;
+        this.khoaRepository = khoaRepository;
+        this.khoaHocRepository = khoaHocRepository;
         this.caThiService = caThiService;
+    }
+
+    private Khoa timKhoaTheoId(Long khoaId) {
+        if (khoaId == null) return null;
+        return khoaRepository.findById(khoaId)
+                .orElseThrow(() -> new BusinessException("Khoa không tồn tại."));
+    }
+
+    private KhoaHoc timKhoaHocTheoId(Long khoaHocId) {
+        if (khoaHocId == null) return null;
+        return khoaHocRepository.findById(khoaHocId)
+                .orElseThrow(() -> new BusinessException("Khóa học không tồn tại."));
     }
 
     @Transactional(readOnly = true)
@@ -99,6 +121,8 @@ public class ThiSinhService {
         thiSinh.setHoTen(nguoiDung.getHoTen());
         thiSinh.setNgaySinh(nguoiDung.getNgaySinh());
         thiSinh.setLop(nguoiDung.getLop());
+        thiSinh.setKhoa(timKhoaTheoId(dto.getKhoaId()));
+        thiSinh.setKhoaHoc(timKhoaHocTheoId(dto.getKhoaHocId()));
         thiSinh.setPhongThi(phongThi);
         thiSinh.setTrangThai(ThiSinh.TrangThaiThiSinh.BINH_THUONG);
 
@@ -142,6 +166,8 @@ public class ThiSinhService {
         }
 
         thiSinh.setPhongThi(phongThi);
+        thiSinh.setKhoa(timKhoaTheoId(dto.getKhoaId()));
+        thiSinh.setKhoaHoc(timKhoaHocTheoId(dto.getKhoaHocId()));
 
         return thiSinhRepository.save(thiSinh);
     }
@@ -285,6 +311,8 @@ public class ThiSinhService {
             thiSinh.setHoTen(dto.getHoTen());
             thiSinh.setNgaySinh(dto.getNgaySinh());
             thiSinh.setLop(dto.getLop());
+            thiSinh.setKhoa(timKhoaTheoId(dto.getKhoaId()));
+            thiSinh.setKhoaHoc(timKhoaHocTheoId(dto.getKhoaHocId()));
             thiSinh.setTrangThai(ThiSinh.TrangThaiThiSinh.BINH_THUONG);
             daTao.add(thiSinhRepository.save(thiSinh));
         }

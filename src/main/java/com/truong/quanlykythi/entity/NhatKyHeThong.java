@@ -68,7 +68,10 @@ public class NhatKyHeThong {
     public enum LoaiNhatKy {
         DANG_NHAP,
         HANH_VI_GIANG_VIEN,
+        /** Chỉ còn dùng cho thao tác trong /admin/** (CRUD tài khoản, phân quyền, giám sát hệ thống). */
         HANH_VI_ADMIN,
+        /** Thao tác nghiệp vụ kỳ thi của vai trò QUAN_LY (Trưởng khoa / Phó khoa) dưới /quan-ly/**. */
+        HANH_VI_QUAN_LY,
         /** Một tài khoản đã đăng nhập cố truy cập khu vực không thuộc quyền (HTTP 403). */
         TRUY_CAP_TRAI_PHEP
     }

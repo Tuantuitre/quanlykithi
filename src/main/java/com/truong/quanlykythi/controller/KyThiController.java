@@ -19,7 +19,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
 @Controller
-@RequestMapping("/admin/ky-thi")
+@RequestMapping("/quan-ly/ky-thi")
 public class KyThiController {
 
     private final KyThiService kyThiService;
@@ -47,22 +47,31 @@ public class KyThiController {
         
         model.addAttribute("kyThiPage", kyThiPage);
         model.addAttribute("currentPage", page);
-        return "admin/ky-thi/list";
+        return "quan-ly/ky-thi/list";
     }
 
     @GetMapping("/tao-moi")
     public String createForm(Model model) {
         model.addAttribute("kyThi", new KyThiDTO());
-        return "admin/ky-thi/form";
+        themDanhSachChonVaoModel(model);
+        return "quan-ly/ky-thi/form";
+    }
+
+    private void themDanhSachChonVaoModel(Model model) {
+        model.addAttribute("hocKyList", KyThi.HocKy.values());
+        model.addAttribute("loaiKyThiList", KyThi.LoaiKyThi.values());
+        model.addAttribute("dotList", KyThi.Dot.values());
     }
 
     @PostMapping
-    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Tạo/Cập nhật kỳ thi")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_QUAN_LY, hanhDong = "Tạo/Cập nhật kỳ thi")
     public String createKyThi(@Valid @ModelAttribute("kyThi") KyThiDTO kyThiDTO,
                               BindingResult result,
+                              Model model,
                               RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
-            return "admin/ky-thi/form";
+            themDanhSachChonVaoModel(model);
+            return "quan-ly/ky-thi/form";
         }
         try {
             kyThiService.save(kyThiDTO);
@@ -70,7 +79,7 @@ public class KyThiController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMsg", "Có lỗi xảy ra: " + e.getMessage());
         }
-        return "redirect:/admin/ky-thi";
+        return "redirect:/quan-ly/ky-thi";
     }
 
     @GetMapping("/{id}/edit")
@@ -84,17 +93,22 @@ public class KyThiController {
             dto.setNgayKetThuc(kyThi.getNgayKetThuc());
             dto.setMoTa(kyThi.getMoTa());
             dto.setTrangThai(kyThi.getTrangThai());
-            
+            dto.setNamHoc(kyThi.getNamHoc());
+            dto.setHocKy(kyThi.getHocKy());
+            dto.setLoaiKyThi(kyThi.getLoaiKyThi());
+            dto.setDot(kyThi.getDot());
+
             model.addAttribute("kyThi", dto);
-            return "admin/ky-thi/form";
+            themDanhSachChonVaoModel(model);
+            return "quan-ly/ky-thi/form";
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMsg", "Không tìm thấy kỳ thi!");
-            return "redirect:/admin/ky-thi";
+            return "redirect:/quan-ly/ky-thi";
         }
     }
 
     @GetMapping("/{id}/delete")
-    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_ADMIN, hanhDong = "Xóa kỳ thi")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_QUAN_LY, hanhDong = "Xóa kỳ thi")
     public String deleteKyThi(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
             kyThiService.deleteById(id);
@@ -103,6 +117,6 @@ public class KyThiController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMsg", "Không thể xóa kỳ thi đang có dữ liệu liên quan!");
         }
-        return "redirect:/admin/ky-thi";
+        return "redirect:/quan-ly/ky-thi";
     }
 }
