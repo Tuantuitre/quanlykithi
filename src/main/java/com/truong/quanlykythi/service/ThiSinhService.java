@@ -208,6 +208,17 @@ public class ThiSinhService {
     }
 
     /**
+     * Giống {@link #findDangQuanLy(Pageable)} nhưng có thêm tìm kiếm/lọc: từ khoá (khớp
+     * Mã SV hoặc Họ tên), Lớp (chứa), Khoa (đúng khoa). Truyền null/rỗng để bỏ qua 1 điều
+     * kiện lọc — khi cả 3 đều trống, kết quả giống hệt findDangQuanLy().
+     */
+    @Transactional
+    public Page<ThiSinh> timKiemDangQuanLy(String keyword, String lop, Long khoaId, Pageable pageable) {
+        caThiService.dongCacCaThiDaKetThuc();
+        return thiSinhRepository.timKiemDangQuanLy(CaThi.TrangThaiCaThi.HOAN_THANH, keyword, lop, khoaId, pageable);
+    }
+
+    /**
      * Xếp phòng tự động — CHỈ trong phạm vi 1 kỳ thi được chọn trước (bắt buộc), tránh
      * xếp nhầm/xếp lẫn thí sinh của các kỳ thi khác nhau vào cùng một đợt xếp phòng.
      */

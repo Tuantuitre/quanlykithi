@@ -3,11 +3,14 @@ package com.truong.quanlykythi.controller;
 import com.truong.quanlykythi.aop.GhiNhatKy;
 import com.truong.quanlykythi.dto.KhoaDTO;
 import com.truong.quanlykythi.dto.KhoaHocDTO;
+import com.truong.quanlykythi.dto.LopDTO;
 import com.truong.quanlykythi.entity.Khoa;
 import com.truong.quanlykythi.entity.KhoaHoc;
+import com.truong.quanlykythi.entity.Lop;
 import com.truong.quanlykythi.entity.NhatKyHeThong.LoaiNhatKy;
 import com.truong.quanlykythi.service.KhoaHocService;
 import com.truong.quanlykythi.service.KhoaService;
+import com.truong.quanlykythi.service.LopService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -15,10 +18,15 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 /**
- * Quản lý Khoa (đơn vị đào tạo) và Khóa học (cohort thí sinh) — mục 2.2/2.4
- * ke-hoach-mo-rong-dot-2.md. Dữ liệu Khoa dùng làm dropdown cho Giảng viên/Thí sinh;
- * làm trước các mục khác vì chúng phụ thuộc vào Khoa.
+ * Quản lý Khoa (đơn vị đào tạo), Khóa học (cohort thí sinh) và Lớp (thuộc từng khoa) —
+ * mục 2.2/2.4 ke-hoach-mo-rong-dot-2.md, mở rộng thêm Lớp theo yêu cầu bổ sung. Dữ liệu
+ * Khoa dùng làm dropdown cho Giảng viên/Thí sinh; làm trước các mục khác vì chúng phụ
+ * thuộc vào Khoa.
  */
 @Controller
 @RequestMapping("/quan-ly/khoa")
@@ -26,15 +34,18 @@ public class KhoaController {
 
     private final KhoaService khoaService;
     private final KhoaHocService khoaHocService;
+    private final LopService lopService;
 
-    public KhoaController(KhoaService khoaService, KhoaHocService khoaHocService) {
+    public KhoaController(KhoaService khoaService, KhoaHocService khoaHocService, LopService lopService) {
         this.khoaService = khoaService;
         this.khoaHocService = khoaHocService;
+        this.lopService = lopService;
     }
 
     @GetMapping
     public String list(Model model) {
-        model.addAttribute("khoaList", khoaService.findAll());
+        List<Khoa> khoaList = khoaService.findAll();
+        model.addAttribute("khoaList", khoaList);
         model.addAttribute("khoaHocList", khoaHocService.findAll());
         if (!model.containsAttribute("khoaDTO")) {
             model.addAttribute("khoaDTO", new KhoaDTO());
@@ -42,6 +53,16 @@ public class KhoaController {
         if (!model.containsAttribute("khoaHocDTO")) {
             model.addAttribute("khoaHocDTO", new KhoaHocDTO());
         }
+
+        // Số lớp của từng khoa — hiển thị badge trên danh sách khoa + nút "Chi tiết"
+        // dẫn sang trang CRUD lớp của khoa đó.
+        Map<Long, Long> soLopTheoKhoa = new HashMap<>();
+        for (Khoa k : khoaList) {
+            soLopTheoKhoa.put(k.getId(), lopService.demSoLopTheoKhoa(k.getId()));
+        }
+        model.addAttribute("soLopTheoKhoa", soLopTheoKhoa);
+        model.addAttribute("tongSoLop", lopService.findAll().size());
+
         return "quan-ly/khoa/list";
     }
 
@@ -147,5 +168,75 @@ public class KhoaController {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
         return "redirect:/quan-ly/khoa";
+    }
+
+    // ===================== Lớp (thuộc 1 khoa cụ thể) =====================
+    // Trang "Chi tiết" khoa: xem/CRUD danh sách lớp của riêng khoa đó.
+
+    @GetMapping("/{khoaId}/lop")
+    public String danhSachLop(@PathVariable Long khoaId, Model model) {
+        Khoa khoa = khoaService.findById(khoaId);
+        model.addAttribute("khoa", khoa);
+        model.addAttribute("lopList", lopService.findByKhoaId(khoaId));
+        if (!model.containsAttribute("lopDTO")) {
+            LopDTO dto = new LopDTO();
+            dto.setKhoaId(khoaId);
+            model.addAttribute("lopDTO", dto);
+        }
+        return "quan-ly/khoa/lop";
+    }
+
+    @PostMapping("/{khoaId}/lop")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_QUAN_LY, hanhDong = "Tạo lớp")
+    public String taoLop(@PathVariable Long khoaId, @Valid @ModelAttribute("lopDTO") LopDTO dto,
+                          BindingResult result, RedirectAttributes redirectAttributes) {
+        dto.setKhoaId(khoaId);
+        if (result.hasErrors()) {
+            redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.lopDTO", result);
+            redirectAttributes.addFlashAttribute("lopDTO", dto);
+            return "redirect:/quan-ly/khoa/" + khoaId + "/lop";
+        }
+        try {
+            Lop lop = lopService.save(dto);
+            redirectAttributes.addFlashAttribute("successMessage", "Đã tạo lớp: " + lop.getTenLop());
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/quan-ly/khoa/" + khoaId + "/lop";
+    }
+
+    @PutMapping("/{khoaId}/lop/{id}")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_QUAN_LY, hanhDong = "Cập nhật lớp")
+    public String suaLop(@PathVariable Long khoaId, @PathVariable Long id,
+                          @Valid @ModelAttribute("lopDTO") LopDTO dto, BindingResult result,
+                          RedirectAttributes redirectAttributes) {
+        dto.setId(id);
+        dto.setKhoaId(khoaId);
+        if (result.hasErrors()) {
+            redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.lopDTO", result);
+            redirectAttributes.addFlashAttribute("lopDTO", dto);
+            redirectAttributes.addFlashAttribute("showEditLopId", id);
+            return "redirect:/quan-ly/khoa/" + khoaId + "/lop";
+        }
+        try {
+            lopService.save(dto);
+            redirectAttributes.addFlashAttribute("successMessage", "Đã cập nhật lớp.");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/quan-ly/khoa/" + khoaId + "/lop";
+    }
+
+    @PostMapping("/{khoaId}/lop/{id}/xoa")
+    @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_QUAN_LY, hanhDong = "Xóa lớp")
+    public String xoaLop(@PathVariable Long khoaId, @PathVariable Long id,
+                          RedirectAttributes redirectAttributes) {
+        try {
+            lopService.deleteById(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Đã xóa lớp.");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/quan-ly/khoa/" + khoaId + "/lop";
     }
 }

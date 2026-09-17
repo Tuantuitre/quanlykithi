@@ -1,0 +1,145 @@
+﻿<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head><title th:text="'Lớp thuộc khoa ' + ${khoa.tenKhoa}">Lớp thuộc khoa</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="flex flex-col w-full space-y-space-lg pb-space-2xl">
+
+        <!-- Breadcrumb banner -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm bg-surface-container-lowest p-space-md rounded-xl shadow-sm">
+            <div class="flex flex-col space-y-space-2xs">
+                <nav class="flex items-center gap-space-2xs text-outline font-label-sm uppercase tracking-wider">
+                    <a th:href="@{/quan-ly/khoa}" class="hover:text-primary transition-colors">Quản lý Khoa</a>
+                    <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+                    <span class="text-primary font-bold" th:text="${khoa.tenKhoa}">Khoa</span>
+                </nav>
+                <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight font-bold flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary text-[28px]">groups</span>
+                    <span th:text="'Danh sách Lớp — ' + ${khoa.tenKhoa}">Danh sách Lớp</span>
+                </h1>
+                <p class="text-on-surface-variant font-body-md" th:text="'Mã khoa: ' + ${khoa.maKhoa} + ' • ' + ${#lists.size(lopList)} + ' lớp'">Mã khoa</p>
+            </div>
+            <a th:href="@{/quan-ly/khoa}" class="flex items-center gap-2 bg-surface-container-high text-on-surface-variant px-space-md py-2 rounded-lg font-label-md font-semibold hover:bg-surface-container-highest transition-colors border border-outline-variant/30 self-start">
+                <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+                Quay lại Quản lý Khoa
+            </a>
+        </div>
+
+        <div th:if="${successMessage}" class="bg-primary-container text-on-primary-container p-space-md rounded-lg font-body-md flex items-center shadow-sm">
+            <span class="material-symbols-outlined mr-2">check_circle</span>
+            <span th:text="${successMessage}"></span>
+        </div>
+        <div th:if="${errorMessage}" class="bg-error-container text-on-error-container p-space-md rounded-lg font-body-md flex items-center shadow-sm">
+            <span class="material-symbols-outlined mr-2">error</span>
+            <span th:text="${errorMessage}"></span>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-space-lg items-start">
+
+            <div class="xl:col-span-2 bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+                <div class="p-space-md border-b border-surface-container flex justify-between items-center bg-surface-container-low/30">
+                    <h2 class="font-headline-md text-headline-md font-bold text-on-surface">Danh sách Lớp</h2>
+                    <span class="font-label-sm text-label-sm bg-surface-container text-on-surface-variant px-space-sm py-1 rounded-full font-semibold" th:text="${#lists.size(lopList)} + ' lớp'">0 lớp</span>
+                </div>
+                <div class="overflow-x-auto w-full">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                        <tr class="bg-surface-container-low text-outline font-label-sm text-label-sm uppercase tracking-wider">
+                            <th class="py-space-sm px-space-md font-semibold">Tên lớp</th>
+                            <th class="py-space-sm px-space-md font-semibold text-right">Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody class="divide-y divide-surface-container font-body-md text-body-md text-on-surface">
+                        <tr th:each="l : ${lopList}" class="hover:bg-surface-container-low/50 transition-colors">
+                            <td class="py-table-cell-padding-y px-space-md font-semibold text-primary flex items-center gap-2">
+                                <span class="material-symbols-outlined text-[18px] text-outline">school</span>
+                                <span th:text="${l.tenLop}">CNTT01</span>
+                            </td>
+                            <td class="py-table-cell-padding-y px-space-md text-right">
+                                <div class="flex items-center justify-end gap-1">
+                                    <button type="button" class="p-1.5 rounded hover:bg-surface-container-high text-primary transition-colors"
+                                            th:data-id="${l.id}" th:data-ten="${l.tenLop}"
+                                            onclick="openEditLopModal(this)" title="Sửa lớp">
+                                        <span class="material-symbols-outlined text-[20px]">edit</span>
+                                    </button>
+                                    <form th:action="@{/quan-ly/khoa/{khoaId}/lop/{id}/xoa(khoaId=${khoa.id},id=${l.id})}" method="post" class="inline-block" onsubmit="return confirm('Xoá lớp này? (Sẽ báo lỗi nếu còn thí sinh thuộc lớp)');">
+                                        <button type="submit" class="p-1.5 rounded hover:bg-error-container hover:text-on-error-container text-on-surface-variant transition-colors" title="Xoá lớp">
+                                            <span class="material-symbols-outlined text-[20px]">delete</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(lopList)}">
+                            <td colspan="2" class="py-space-xl text-center text-outline">Khoa này chưa có lớp nào. Thêm lớp đầu tiên ở form bên phải.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col space-y-space-sm">
+                <div class="flex items-center gap-space-xs border-b border-surface-container pb-space-xs mb-space-xs">
+                    <span class="material-symbols-outlined text-primary text-[22px]" id="lopFormIcon">add</span>
+                    <h2 id="lopFormTitle" class="font-headline-sm text-headline-sm text-on-surface font-bold">Thêm lớp mới</h2>
+                </div>
+                <form id="lopForm" th:action="@{/quan-ly/khoa/{khoaId}/lop(khoaId=${khoa.id})}" th:object="${lopDTO}" method="post" class="flex flex-col gap-space-md">
+                    <input type="hidden" id="_methodLop" name="_method" value="post"/>
+                    <input type="hidden" id="lopFormId" name="id" th:field="*{id}"/>
+                    <input type="hidden" name="khoaId" th:value="${khoa.id}"/>
+                    <div class="flex flex-col gap-space-2xs">
+                        <label for="tenLop" class="font-label-sm text-label-sm font-semibold text-on-surface">Tên lớp *</label>
+                        <input type="text" id="tenLop" th:field="*{tenLop}" placeholder="VD: CNTT01"
+                               class="px-space-sm py-2 rounded-lg bg-surface-container-low border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface" required>
+                        <span th:if="${#fields.hasErrors('tenLop')}" th:errors="*{tenLop}" class="text-error font-body-sm mt-1"></span>
+                    </div>
+                    <div class="flex gap-space-sm pt-space-xs border-t border-surface-container">
+                        <button type="submit" id="lopBtnSubmit" class="flex-1 bg-primary text-on-primary py-2 rounded-lg font-label-md font-semibold hover:bg-primary-container hover:text-on-primary-container shadow-sm transition-all active:scale-95">Lưu</button>
+                        <button type="button" id="lopBtnCancel" onclick="resetLopForm()" class="hidden flex-1 bg-surface-container-high text-on-surface py-2 rounded-lg font-label-md font-semibold hover:bg-surface-container transition-all">Huỷ</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        var khoaIdHienTai = /*[[${khoa.id}]]*/ 0;
+
+        function openEditLopModal(btn) {
+            var id = btn.getAttribute("data-id"), ten = btn.getAttribute("data-ten");
+            document.getElementById("lopFormTitle").innerText = "Sửa lớp (ID: " + id + ")";
+            document.getElementById("lopFormIcon").innerText = "edit_square";
+            document.getElementById("lopFormId").value = id;
+            document.getElementById("tenLop").value = ten;
+            document.getElementById("_methodLop").value = "put";
+            document.getElementById("lopForm").action = "/quan-ly/khoa/" + khoaIdHienTai + "/lop/" + id;
+            document.getElementById("lopBtnSubmit").innerText = "Cập nhật";
+            document.getElementById("lopBtnCancel").classList.remove("hidden");
+        }
+        function resetLopForm() {
+            document.getElementById("lopFormTitle").innerText = "Thêm lớp mới";
+            document.getElementById("lopFormIcon").innerText = "add";
+            document.getElementById("lopFormId").value = "";
+            document.getElementById("tenLop").value = "";
+            document.getElementById("_methodLop").value = "post";
+            document.getElementById("lopForm").action = "/quan-ly/khoa/" + khoaIdHienTai + "/lop";
+            document.getElementById("lopBtnSubmit").innerText = "Lưu";
+            document.getElementById("lopBtnCancel").classList.add("hidden");
+        }
+
+        var showEditLopId = /*[[${showEditLopId}]]*/ null;
+        if (showEditLopId) {
+            document.getElementById("lopFormTitle").innerText = "Sửa lớp (ID: " + showEditLopId + ")";
+            document.getElementById("lopFormIcon").innerText = "edit_square";
+            document.getElementById("_methodLop").value = "put";
+            document.getElementById("lopForm").action = "/quan-ly/khoa/" + khoaIdHienTai + "/lop/" + showEditLopId;
+            document.getElementById("lopBtnSubmit").innerText = "Cập nhật";
+            document.getElementById("lopBtnCancel").classList.remove("hidden");
+        }
+    </script>
+</div>
+</body>
+</html>

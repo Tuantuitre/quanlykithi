@@ -17,7 +17,16 @@ public interface KyThiRepository extends JpaRepository<KyThi, Long> {
     List<KyThi> findTop5ByOrderByCreatedAtDesc();
 
     java.util.Optional<KyThi> findFirstByOrderByCreatedAtDesc();
-    
+
+    // Kỳ thi "mới nhất" THEO THỜI GIAN THỰC TẾ của kỳ thi (ngày bắt đầu), KHÔNG phải
+    // theo thời điểm tạo bản ghi trong hệ thống — dùng để mặc định chọn học kỳ mới nhất
+    // trên Bàn làm việc (Dashboard).
+    java.util.Optional<KyThi> findFirstByOrderByNgayBatDauDesc();
+
+    // Toàn bộ kỳ thi, sắp xếp theo thời gian (ngày bắt đầu) mới nhất trước — dùng cho
+    // bộ chọn "Học kỳ" trên Dashboard.
+    List<KyThi> findAllByOrderByNgayBatDauDesc();
+
     Page<KyThi> findByTenKyThiContainingIgnoreCase(String tenKyThi, Pageable pageable);
 
     // ===================== Lọc 3 tầng cho màn Phân công giám thị =====================

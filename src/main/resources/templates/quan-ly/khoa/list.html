@@ -30,6 +30,37 @@
             <span th:text="${errorMessage}"></span>
         </div>
 
+        <!-- Thống kê nhanh -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md">
+            <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex items-center gap-space-sm">
+                <div class="p-space-sm rounded-full bg-primary-container text-on-primary-container flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[22px]">account_balance</span>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-headline-md text-headline-md font-bold text-on-surface" th:text="${khoaList.size()}">0</span>
+                    <span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Tổng số khoa</span>
+                </div>
+            </div>
+            <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex items-center gap-space-sm">
+                <div class="p-space-sm rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[22px]">event</span>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-headline-md text-headline-md font-bold text-on-surface" th:text="${khoaHocList.size()}">0</span>
+                    <span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Tổng số khóa học</span>
+                </div>
+            </div>
+            <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex items-center gap-space-sm">
+                <div class="p-space-sm rounded-full bg-surface-container-high text-on-surface flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[22px]">groups</span>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-headline-md text-headline-md font-bold text-on-surface" th:text="${tongSoLop}">0</span>
+                    <span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Tổng số lớp</span>
+                </div>
+            </div>
+        </div>
+
         <div class="grid grid-cols-1 xl:grid-cols-2 gap-space-lg items-start">
 
             <!-- ===================== KHOA ===================== -->
@@ -39,39 +70,49 @@
                         <h2 class="font-headline-md text-headline-md font-bold text-on-surface">Danh sách Khoa</h2>
                         <span class="font-label-sm text-label-sm bg-surface-container text-on-surface-variant px-space-sm py-1 rounded-full font-semibold" th:text="${khoaList.size()} + ' khoa'">0 khoa</span>
                     </div>
-                    <div class="overflow-x-auto w-full">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                            <tr class="bg-surface-container-low text-outline font-label-sm text-label-sm uppercase tracking-wider">
-                                <th class="py-space-sm px-space-md font-semibold">Mã khoa</th>
-                                <th class="py-space-sm px-space-md font-semibold">Tên khoa</th>
-                                <th class="py-space-sm px-space-md font-semibold text-right">Thao tác</th>
-                            </tr>
-                            </thead>
-                            <tbody class="divide-y divide-surface-container font-body-md text-body-md text-on-surface">
-                            <tr th:each="k : ${khoaList}" class="hover:bg-surface-container-low/50 transition-colors">
-                                <td class="py-table-cell-padding-y px-space-md font-data-tabular font-semibold text-primary" th:text="${k.maKhoa}">CNTT</td>
-                                <td class="py-table-cell-padding-y px-space-md" th:text="${k.tenKhoa}">Công nghệ thông tin</td>
-                                <td class="py-table-cell-padding-y px-space-md text-right">
-                                    <div class="flex items-center justify-end gap-1">
-                                        <button type="button" class="p-1.5 rounded hover:bg-surface-container-high text-primary transition-colors"
+                    <div class="p-space-md">
+                        <div th:if="${#lists.isEmpty(khoaList)}" class="py-space-xl text-center text-outline font-body-md">
+                            Chưa có khoa nào được khai báo. Thêm khoa đầu tiên ở form bên dưới.
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
+                            <div th:each="k, iter : ${khoaList}"
+                                 class="group bg-surface-container-low/40 border border-outline-variant/20 rounded-xl p-space-sm flex flex-col gap-space-sm hover:border-primary/40 hover:shadow-sm transition-all">
+                                <div class="flex items-start justify-between gap-space-xs">
+                                    <div class="flex items-center gap-space-xs min-w-0">
+                                        <div class="h-10 w-10 shrink-0 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center font-headline-sm text-headline-sm font-bold"
+                                             th:text="${#strings.substring(k.maKhoa, 0, 1)}">C</div>
+                                        <div class="flex flex-col min-w-0">
+                                            <span class="font-label-sm text-label-sm text-primary font-bold uppercase tracking-wider" th:text="${k.maKhoa}">CNTT</span>
+                                            <span class="font-title-md text-title-md font-semibold text-on-surface truncate" th:text="${k.tenKhoa}">Công nghệ thông tin</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-0.5 opacity-60 group-hover:opacity-100 transition-opacity shrink-0">
+                                        <button type="button" class="p-1 rounded hover:bg-surface-container-high text-primary transition-colors"
                                                 th:data-id="${k.id}" th:data-ma="${k.maKhoa}" th:data-ten="${k.tenKhoa}"
                                                 onclick="openEditKhoaModal(this)" title="Sửa khoa">
-                                            <span class="material-symbols-outlined text-[20px]">edit</span>
+                                            <span class="material-symbols-outlined text-[18px]">edit</span>
                                         </button>
                                         <form th:action="@{/quan-ly/khoa/{id}/xoa(id=${k.id})}" method="post" class="inline-block" onsubmit="return confirm('Xoá khoa này? (Sẽ báo lỗi nếu còn giảng viên/thí sinh/tài khoản quản lý thuộc khoa)');">
-                                            <button type="submit" class="p-1.5 rounded hover:bg-error-container hover:text-on-error-container text-on-surface-variant transition-colors" title="Xoá khoa">
-                                                <span class="material-symbols-outlined text-[20px]">delete</span>
+                                            <button type="submit" class="p-1 rounded hover:bg-error-container hover:text-on-error-container text-on-surface-variant transition-colors" title="Xoá khoa">
+                                                <span class="material-symbols-outlined text-[18px]">delete</span>
                                             </button>
                                         </form>
                                     </div>
-                                </td>
-                            </tr>
-                            <tr th:if="${#lists.isEmpty(khoaList)}">
-                                <td colspan="3" class="py-space-xl text-center text-outline">Chưa có khoa nào được khai báo.</td>
-                            </tr>
-                            </tbody>
-                        </table>
+                                </div>
+                                <div class="flex items-center justify-between pt-space-xs border-t border-outline-variant/20">
+                                    <span class="inline-flex items-center gap-1 text-on-surface-variant font-body-sm text-body-sm">
+                                        <span class="material-symbols-outlined text-[16px]">groups</span>
+                                        <span th:text="${soLopTheoKhoa.get(k.id)} + ' lớp'">0 lớp</span>
+                                    </span>
+                                    <a th:href="@{/quan-ly/khoa/{id}/lop(id=${k.id})}"
+                                       class="inline-flex items-center gap-1 px-space-sm py-1 rounded-lg bg-primary-container text-on-primary-container font-label-sm text-label-sm font-semibold hover:opacity-90 transition-opacity"
+                                       title="Xem / quản lý danh sách lớp của khoa này">
+                                        Chi tiết
+                                        <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -114,15 +155,22 @@
                         <table class="w-full text-left border-collapse">
                             <thead>
                             <tr class="bg-surface-container-low text-outline font-label-sm text-label-sm uppercase tracking-wider">
-                                <th class="py-space-sm px-space-md font-semibold">Tên khóa học</th>
+                                <th class="py-space-sm px-space-md font-semibold">Khóa học</th>
                                 <th class="py-space-sm px-space-md font-semibold">Năm bắt đầu</th>
                                 <th class="py-space-sm px-space-md font-semibold text-right">Thao tác</th>
                             </tr>
                             </thead>
                             <tbody class="divide-y divide-surface-container font-body-md text-body-md text-on-surface">
                             <tr th:each="kh : ${khoaHocList}" class="hover:bg-surface-container-low/50 transition-colors">
-                                <td class="py-table-cell-padding-y px-space-md font-semibold" th:text="${kh.tenKhoaHoc}">K18</td>
-                                <td class="py-table-cell-padding-y px-space-md font-data-tabular" th:text="${kh.namBatDau}">2021</td>
+                                <td class="py-table-cell-padding-y px-space-md">
+                                    <div class="flex items-center gap-space-xs">
+                                        <div class="h-8 w-8 shrink-0 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center">
+                                            <span class="material-symbols-outlined text-[16px]">event</span>
+                                        </div>
+                                        <span class="font-semibold" th:text="${kh.tenKhoaHoc}">K18</span>
+                                    </div>
+                                </td>
+                                <td class="py-table-cell-padding-y px-space-md font-data-tabular text-on-surface-variant" th:text="${kh.namBatDau}">2021</td>
                                 <td class="py-table-cell-padding-y px-space-md text-right">
                                     <div class="flex items-center justify-end gap-1">
                                         <button type="button" class="p-1.5 rounded hover:bg-surface-container-high text-primary transition-colors"

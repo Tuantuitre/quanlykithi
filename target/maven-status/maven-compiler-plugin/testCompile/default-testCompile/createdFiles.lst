@@ -1,7 +1,1 @@
-com\truong\quanlykythi\HashGenerator.class
-com\truong\quanlykythi\security\ThongBaoXssEscapeTest.class
-com\truong\quanlykythi\security\SqlInjectionProofTest.class
 CheckPassword.class
-com\truong\quanlykythi\GenerateExcel.class
-com\truong\quanlykythi\CheckPasswordTest.class
-com\truong\quanlykythi\PasswordEncoderTest.class

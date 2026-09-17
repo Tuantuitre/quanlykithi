@@ -12,6 +12,7 @@ import com.truong.quanlykythi.service.CaThiService;
 import com.truong.quanlykythi.service.KhoaHocService;
 import com.truong.quanlykythi.service.KhoaService;
 import com.truong.quanlykythi.service.KyThiService;
+import com.truong.quanlykythi.service.LopService;
 import com.truong.quanlykythi.service.ThiSinhService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -37,14 +38,16 @@ public class ThiSinhController {
     private final KyThiService kyThiService;
     private final KhoaService khoaService;
     private final KhoaHocService khoaHocService;
+    private final LopService lopService;
 
     public ThiSinhController(ThiSinhService thiSinhService, CaThiService caThiService, KyThiService kyThiService,
-                              KhoaService khoaService, KhoaHocService khoaHocService) {
+                              KhoaService khoaService, KhoaHocService khoaHocService, LopService lopService) {
         this.thiSinhService = thiSinhService;
         this.caThiService = caThiService;
         this.kyThiService = kyThiService;
         this.khoaService = khoaService;
         this.khoaHocService = khoaHocService;
+        this.lopService = lopService;
     }
 
     // =====================================================================
@@ -161,12 +164,20 @@ public class ThiSinhController {
     // GET /quan-ly/thi-sinh - Danh sách tất cả thí sinh (Global)
     // =====================================================================
     @GetMapping("/quan-ly/thi-sinh")
-    public String listAllThiSinh(@RequestParam(defaultValue = "0") int page, Model model) {
+    public String listAllThiSinh(@RequestParam(defaultValue = "0") int page,
+                                 @RequestParam(required = false) String q,
+                                 @RequestParam(required = false) String lop,
+                                 @RequestParam(required = false) Long khoaId,
+                                 Model model) {
         Pageable pageable = PageRequest.of(page, 50, Sort.by("hoTen").ascending());
         // Chỉ hiển thị các lượt đăng ký thuộc ca thi hiện tại/sắp tới — không hiển thị
         // quá khứ. Xem lịch sử đầy đủ (kể cả các ca đã qua) ở màn "Lịch sử thi".
-        Page<ThiSinh> thiSinhPage = thiSinhService.findDangQuanLy(pageable);
-        
+        // Có kèm tìm kiếm/lọc (từ khoá Mã SV/Họ tên, Lớp, Khoa) — bỏ trống thì ra kết quả
+        // giống hệt danh sách đầy đủ.
+        String tuKhoa = (q != null && !q.isBlank()) ? q.trim() : null;
+        String locLop = (lop != null && !lop.isBlank()) ? lop.trim() : null;
+        Page<ThiSinh> thiSinhPage = thiSinhService.timKiemDangQuanLy(tuKhoa, locLop, khoaId, pageable);
+
         model.addAttribute("thiSinhPage", thiSinhPage);
         model.addAttribute("currentPage", page);
         model.addAttribute("activeMenu", "thi-sinh");
@@ -174,6 +185,12 @@ public class ThiSinhController {
         model.addAttribute("kyThiList", kyThiService.findAllSapXep());
         model.addAttribute("khoaList", khoaService.findAll());
         model.addAttribute("khoaHocList", khoaHocService.findAll());
+        model.addAttribute("lopList", lopService.findAll());
+
+        // Giữ lại các giá trị tìm kiếm/lọc đang áp dụng để hiển thị lại trên thanh lọc.
+        model.addAttribute("q", q);
+        model.addAttribute("lopLoc", lop);
+        model.addAttribute("khoaIdLoc", khoaId);
 
         if (!model.containsAttribute("manualAddDTO")) {
             model.addAttribute("manualAddDTO", new ThiSinhManualAddDTO());

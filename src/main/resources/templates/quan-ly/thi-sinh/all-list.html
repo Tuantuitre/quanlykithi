@@ -13,6 +13,10 @@
         <div class="flex flex-col gap-space-2xs">
             <h1 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">Quản lý Tất cả Thí sinh</h1>
             <p class="font-body-md text-outline">Thí sinh thuộc các ca thi hiện tại / sắp tới. Các ca thi đã kết thúc không hiển thị ở đây — xem ở "Lịch sử thi".</p>
+            <span class="inline-flex items-center gap-1 w-fit bg-primary-container text-on-primary-container px-space-sm py-1 rounded-full font-label-sm font-semibold mt-1">
+                <span class="material-symbols-outlined text-[16px]">groups</span>
+                <span th:text="'Tổng số thí sinh: ' + ${thiSinhPage.totalElements}">Tổng số thí sinh: 0</span>
+            </span>
         </div>
         <div class="flex items-center gap-space-sm">
             <a th:href="@{/quan-ly/thi-sinh/lich-su}" class="flex items-center gap-2 bg-surface-container-high text-on-surface-variant px-space-md py-2 rounded-lg font-label-md font-semibold hover:bg-surface-container-highest transition-colors border border-outline-variant/30">
@@ -44,6 +48,42 @@
         <span th:text="${errorMessage}"></span>
     </div>
 
+    <!-- Thanh tìm kiếm & lọc -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+        <form th:action="@{/quan-ly/thi-sinh}" method="get" class="flex flex-col md:flex-row md:items-end gap-space-sm flex-wrap">
+            <div class="flex-1 min-w-[220px] flex flex-col gap-space-2xs">
+                <label class="font-label-sm text-label-sm font-semibold text-on-surface">Tìm kiếm (Mã SV hoặc Họ tên)</label>
+                <div class="flex items-center bg-surface-container-low rounded-lg px-space-sm gap-space-2xs">
+                    <span class="material-symbols-outlined text-[18px] text-outline">search</span>
+                    <input type="text" name="q" th:value="${q}" placeholder="VD: SV0012 hoặc Nguyễn Văn A"
+                           class="flex-1 bg-transparent py-2 outline-none font-body-md text-on-surface placeholder-outline">
+                </div>
+            </div>
+            <div class="min-w-[160px] flex flex-col gap-space-2xs">
+                <label class="font-label-sm text-label-sm font-semibold text-on-surface">Lớp</label>
+                <input type="text" name="lop" th:value="${lopLoc}" placeholder="VD: CNTT01"
+                       class="px-space-sm py-2 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary outline-none font-body-md text-on-surface">
+            </div>
+            <div class="min-w-[180px] flex flex-col gap-space-2xs">
+                <label class="font-label-sm text-label-sm font-semibold text-on-surface">Khoa</label>
+                <select name="khoaId" class="px-space-sm py-2 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary outline-none font-body-md text-on-surface">
+                    <option value="">-- Tất cả khoa --</option>
+                    <option th:each="k : ${khoaList}" th:value="${k.id}" th:text="${k.tenKhoa}"
+                            th:selected="${khoaIdLoc != null and khoaIdLoc == k.id}"></option>
+                </select>
+            </div>
+            <div class="flex gap-space-sm">
+                <button type="submit" class="flex items-center gap-1 bg-primary text-on-primary px-space-md py-2 rounded-lg font-label-md font-semibold hover:opacity-90 transition-opacity">
+                    <span class="material-symbols-outlined text-[18px]">filter_alt</span>
+                    Lọc
+                </button>
+                <a th:href="@{/quan-ly/thi-sinh}" class="flex items-center gap-1 bg-surface-container-high text-on-surface-variant px-space-md py-2 rounded-lg font-label-md font-semibold hover:bg-surface-container-highest transition-colors border border-outline-variant/30">
+                    Xoá lọc
+                </a>
+            </div>
+        </form>
+    </div>
+
     <!-- Main Content -->
     <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
         <div class="overflow-x-auto w-full">
@@ -53,6 +93,7 @@
                     <th class="py-space-xs px-space-sm rounded-l-lg">Mã SV</th>
                     <th class="py-space-xs px-space-sm">Họ Tên</th>
                     <th class="py-space-xs px-space-sm">Khoa</th>
+                    <th class="py-space-xs px-space-sm">Lớp</th>
                     <th class="py-space-xs px-space-sm">Môn Thi</th>
                     <th class="py-space-xs px-space-sm">Ca Thi</th>
                     <th class="py-space-xs px-space-sm text-center">Trạng Thái Xếp Phòng</th>
@@ -61,12 +102,13 @@
                 </thead>
                 <tbody class="divide-y divide-outline-variant/30">
                 <tr th:if="${#lists.isEmpty(thiSinhPage.content)}">
-                    <td colspan="7" class="text-center py-space-xl text-outline font-body-md">Không có thí sinh nào trong hệ thống.</td>
+                    <td colspan="8" class="text-center py-space-xl text-outline font-body-md">Không có thí sinh nào khớp với bộ lọc hiện tại.</td>
                 </tr>
                 <tr th:each="ts : ${thiSinhPage.content}" class="hover:bg-surface-container-low/50 transition-colors">
                     <td class="py-space-sm px-space-sm font-data-tabular font-semibold text-on-surface" th:text="${ts.maSv}">SV001</td>
                     <td class="py-space-sm px-space-sm font-semibold text-primary" th:text="${ts.hoTen}">Nguyễn Văn A</td>
                     <td class="py-space-sm px-space-sm text-on-surface-variant text-sm" th:text="${ts.khoa != null ? ts.khoa.tenKhoa : '—'}">CNTT</td>
+                    <td class="py-space-sm px-space-sm text-on-surface-variant text-sm" th:text="${ts.lop ?: '—'}">CNTT01</td>
                     <td class="py-space-sm px-space-sm text-on-surface">
                         <div class="flex items-center gap-1">
                             <span class="material-symbols-outlined text-[16px] text-outline">menu_book</span>
@@ -111,7 +153,7 @@
             <span class="font-body-sm text-outline" th:text="'Trang ' + (${currentPage + 1}) + ' / ' + ${thiSinhPage.totalPages}"></span>
             <div class="flex gap-1">
                 <a th:if="${currentPage > 0}"
-                   th:href="@{/quan-ly/thi-sinh(page=${currentPage - 1})}"
+                   th:href="@{/quan-ly/thi-sinh(page=${currentPage - 1}, q=${q}, lop=${lopLoc}, khoaId=${khoaIdLoc})}"
                    class="px-3 py-1 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm transition-colors">
                     Trước
                 </a>
@@ -121,7 +163,7 @@
                 </span>
                 
                 <a th:if="${currentPage < thiSinhPage.totalPages - 1}"
-                   th:href="@{/quan-ly/thi-sinh(page=${currentPage + 1})}"
+                   th:href="@{/quan-ly/thi-sinh(page=${currentPage + 1}, q=${q}, lop=${lopLoc}, khoaId=${khoaIdLoc})}"
                    class="px-3 py-1 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm transition-colors">
                     Sau
                 </a>
@@ -188,24 +230,30 @@
                             <input type="text" th:field="*{maSv}" required class="w-full bg-surface-container-lowest border border-outline px-space-sm py-2 rounded-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary">
                         </div>
                         <div>
-                            <label class="block text-label-md font-medium text-on-surface mb-1">Lớp</label>
-                            <input type="text" th:field="*{lop}" class="w-full bg-surface-container-lowest border border-outline px-space-sm py-2 rounded-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary">
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-space-sm">
-                        <div>
-                            <label class="block text-label-md font-medium text-on-surface mb-1">Khoa</label>
-                            <select th:field="*{khoaId}" class="w-full bg-surface-container-lowest border border-outline px-space-sm py-2 rounded-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary">
+                            <label class="block text-label-md font-medium text-on-surface mb-1">Khoa <span class="text-error">*</span></label>
+                            <select id="manualAddKhoa" th:field="*{khoaId}" required onchange="locLopTheoKhoa()" class="w-full bg-surface-container-lowest border border-outline px-space-sm py-2 rounded-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary">
                                 <option value="">-- Chọn khoa --</option>
                                 <option th:each="k : ${khoaList}" th:value="${k.id}" th:text="${k.tenKhoa}"></option>
                             </select>
                         </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-space-sm">
                         <div>
                             <label class="block text-label-md font-medium text-on-surface mb-1">Khóa học</label>
                             <select th:field="*{khoaHocId}" class="w-full bg-surface-container-lowest border border-outline px-space-sm py-2 rounded-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary">
                                 <option value="">-- Chọn khóa học --</option>
                                 <option th:each="kh : ${khoaHocList}" th:value="${kh.id}" th:text="${kh.tenKhoaHoc}"></option>
                             </select>
+                        </div>
+                        <div>
+                            <label class="block text-label-md font-medium text-on-surface mb-1">Lớp</label>
+                            <select id="manualAddLop" th:field="*{lop}" disabled
+                                    class="w-full bg-surface-container-lowest border border-outline px-space-sm py-2 rounded-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50">
+                                <option value="">-- Chọn khoa trước --</option>
+                                <option th:each="l : ${lopList}" th:value="${l.tenLop}" th:text="${l.tenLop}"
+                                        th:attr="data-khoa=${l.khoa.id}" class="manual-add-lop-option" hidden></option>
+                            </select>
+                            <p id="manualAddLopEmpty" class="hidden mt-1 text-body-sm text-outline italic">Khoa này chưa có lớp nào — vào "Quản lý Khoa" để thêm lớp trước.</p>
                         </div>
                     </div>
                     <div>
@@ -305,7 +353,22 @@
         </div>
     </div>
     
-    <script>
+    <script th:inline="javascript">
+        // Nếu form "Thêm sinh viên" bị lỗi validate và được render lại (đã chọn Khoa từ
+        // trước), khôi phục lại trạng thái lọc Lớp theo Khoa đã chọn thay vì để select
+        // Lớp bị khoá/trống.
+        document.addEventListener('DOMContentLoaded', function () {
+            var khoaSel = document.getElementById('manualAddKhoa');
+            var lopDaChonTruoc = /*[[${manualAddDTO != null ? manualAddDTO.lop : null}]]*/ null;
+            if (khoaSel && khoaSel.value) {
+                locLopTheoKhoa();
+                var lopSel = document.getElementById('manualAddLop');
+                if (lopSel && lopDaChonTruoc) {
+                    lopSel.value = lopDaChonTruoc;
+                }
+            }
+        });
+
         function submitImportForm() {
             const form = document.getElementById('importForm');
             const select = document.getElementById('caThiSelect');
@@ -322,6 +385,24 @@
             
             form.action = '/quan-ly/ca-thi/' + select.value + '/import/preview';
             form.submit();
+        }
+
+        function locLopTheoKhoa() {
+            var khoaId = document.getElementById('manualAddKhoa').value;
+            var select = document.getElementById('manualAddLop');
+            var options = select.querySelectorAll('.manual-add-lop-option');
+            var soHienThi = 0;
+            select.value = '';
+            options.forEach(function (opt) {
+                if (khoaId && opt.getAttribute('data-khoa') === khoaId) {
+                    opt.hidden = false;
+                    soHienThi++;
+                } else {
+                    opt.hidden = true;
+                }
+            });
+            select.disabled = !khoaId;
+            document.getElementById('manualAddLopEmpty').classList.toggle('hidden', !(khoaId && soHienThi === 0));
         }
 
         function locMonThiTheoKyThi() {

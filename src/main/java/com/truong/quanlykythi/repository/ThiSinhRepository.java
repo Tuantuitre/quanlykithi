@@ -53,4 +53,26 @@ public interface ThiSinhRepository extends JpaRepository<ThiSinh, Long> {
     long countByKhoaId(Long khoaId);
 
     long countByKhoaHocId(Long khoaHocId);
+
+    long countByLop(String lop);
+
+    // =====================================================================
+    // Tìm kiếm/lọc cho màn "Quản lý Tất cả Thí sinh": kết hợp bộ lọc trạng thái ca thi
+    // (chỉ hiện ca thi đang quản lý — chưa HOAN_THANH) với tìm kiếm theo từ khoá
+    // (Mã SV hoặc Họ tên), lọc theo Lớp (chứa) và theo Khoa (đúng khoa). Mọi tham số lọc
+    // đều tuỳ chọn — truyền null/rỗng để bỏ qua điều kiện đó.
+    // =====================================================================
+    @org.springframework.data.jpa.repository.Query(
+            "SELECT t FROM ThiSinh t WHERE t.caThi.trangThai <> :trangThaiLoaiTru "
+          + "AND (:keyword IS NULL OR :keyword = '' "
+          + "     OR LOWER(t.maSv) LIKE LOWER(CONCAT('%', :keyword, '%')) "
+          + "     OR LOWER(t.hoTen) LIKE LOWER(CONCAT('%', :keyword, '%'))) "
+          + "AND (:lop IS NULL OR :lop = '' OR LOWER(t.lop) LIKE LOWER(CONCAT('%', :lop, '%'))) "
+          + "AND (:khoaId IS NULL OR t.khoa.id = :khoaId)")
+    Page<ThiSinh> timKiemDangQuanLy(
+            @org.springframework.data.repository.query.Param("trangThaiLoaiTru") CaThi.TrangThaiCaThi trangThaiLoaiTru,
+            @org.springframework.data.repository.query.Param("keyword") String keyword,
+            @org.springframework.data.repository.query.Param("lop") String lop,
+            @org.springframework.data.repository.query.Param("khoaId") Long khoaId,
+            Pageable pageable);
 }

@@ -69,8 +69,11 @@ public class ThongKeService {
         List<GiamThiThongKeDTO> giamThiThongKes = phanCongCoiThiRepository.countCaThiByGiangVienInKyThi(id);
         dto.setGiamThiThongKes(giamThiThongKes);
 
-        // Danh sách toàn bộ kỳ thi — cho bộ chọn "xem từng học kỳ".
-        List<KyThi> tatCaKyThi = kyThiRepository.findAll();
+        // Danh sách toàn bộ kỳ thi — cho bộ chọn "xem từng học kỳ". Sắp xếp theo THỜI GIAN
+        // THỰC TẾ của kỳ thi (ngày bắt đầu) mới nhất trước, KHÔNG theo thời điểm tạo bản ghi
+        // — để "Học kỳ mới nhất" trong bộ chọn luôn đúng nghĩa mới nhất theo lịch, không phụ
+        // thuộc thứ tự nhập liệu.
+        List<KyThi> tatCaKyThi = kyThiRepository.findAllByOrderByNgayBatDauDesc();
         dto.setDanhSachKyThi(tatCaKyThi);
 
         // Thống kê giảng viên coi thi TỔNG HỢP TẤT CẢ các kỳ thi (toàn hệ thống).

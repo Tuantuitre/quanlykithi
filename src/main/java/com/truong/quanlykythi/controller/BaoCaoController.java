@@ -42,7 +42,13 @@ public class BaoCaoController {
 
     @GetMapping
     public String index(Model model) {
-        model.addAttribute("kyThiList", kyThiRepository.findAll(org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "id")));
+        // Sắp xếp theo THỜI GIAN THỰC TẾ của kỳ thi (ngày bắt đầu) mới nhất trước, giống
+        // quy ước sắp xếp chuẩn dùng ở "Danh sách kỳ thi" (KyThiService.SAP_XEP_MAC_DINH)
+        // — trước đây sắp theo id giảm dần nên thứ tự không theo thời gian, gây rối.
+        model.addAttribute("kyThiList", kyThiRepository.findAll(
+                org.springframework.data.domain.Sort.by(
+                        org.springframework.data.domain.Sort.Order.desc("ngayBatDau"),
+                        org.springframework.data.domain.Sort.Order.desc("id"))));
         model.addAttribute("activeMenu", "bao-cao");
         return "quan-ly/bao-cao/index";
     }

@@ -119,11 +119,13 @@ public class HomeController {
         model.addAttribute("tongPhanCong", tongPhanCong);
 
         // ---- Báo cáo thống kê ngay trên Dashboard ----
-        // Kỳ thi được chọn qua bộ lọc trên Dashboard; nếu chưa chọn thì mặc định
-        // lấy kỳ thi được tạo gần đây nhất.
+        // Kỳ thi được chọn qua bộ lọc trên Dashboard; nếu chưa chọn thì mặc định lấy
+        // kỳ thi MỚI NHẤT THEO THỜI GIAN THỰC TẾ (ngày bắt đầu gần đây nhất) — KHÔNG
+        // lấy theo thời điểm tạo bản ghi (createdAt), vì kỳ thi có thể được tạo trước/sau
+        // thời điểm diễn ra thực tế của nó, gây chọn nhầm học kỳ mặc định.
         Optional<KyThi> kyThiChon = (kyThiId != null)
                 ? kyThiRepository.findById(kyThiId)
-                : kyThiRepository.findFirstByOrderByCreatedAtDesc();
+                : kyThiRepository.findFirstByOrderByNgayBatDauDesc();
 
         if (kyThiChon.isPresent()) {
             ThongKeKyThiDTO thongKe = thongKeService.xayDungThongKe(kyThiChon.get());
