@@ -4,6 +4,32 @@
 tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Unreleased]
+### Added
+- **Chuẩn hoá 3NF hoàn tất**: xoá vật lý cột chuỗi tự do `thi_sinh.lop`,
+  `nguoi_dung.lop`, `giang_vien.mon_giang_day_chinh` — thay bằng khoá ngoại
+  `lop_id`/`mon_giang_day_chinh_id` làm nguồn sự thật duy nhất. Thêm cột dự phòng
+  `lop_nhap_tay` (`thi_sinh`, `nguoi_dung`, luôn NULL khi `lop_id` đã resolve được —
+  không vi phạm 3NF) để không mất dữ liệu khi Excel import có Khoa để trống/không khớp
+  (luồng có thật, xác nhận qua comment sẵn có trong `ExcelImportService`). Entity
+  `ThiSinh`, `NguoiDung`, `GiangVien` giữ nguyên chữ ký `getLop()/setLop(String)`
+  (Transient, tự đồng bộ với FK qua `@PrePersist/@PreUpdate/@PostLoad` +
+  `ChuanHoaResolver` mới) nên ~30 file Service/DTO/Controller/Thymeleaf đang dùng các
+  trường này không cần sửa. Sửa 2 query trong `ThiSinhRepository` tham chiếu thẳng cột
+  `lop` cũ (bắt buộc, nếu không ứng dụng sập lúc khởi động). Đã rà soát thêm: không còn
+  derived-query nào khác tham chiếu cột cũ, không có endpoint JSON nào serialize entity
+  trực tiếp (an toàn với `lopRef` lazy-load), cảnh báo rõ rủi ro thứ tự deploy do
+  `ddl-auto: update`. Migration: `sql/03_chuan_hoa_3nf.sql` (thêm FK song song, trigger
+  tạm) → `sql/04_du_lieu_ky_thi_he_2026.sql` (dữ liệu) → `sql/05_drop_cot_chuoi_cu.sql`
+  (xoá cột, thêm `lop_nhap_tay`, dọn trigger). Toàn bộ chuỗi migration + dump cuối
+  (`sql/quanlykythi_full_3nf.sql`) đã round-trip test nhiều lượt trên MariaDB 10.11
+  thật, 0 lỗi. **Lưu ý**: phần Java chưa `mvn clean compile` được (sandbox không có
+  Maven/mạng Maven Central) — chạy build thử trước khi deploy production. Chi tiết đầy
+  đủ: `docs/05-chuan-hoa-3nf-va-du-lieu-ky-thi-cu.md`.
+- **Dữ liệu kỳ thi đã qua**: `sql/04_du_lieu_ky_thi_he_2026.sql` lấp đầy `ky_thi.id=5`
+  ("Thi hè 2025-2026") thành 1 kỳ thi lại hoàn chỉnh — 3 môn (CSDL/LTJ/MMT), 3 ca thi
+  đã hoàn thành (07/2026, trước thời điểm hiện tại), 48 thí sinh, phân công coi thi đầy
+  đủ.
+
 ### Fixed
 - **Critical bugfix**: Tất cả form cập nhật (PUT) trong toàn hệ thống gửi sai `_method=post` thay
   vì `_method=put` — Spring `HiddenHttpMethodFilter` không route được vào `@PutMapping` → 500

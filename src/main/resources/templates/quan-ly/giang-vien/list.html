@@ -164,7 +164,18 @@
                     </div>
                     <div class="flex flex-col gap-1">
                         <label for="monGiangDayChinh" class="font-label-sm text-label-sm font-semibold text-on-surface">Môn giảng dạy chính *</label>
-                        <input type="text" id="monGiangDayChinh" th:field="*{monGiangDayChinh}" class="px-space-sm py-2 rounded-lg bg-surface-container-low border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface" required>
+                        <!-- Đổi từ ô nhập tay tự do sang dropdown chọn sẵn từ danh mục môn
+                             thi - trước đây gõ tay dễ sai chính tả (VD dư số, thiếu dấu)
+                             mà hệ thống vẫn "lưu thành công" và âm thầm làm sai tính năng
+                             loại trừ xung đột lợi ích khi phân công coi thi; nay ràng buộc
+                             CSDL đã chặn giá trị sai (báo lỗi rõ ràng thay vì lưu bậy),
+                             dropdown giúp người dùng không còn gặp lỗi đó nữa vì không thể
+                             gõ sai được. Value vẫn là TÊN môn (chuỗi) như cột cũ, giữ
+                             nguyên toàn bộ luồng DTO/Service phía sau - không cần sửa gì. -->
+                        <select id="monGiangDayChinh" th:field="*{monGiangDayChinh}" class="px-space-sm py-2 rounded-lg bg-surface-container-low border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface" required>
+                            <option value="">-- Chọn môn thi --</option>
+                            <option th:each="mt : ${monThiList}" th:value="${mt.tenMon}" th:text="${mt.tenMon}"></option>
+                        </select>
                     </div>
                 </div>
                 

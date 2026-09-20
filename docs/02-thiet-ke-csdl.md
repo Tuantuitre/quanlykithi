@@ -74,3 +74,15 @@ Xem bảng đối chiếu "Trước / Sau / Lý do đạt 3NF" đầy đủ ở 
 `ke-hoach-mo-rong-dot-2.md` — tóm tắt: mọi cột chuỗi gộp nhiều ý nghĩa (khoa nhập tay,
 tên kỳ thi gộp năm học/học kỳ/loại/đợt) đã được tách thành cột nguyên tử hoặc bảng FK
 riêng, loại bỏ phụ thuộc lặp/không nhất quán chính tả.
+
+### Đợt chuẩn hoá mới nhất — đã hoàn tất (xem `docs/05-chuan-hoa-3nf-va-du-lieu-ky-thi-cu.md`)
+2 phụ thuộc bắc cầu còn sót đã được xử lý dứt điểm, cột chuỗi cũ **đã bị xoá vật lý**:
+- `thi_sinh.lop_id`, `nguoi_dung.lop_id` — FK → `lop.id` (cột `lop` chuỗi không còn).
+- `giang_vien.mon_giang_day_chinh_id` — FK → `mon_thi.id`, `NOT NULL` (cột
+  `mon_giang_day_chinh` chuỗi không còn).
+
+Entity `ThiSinh`/`NguoiDung`/`GiangVien` giữ nguyên `getLop()/setLop(String)` /
+`getMonGiangDayChinh()/setMonGiangDayChinh(String)` (nay là field `@Transient`, tự
+đồng bộ 2 chiều với FK qua lifecycle hook JPA) nên toàn bộ Service/DTO/Thymeleaf hiện
+có không cần sửa. Chi tiết cơ chế, danh sách file đã sửa, và rủi ro chưa `mvn clean
+compile` được trong sandbox: xem `05-chuan-hoa-3nf-va-du-lieu-ky-thi-cu.md` mục 4.

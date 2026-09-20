@@ -54,7 +54,14 @@ public interface ThiSinhRepository extends JpaRepository<ThiSinh, Long> {
 
     long countByKhoaHocId(Long khoaHocId);
 
-    long countByLop(String lop);
+    // "lop" không còn là cột persistent (đã chuyển sang lopRef.tenLop - chuẩn hoá 3NF
+    // giai đoạn 2, xem docs/05-chuan-hoa-3nf-va-du-lieu-ky-thi-cu.md) nên Spring Data
+    // không tự suy ra được query từ tên phương thức nữa -> viết @Query tường minh,
+    // GIỮ NGUYÊN tên/chữ ký phương thức để LopService.java (chỗ gọi duy nhất) không
+    // cần sửa.
+    @org.springframework.data.jpa.repository.Query(
+            "SELECT COUNT(t) FROM ThiSinh t WHERE t.lopRef.tenLop = :lop")
+    long countByLop(@org.springframework.data.repository.query.Param("lop") String lop);
 
     // =====================================================================
     // Tìm kiếm/lọc cho màn "Quản lý Tất cả Thí sinh": kết hợp bộ lọc trạng thái ca thi
@@ -62,12 +69,17 @@ public interface ThiSinhRepository extends JpaRepository<ThiSinh, Long> {
     // (Mã SV hoặc Họ tên), lọc theo Lớp (chứa) và theo Khoa (đúng khoa). Mọi tham số lọc
     // đều tuỳ chọn — truyền null/rỗng để bỏ qua điều kiện đó.
     // =====================================================================
+    // LEFT JOIN t.lopRef (thay vì path ngầm định t.lopRef.tenLop) là bắt buộc: t.lopRef
+    // có thể NULL (lop_id nullable) - path ngầm định trên quan hệ nullable sinh ra INNER
+    // JOIN, sẽ loại hẳn các thí sinh chưa xác định được lớp khỏi kết quả kể cả khi không
+    // lọc theo lớp -> khác hành vi so với cột "lop" chuỗi cũ (thí sinh lop=NULL vẫn hiện
+    // ra khi bộ lọc :lop để trống). LEFT JOIN giữ đúng hành vi cũ.
     @org.springframework.data.jpa.repository.Query(
-            "SELECT t FROM ThiSinh t WHERE t.caThi.trangThai <> :trangThaiLoaiTru "
+            "SELECT t FROM ThiSinh t LEFT JOIN t.lopRef lr WHERE t.caThi.trangThai <> :trangThaiLoaiTru "
           + "AND (:keyword IS NULL OR :keyword = '' "
           + "     OR LOWER(t.maSv) LIKE LOWER(CONCAT('%', :keyword, '%')) "
           + "     OR LOWER(t.hoTen) LIKE LOWER(CONCAT('%', :keyword, '%'))) "
-          + "AND (:lop IS NULL OR :lop = '' OR LOWER(t.lop) LIKE LOWER(CONCAT('%', :lop, '%'))) "
+          + "AND (:lop IS NULL OR :lop = '' OR LOWER(lr.tenLop) LIKE LOWER(CONCAT('%', :lop, '%'))) "
           + "AND (:khoaId IS NULL OR t.khoa.id = :khoaId)")
     Page<ThiSinh> timKiemDangQuanLy(
             @org.springframework.data.repository.query.Param("trangThaiLoaiTru") CaThi.TrangThaiCaThi trangThaiLoaiTru,

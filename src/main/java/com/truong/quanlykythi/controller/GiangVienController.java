@@ -6,6 +6,7 @@ import com.truong.quanlykythi.entity.GiangVien;
 import com.truong.quanlykythi.entity.NguoiDung;
 import com.truong.quanlykythi.entity.NhatKyHeThong.LoaiNhatKy;
 import com.truong.quanlykythi.repository.NguoiDungRepository;
+import com.truong.quanlykythi.repository.MonThiRepository;
 import com.truong.quanlykythi.service.GiangVienService;
 import com.truong.quanlykythi.service.KhoaService;
 import jakarta.validation.Valid;
@@ -31,12 +32,19 @@ public class GiangVienController {
     private ThongBaoService thongBaoService;
     private final NguoiDungRepository nguoiDungRepository;
     private final KhoaService khoaService;
+    // Bổ sung: danh sách môn thi để đổi ô "Môn giảng dạy chính" từ nhập tay tự do sang
+    // dropdown chọn sẵn - ngăn gõ sai chính tả ngay từ giao diện (trước đây gõ sai vẫn
+    // "lưu thành công" và âm thầm làm sai tính năng loại trừ xung đột lợi ích; sau khi
+    // thêm ràng buộc chuẩn hoá 3NF, gõ sai giờ bị chặn rõ ràng - dropdown giúp người dùng
+    // không còn gặp lỗi này nữa vì không thể gõ sai được nữa).
+    private final MonThiRepository monThiRepository;
 
     public GiangVienController(GiangVienService giangVienService, NguoiDungRepository nguoiDungRepository,
-                                KhoaService khoaService) {
+                                KhoaService khoaService, MonThiRepository monThiRepository) {
         this.giangVienService = giangVienService;
         this.nguoiDungRepository = nguoiDungRepository;
         this.khoaService = khoaService;
+        this.monThiRepository = monThiRepository;
     }
 
     @GetMapping
@@ -50,6 +58,7 @@ public class GiangVienController {
         model.addAttribute("currentPage", page);
         model.addAttribute("taiKhoanList", taiKhoanGiangVienList);
         model.addAttribute("khoaList", khoaService.findAll());
+        model.addAttribute("monThiList", monThiRepository.findAll());
         
         if (!model.containsAttribute("giangVienDTO")) {
             model.addAttribute("giangVienDTO", new GiangVienDTO());

@@ -20,6 +20,36 @@ import java.util.Map;
 @Service
 public class ImportExamOrchestratorService {
 
+    // Định dạng chính thức của mẫu Excel do chính hệ thống phát hành (xem
+    // ImportExcelController#downloadTemplate, cột "Ngày sinh" ví dụ "15/02/2004") - thử
+    // thêm vài định dạng phổ biến khác phòng trường hợp người dùng gõ tay kiểu khác.
+    private static final java.time.format.DateTimeFormatter[] DINH_DANG_NGAY_SINH = {
+            java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"),
+            java.time.format.DateTimeFormatter.ofPattern("d/M/yyyy"),
+            java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy"),
+            java.time.format.DateTimeFormatter.ISO_LOCAL_DATE // yyyy-MM-dd
+    };
+
+    /**
+     * Không chặn cả dòng import nếu 1 ô ngày sinh trống hoặc sai định dạng (cùng tinh
+     * thần "không chặn import" đã áp dụng cho Khoa/Khóa học ở ExcelImportService) - trả
+     * về null thay vì ném lỗi, thí sinh vẫn được tạo, chỉ thiếu ngày sinh.
+     */
+    private java.time.LocalDate parseNgaySinh(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        String s = raw.trim();
+        for (java.time.format.DateTimeFormatter dinhDang : DINH_DANG_NGAY_SINH) {
+            try {
+                return java.time.LocalDate.parse(s, dinhDang);
+            } catch (java.time.format.DateTimeParseException ignored) {
+                // thử định dạng tiếp theo
+            }
+        }
+        return null;
+    }
+
     private final PhongThiAssignmentService phongThiAssignmentService;
     private final GiangVienAssignmentService giangVienAssignmentService;
     private final ThiSinhRepository thiSinhRepository;
@@ -78,6 +108,14 @@ public class ImportExamOrchestratorService {
                 ts.setPhongThi(pt);
                 ts.setMaSv(dto.getMaSv());
                 ts.setHoTen(dto.getHoTen());
+                // BUG có sẵn (không liên quan chuẩn hoá 3NF) - đã sửa: dto.getNgaySinh() được
+                // đọc và validate ở ExcelImportService#readAndValidate nhưng trước đây KHÔNG
+                // BAO GIỜ được ghi vào entity ở bước lưu này -> mọi thí sinh import từ Excel
+                // đều bị mất ngày sinh (luôn NULL trong CSDL) dù cột "Ngày sinh" trong file có
+                // điền đầy đủ. parseNgaySinh() chấp nhận vài định dạng phổ biến, không chặn cả
+                // dòng import nếu 1 ô ngày sinh bị sai định dạng (giữ đúng tinh thần "không
+                // chặn import" đã áp dụng cho Khoa/Khóa học ở ExcelImportService).
+                ts.setNgaySinh(parseNgaySinh(dto.getNgaySinh()));
                 ts.setLop(dto.getLop());
                 if (dto.getKhoaId() != null) {
                     khoaRepository.findById(dto.getKhoaId()).ifPresent(ts::setKhoa);

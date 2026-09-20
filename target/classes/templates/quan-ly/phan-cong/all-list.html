@@ -25,7 +25,46 @@
             </div>
             
             <div class="flex gap-space-sm items-center flex-wrap">
+                <!-- Lọc 3 tầng bắt buộc: Năm học -> Học kỳ -> Đợt -> Kỳ thi (Controller đã
+                     có sẵn logic từ trước, template trước đây chưa render nên dropdown Kỳ
+                     thi luôn trống rỗng - đã bổ sung đủ 4 tầng cascading dưới đây). Mỗi
+                     tầng chỉ hiện sau khi tầng trước đã được chọn; đổi 1 tầng thì bỏ hết
+                     giá trị các tầng SAU nó (không mang theo tham số cũ không còn hợp lệ). -->
                 <form action="/quan-ly/phan-cong/all" method="get" class="flex items-center gap-2">
+                    <label class="text-label-md font-medium text-on-surface-variant whitespace-nowrap">Năm học:</label>
+                    <select name="namHoc" onchange="this.form.submit()" class="px-3 py-2 bg-surface-container-low border border-outline-variant/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm min-w-[140px]">
+                        <option value="">-- Chọn --</option>
+                        <option th:each="nh : ${danhSachNamHoc}" th:value="${nh}" th:text="${nh}" th:selected="${namHoc != null and namHoc == nh}"></option>
+                    </select>
+                </form>
+
+                <form th:if="${namHoc != null and !namHoc.isEmpty()}" action="/quan-ly/phan-cong/all" method="get" class="flex items-center gap-2">
+                    <input type="hidden" name="namHoc" th:value="${namHoc}">
+                    <label class="text-label-md font-medium text-on-surface-variant whitespace-nowrap">Học kỳ:</label>
+                    <select name="hocKy" onchange="this.form.submit()" class="px-3 py-2 bg-surface-container-low border border-outline-variant/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm min-w-[110px]">
+                        <option value="">-- Chọn --</option>
+                        <option th:each="hk : ${danhSachHocKy}" th:value="${hk}"
+                                th:text="${hk.name() == 'HOC_KY_1'} ? 'HK1' : (${hk.name() == 'HOC_KY_2'} ? 'HK2' : 'HK hè')"
+                                th:selected="${hocKy != null and hocKy == hk}"></option>
+                    </select>
+                </form>
+
+                <form th:if="${namHoc != null and !namHoc.isEmpty() and hocKy != null}" action="/quan-ly/phan-cong/all" method="get" class="flex items-center gap-2">
+                    <input type="hidden" name="namHoc" th:value="${namHoc}">
+                    <input type="hidden" name="hocKy" th:value="${hocKy}">
+                    <label class="text-label-md font-medium text-on-surface-variant whitespace-nowrap">Đợt:</label>
+                    <select name="dot" onchange="this.form.submit()" class="px-3 py-2 bg-surface-container-low border border-outline-variant/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm min-w-[110px]">
+                        <option value="">-- Chọn --</option>
+                        <option th:each="d : ${danhSachDot}" th:value="${d}"
+                                th:text="${d.name() == 'DOT_1'} ? 'Đợt 1' : (${d.name() == 'DOT_2'} ? 'Đợt 2' : 'Đợt hè')"
+                                th:selected="${dot != null and dot == d}"></option>
+                    </select>
+                </form>
+
+                <form th:if="${namHoc != null and !namHoc.isEmpty() and hocKy != null and dot != null}" action="/quan-ly/phan-cong/all" method="get" class="flex items-center gap-2">
+                    <input type="hidden" name="namHoc" th:value="${namHoc}">
+                    <input type="hidden" name="hocKy" th:value="${hocKy}">
+                    <input type="hidden" name="dot" th:value="${dot}">
                     <label class="text-label-md font-medium text-on-surface-variant whitespace-nowrap">Kỳ thi:</label>
                     <select name="kyThiId" onchange="this.form.submit()" class="px-3 py-2 bg-surface-container-low border border-outline-variant/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm min-w-[220px]">
                         <option value="">-- Chọn kỳ thi --</option>
@@ -33,6 +72,9 @@
                     </select>
                 </form>
                 <form action="/quan-ly/phan-cong/all" method="get" class="relative" th:if="${kyThiId != null}">
+                    <input type="hidden" name="namHoc" th:value="${namHoc}">
+                    <input type="hidden" name="hocKy" th:value="${hocKy}">
+                    <input type="hidden" name="dot" th:value="${dot}">
                     <input type="hidden" name="kyThiId" th:value="${kyThiId}">
                     <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
                     <input type="text" name="keyword" th:value="${keyword}" placeholder="Tìm kiếm ca thi, môn thi..." 
@@ -42,8 +84,16 @@
             </div>
         </div>
 
-        <!-- Chưa chọn kỳ thi: yêu cầu chọn trước khi được chọn phòng/phân công -->
-        <div th:if="${kyThiId == null}" class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm border border-outline-variant/30 text-center flex flex-col items-center justify-center py-20">
+        <!-- Chưa đủ 3 tầng Năm học/Học kỳ/Đợt: yêu cầu chọn trước khi thấy được kỳ thi -->
+        <div th:if="${kyThiId == null and (namHoc == null or namHoc.isEmpty() or hocKy == null or dot == null)}" class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm border border-outline-variant/30 text-center flex flex-col items-center justify-center py-20">
+            <span class="material-symbols-outlined text-6xl text-on-surface-variant/30 mb-space-sm">filter_alt</span>
+            <p class="font-title-md font-medium text-on-surface">Vui lòng chọn đủ Năm học, Học kỳ, Đợt</p>
+            <p class="text-on-surface-variant font-body-sm mt-1">Chọn lần lượt 3 mục ở trên để hiện danh sách kỳ thi tương ứng.</p>
+        </div>
+
+        <!-- Đã chọn đủ 3 tầng nhưng chưa chọn kỳ thi cụ thể -->
+        <div th:if="${kyThiId == null and namHoc != null and !namHoc.isEmpty() and hocKy != null and dot != null}" class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm border border-outline-variant/30 text-center flex flex-col items-center justify-center py-20">
+
             <span class="material-symbols-outlined text-[64px] text-outline-variant/50 mb-4">calendar_month</span>
             <h3 class="font-title-lg font-semibold text-on-surface mb-2">Vui lòng chọn kỳ thi</h3>
             <p class="text-on-surface-variant max-w-md">Chọn 1 kỳ thi ở trên để xem danh sách ca thi và tiến hành phân công giám thị / chọn phòng.</p>

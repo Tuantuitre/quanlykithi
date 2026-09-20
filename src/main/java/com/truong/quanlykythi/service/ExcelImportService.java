@@ -132,6 +132,15 @@ public class ExcelImportService {
             case STRING:
                 return cell.getStringCellValue();
             case NUMERIC:
+                // Cột ngày sinh: nếu người dùng định dạng ô là kiểu Date thật trong Excel
+                // (không phải nhập chuỗi thuần như mẫu chính thức của hệ thống), Excel lưu
+                // nội bộ dưới dạng số serial - phải kiểm tra DateUtil.isCellDateFormatted()
+                // trước rồi convert đúng sang "dd/MM/yyyy", nếu không sẽ ra 1 con số vô nghĩa
+                // (VD "38731") thay vì ngày, khiến parseNgaySinh() ở bước lưu luôn thất bại.
+                if (org.apache.poi.ss.usermodel.DateUtil.isCellDateFormatted(cell)) {
+                    java.time.LocalDate ngay = cell.getLocalDateTimeCellValue().toLocalDate();
+                    return ngay.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+                }
                 // Nếu là số, convert sang chuỗi không có dấu thập phân
                 long val = (long) cell.getNumericCellValue();
                 return String.valueOf(val);

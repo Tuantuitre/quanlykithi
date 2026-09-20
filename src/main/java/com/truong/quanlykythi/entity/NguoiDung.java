@@ -29,8 +29,19 @@ public class NguoiDung {
     @Column(name = "ngay_sinh")
     private LocalDate ngaySinh;
 
-    @Column(name = "lop", length = 50)
+    // Chuẩn hoá 3NF giai đoạn 2 (docs/05-chuan-hoa-3nf-va-du-lieu-ky-thi-cu.md): xem
+    // comment tương ứng ở ThiSinh.lop - cùng cơ chế, chỉ khác là KHÔNG tự tạo lớp mới
+    // (xem ChuanHoaResolver.resolveLopKhongTuTao).
+    @Transient
     private String lop;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "lop_id")
+    private Lop lopRef;
+
+    // Xem comment ở ThiSinh.lopNhapTay - cùng lý do, cùng cơ chế.
+    @Column(name = "lop_nhap_tay", length = 50)
+    private String lopNhapTay;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "vai_tro", nullable = false)
@@ -75,11 +86,24 @@ public class NguoiDung {
     protected void onCreate() {
         createdAt = LocalDateTime.now();
         updatedAt = LocalDateTime.now();
+        dongBoLopRef();
     }
 
     @PreUpdate
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
+        dongBoLopRef();
+    }
+
+    @PostLoad
+    protected void onLoad() {
+        this.lop = (this.lopRef != null) ? this.lopRef.getTenLop() : this.lopNhapTay;
+    }
+
+    private void dongBoLopRef() {
+        Long khoaId = (this.khoa != null) ? this.khoa.getId() : null;
+        this.lopRef = com.truong.quanlykythi.entity.support.ChuanHoaResolver.resolveLopKhongTuTao(this.lop, khoaId);
+        this.lopNhapTay = (this.lopRef == null) ? this.lop : null;
     }
 
     public enum VaiTro {
