@@ -68,20 +68,11 @@ public class GiangVien {
     protected void onCreate() {
         createdAt = LocalDateTime.now();
         updatedAt = LocalDateTime.now();
-        // Phòng trường hợp entity được dựng qua @Builder (Lombok set field trực tiếp,
-        // không qua setter tự viết ở trên) - resolve lại 1 lần nữa cho chắc trước INSERT.
-        monGiangDayChinhRef = com.truong.quanlykythi.entity.support.ChuanHoaResolver
-                .resolveMonThiBatBuoc(monGiangDayChinh);
     }
 
     @PreUpdate
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
-        // Lưới an toàn cuối cùng - bình thường setMonGiangDayChinh() ở trên đã resolve
-        // xong từ lúc gọi setter, dòng này chỉ đảm bảo đúng cho trường hợp field bị set
-        // trực tiếp (Builder, phản chiếu) bỏ qua setter.
-        monGiangDayChinhRef = com.truong.quanlykythi.entity.support.ChuanHoaResolver
-                .resolveMonThiBatBuoc(monGiangDayChinh);
     }
 
     @PostLoad

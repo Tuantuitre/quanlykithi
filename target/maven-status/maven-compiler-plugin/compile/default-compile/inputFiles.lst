@@ -22,6 +22,7 @@ D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\service\ThongK
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\dto\PhongThiDTO.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\entity\KyThi.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\entity\GiangVien.java
+D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\dto\KhoaNamDTO.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\service\KyThiService.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\service\KhoaHocService.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\controller\CaThiController.java
@@ -36,6 +37,7 @@ D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\repository\Gia
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\BCryptGen.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\service\MonThiService.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\controller\KyThiMonThiController.java
+D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\dto\TopItemDTO.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\entity\support\ChuanHoaResolver.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\DebugPasswordRunner5.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\dto\KhoaHocDTO.java
@@ -48,6 +50,7 @@ D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\controller\Glo
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\controller\NhatKyHeThongController.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\controller\ImportExcelController.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\repository\CaThiPhongThiRepository.java
+D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\dto\TongQuan5NamDTO.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\repository\KyThiMonThiRepository.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\controller\TaiKhoanController.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\aop\GhiNhatKy.java
@@ -83,6 +86,7 @@ D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\controller\Thi
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\dto\PreviewImportResponseDTO.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\dto\ImportResultDTO.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\controller\KhoaController.java
+D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\service\TongQuan5NamExcelService.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\scheduler\CaThiTrangThaiScheduler.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\controller\HomeController.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\config\HttpsRedirectConfig.java
@@ -93,14 +97,19 @@ D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\util\Vietnames
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\repository\KhoaHocRepository.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\controller\BaoCaoController.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\repository\KyThiRepository.java
+D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\dto\NamHocThongKeDTO.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\repository\ThongBaoRepository.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\repository\CaThiRepository.java
+D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\util\NamHocUtil.java
+D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\controller\TongQuan5NamController.java
+D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\service\TongQuan5NamService.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\entity\KyThiMonThi.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\entity\NguoiDung.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\entity\PhanCongCoiThi.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\entity\CaThiPhongThi.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\entity\KhoaHoc.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\service\GiangVienAssignmentService.java
+D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\service\MoTaTongQuanBuilder.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\controller\ThongKeController.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\controller\LoginController.java
 D:\GITHUB\hethongquanlykythi\src\main\java\com\truong\quanlykythi\entity\CaThi.java

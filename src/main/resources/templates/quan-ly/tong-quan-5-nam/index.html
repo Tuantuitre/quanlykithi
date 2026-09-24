@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title>Tổng quan hệ thống 5 năm — Quản lý Kỳ thi</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <style>
+        /* Hiệu ứng xuất hiện nhẹ cho các khối; tắt khi người dùng chọn giảm chuyển động */
+        @keyframes tq-fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+        .tq-appear { animation: tq-fade-up .45s ease-out both; }
+        @media (prefers-reduced-motion: reduce) { .tq-appear { animation: none; } }
+        .tq-table th, .tq-table td { white-space: nowrap; }
+    </style>
+</head>
+<body>
+<div layout:fragment="content">
+<div class="flex flex-col w-full gap-space-lg">
+
+    <!-- ============ HEADER + BỘ LỌC ============ -->
+    <div class="tq-appear bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+        <div class="flex flex-col gap-space-2xs min-w-0">
+            <div class="flex items-center flex-wrap gap-space-xs">
+                <span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container-high text-primary font-medium">Báo cáo quản lý</span>
+                <span class="font-data-tabular text-body-sm text-on-surface-variant flex items-center gap-1" th:if="${!tongQuan.danhSachNam.isEmpty()}">
+                    <span class="material-symbols-outlined text-[16px] text-outline">date_range</span>
+                    <span th:text="${tongQuan.danhSachNam[0] + ' → ' + tongQuan.danhSachNam[tongQuan.danhSachNam.size() - 1]}">2022-2023 → 2026-2027</span>
+                </span>
+            </div>
+            <h1 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight mt-1"
+                th:text="'Tổng quan hệ thống ' + ${tongQuan.soNam} + ' năm học gần nhất'">Tổng quan hệ thống 5 năm học gần nhất</h1>
+            <span class="font-body-sm text-body-sm text-outline">Hoạt động tổ chức thi, thí sinh, giảng viên và phòng thi của các năm học đã qua, đặt cạnh năm học hiện tại</span>
+        </div>
+
+        <div class="flex flex-col gap-space-xs xl:items-end shrink-0">
+            <form method="get" th:action="@{/quan-ly/tong-quan-5-nam}" class="flex items-center flex-wrap gap-space-xs">
+                <label for="tqSoNam" class="text-label-md font-medium text-on-surface-variant">Số năm:</label>
+                <select id="tqSoNam" name="soNam" onchange="this.form.submit()"
+                        class="px-3 py-2 bg-surface-container-low border border-outline-variant/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    <option th:each="n : ${#numbers.sequence(3, 5)}" th:value="${n}" th:text="${n} + ' năm đã qua'"
+                            th:selected="${n == tongQuan.soNam}"></option>
+                </select>
+                <label for="tqLocKhoa" class="text-label-md font-medium text-on-surface-variant">Khoa:</label>
+                <select id="tqLocKhoa" name="khoaId" onchange="this.form.submit()"
+                        class="px-3 py-2 bg-surface-container-low border border-outline-variant/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm max-w-[220px]">
+                    <option value="">Toàn trường</option>
+                    <option th:each="k : ${danhSachKhoa}" th:value="${k.id}" th:text="${k.tenKhoa}"
+                            th:selected="${tongQuan.khoaId != null and k.id == tongQuan.khoaId}"></option>
+                </select>
+            </form>
+            <div class="flex items-center flex-wrap gap-space-xs">
+                <a th:href="@{/quan-ly/tong-quan-5-nam/in(soNam=${tongQuan.soNam},khoaId=${tongQuan.khoaId})}" target="_blank" rel="noopener"
+                   class="flex items-center gap-1.5 px-space-sm py-2 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high font-label-md text-label-md font-semibold transition-all">
+                    <span class="material-symbols-outlined text-[18px] text-primary">print</span> In báo cáo
+                </a>
+                <a th:href="@{/quan-ly/tong-quan-5-nam/xuat-excel(soNam=${tongQuan.soNam},khoaId=${tongQuan.khoaId})}"
+                   class="flex items-center gap-1.5 px-space-sm py-2 rounded-lg bg-secondary text-on-secondary hover:opacity-95 font-label-md text-label-md font-semibold shadow-sm transition-all">
+                    <span class="material-symbols-outlined text-[18px]">download</span> Xuất Excel
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ KHÔNG CÓ DỮ LIỆU ============ -->
+    <div th:if="${!tongQuan.coDuLieu}" class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm text-center py-space-xl text-on-surface-variant">
+        <span class="material-symbols-outlined text-[40px] text-outline">event_busy</span>
+        <p class="mt-2" th:text="${tongQuan.moTa.isEmpty() ? 'Chưa có kỳ thi nào trong giai đoạn này.' : tongQuan.moTa[0]}">Chưa có dữ liệu.</p>
+        <a th:href="@{/quan-ly/ky-thi/tao-moi}" class="text-primary hover:underline">Tạo kỳ thi mới</a>
+    </div>
+
+    <th:block th:if="${tongQuan.coDuLieu}">
+
+    <!-- ============ KPI ============ -->
+    <div class="tq-appear grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-space-sm">
+        <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-space-xs">
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Kỳ thi</span>
+                <span class="material-symbols-outlined text-[18px] text-primary">assignment_turned_in</span>
+            </div>
+            <div class="flex items-baseline gap-1.5">
+                <span class="font-display-lg text-display-lg font-bold text-on-surface tracking-tight" th:text="${#numbers.formatInteger(tongQuan.tongKyThi, 1, 'POINT')}">0</span>
+                <span class="font-label-md text-label-md text-outline">kỳ thi</span>
+            </div>
+            <div class="mt-1 text-body-sm text-outline" th:if="${tongQuan.soKyThiHuy > 0}" th:text="${tongQuan.soKyThiHuy} + ' kỳ đã huỷ (không tính)'"></div>
+        </div>
+        <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-space-xs">
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Ca thi</span>
+                <span class="material-symbols-outlined text-[18px] text-primary">schedule</span>
+            </div>
+            <div class="flex items-baseline gap-1.5">
+                <span class="font-display-lg text-display-lg font-bold text-on-surface tracking-tight" th:text="${#numbers.formatInteger(tongQuan.tongCaThi, 1, 'POINT')}">0</span>
+                <span class="font-label-md text-label-md text-outline">ca</span>
+            </div>
+            <div class="mt-1 text-body-sm text-outline" th:text="${#numbers.formatInteger(tongQuan.tongCaDaDienRa, 1, 'POINT')} + ' ca đã diễn ra'"></div>
+        </div>
+        <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-space-xs">
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Lượt thí sinh</span>
+                <span class="material-symbols-outlined text-[18px] text-primary">groups</span>
+            </div>
+            <div class="flex items-baseline gap-1.5">
+                <span class="font-display-lg text-display-lg font-bold text-on-surface tracking-tight" th:text="${#numbers.formatInteger(tongQuan.tongLuotThiSinh, 1, 'POINT')}">0</span>
+                <span class="font-label-md text-label-md text-outline">lượt</span>
+            </div>
+            <div class="mt-1 text-body-sm text-outline" th:text="${#numbers.formatInteger(tongQuan.thiSinhDuyNhat, 1, 'POINT')} + ' thí sinh khác nhau'"></div>
+        </div>
+        <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-space-xs">
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Lượt coi thi</span>
+                <span class="material-symbols-outlined text-[18px] text-primary">how_to_reg</span>
+            </div>
+            <div class="flex items-baseline gap-1.5">
+                <span class="font-display-lg text-display-lg font-bold text-on-surface tracking-tight" th:text="${#numbers.formatInteger(tongQuan.tongLuotCoiThi, 1, 'POINT')}">0</span>
+                <span class="font-label-md text-label-md text-outline">lượt</span>
+            </div>
+            <div class="mt-1 text-body-sm text-outline" th:text="${#numbers.formatInteger(tongQuan.giangVienThamGia, 1, 'POINT')} + ' giảng viên tham gia'"></div>
+        </div>
+        <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-space-xs">
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Tỷ lệ cấm thi</span>
+                <span class="material-symbols-outlined text-[18px] text-primary">block</span>
+            </div>
+            <div class="flex items-baseline gap-1.5">
+                <span class="font-display-lg text-display-lg font-bold text-on-surface tracking-tight"
+                      th:text="${tongQuan.tyLeCamThi != null ? #numbers.formatDecimal(tongQuan.tyLeCamThi, 1, 'POINT', 1, 'COMMA') + '%' : '—'}">—</span>
+            </div>
+            <div class="mt-1 text-body-sm text-outline">trên tổng lượt thí sinh</div>
+        </div>
+        <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-space-xs">
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Lấp đầy phòng TB</span>
+                <span class="material-symbols-outlined text-[18px] text-primary">meeting_room</span>
+            </div>
+            <div class="flex items-baseline gap-1.5">
+                <span class="font-display-lg text-display-lg font-bold text-on-surface tracking-tight"
+                      th:text="${tongQuan.tyLeLapDayPhongTrungBinh != null ? #numbers.formatDecimal(tongQuan.tyLeLapDayPhongTrungBinh, 1, 'POINT', 1, 'COMMA') + '%' : '—'}">—</span>
+            </div>
+            <div class="mt-1 text-body-sm text-outline">toàn hệ thống</div>
+        </div>
+    </div>
+
+    <!-- ============ MÔ TẢ TỔNG QUAN ============ -->
+    <div class="tq-appear bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-sm">
+        <div class="flex items-center gap-space-xs border-b pb-2">
+            <span class="material-symbols-outlined text-primary">article</span>
+            <h2 class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight">Mô tả tổng quan</h2>
+        </div>
+        <p th:each="doan : ${tongQuan.moTa}" th:text="${doan}" class="font-body-md text-body-md text-on-surface leading-relaxed">…</p>
+        <p class="text-body-sm text-outline" th:if="${tongQuan.tenKhoaLoc != null}"
+           th:text="'Đang lọc theo khoa ' + ${tongQuan.tenKhoaLoc} + ': chỉ áp cho số liệu thí sinh và giảng viên.'"></p>
+    </div>
+
+    <!-- ============ BIỂU ĐỒ ============ -->
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-space-md">
+        <div class="tq-appear bg-surface-container-lowest rounded-xl p-space-md shadow-sm border border-outline-variant/20">
+            <h3 class="font-label-md font-semibold text-on-surface mb-space-xs">Quy mô theo năm học (lượt thí sinh &amp; số ca thi)</h3>
+            <div style="height: 280px;"><canvas id="tqQuyMo"></canvas></div>
+        </div>
+        <div class="tq-appear bg-surface-container-lowest rounded-xl p-space-md shadow-sm border border-outline-variant/20">
+            <h3 class="font-label-md font-semibold text-on-surface mb-space-xs">Tỷ lệ cấm thi (%) và phân công hoàn thành (%)</h3>
+            <div style="height: 280px;"><canvas id="tqTyLe"></canvas></div>
+        </div>
+        <div class="tq-appear bg-surface-container-lowest rounded-xl p-space-md shadow-sm border border-outline-variant/20">
+            <h3 class="font-label-md font-semibold text-on-surface mb-space-xs">Lượt thí sinh theo học kỳ</h3>
+            <div style="height: 280px;"><canvas id="tqHocKy"></canvas></div>
+        </div>
+        <div class="tq-appear bg-surface-container-lowest rounded-xl p-space-md shadow-sm border border-outline-variant/20">
+            <h3 class="font-label-md font-semibold text-on-surface mb-space-xs">Lượt thí sinh theo khoa (toàn trường)</h3>
+            <div style="height: 280px;"><canvas id="tqKhoa"></canvas></div>
+        </div>
+        <div class="tq-appear bg-surface-container-lowest rounded-xl p-space-md shadow-sm border border-outline-variant/20">
+            <h3 class="font-label-md font-semibold text-on-surface mb-space-xs">Phân công coi thi theo kết quả</h3>
+            <div style="height: 280px;"><canvas id="tqPhanCong"></canvas></div>
+        </div>
+        <div class="tq-appear bg-surface-container-lowest rounded-xl p-space-md shadow-sm border border-outline-variant/20">
+            <h3 class="font-label-md font-semibold text-on-surface mb-space-xs">Tỷ lệ lấp đầy phòng thi (%) — toàn hệ thống</h3>
+            <div style="height: 280px;"><canvas id="tqLapDay"></canvas></div>
+        </div>
+    </div>
+
+    <!-- ============ BẢNG SỐ LIỆU THEO NĂM ============ -->
+    <div class="tq-appear bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-sm">
+        <h2 class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight border-b pb-2">Số liệu theo năm học</h2>
+        <div class="overflow-x-auto">
+            <table class="tq-table w-full text-sm text-left">
+                <thead>
+                <tr class="text-outline uppercase text-label-sm border-b">
+                    <th class="py-2 pr-4">Năm học</th>
+                    <th class="py-2 pr-4 text-right">Kỳ thi</th>
+                    <th class="py-2 pr-4 text-right">Ca thi</th>
+                    <th class="py-2 pr-4 text-right">Lượt TS</th>
+                    <th class="py-2 pr-4 text-right">TS duy nhất</th>
+                    <th class="py-2 pr-4 text-right">% cấm thi</th>
+                    <th class="py-2 pr-4 text-right">Lượt coi thi</th>
+                    <th class="py-2 pr-4 text-right">GV tham gia</th>
+                    <th class="py-2 pr-4 text-right">% lấp đầy phòng</th>
+                    <th class="py-2 text-right">So năm trước</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${tongQuan.theoNam}" class="border-b border-outline-variant/20 hover:bg-surface-container-low/50 transition-colors">
+                    <td class="py-2 pr-4 font-semibold">
+                        <span th:text="${r.namHoc}">2025-2026</span>
+                        <span th:if="${r.dangDienRa}" class="ml-1 px-1.5 py-0.5 rounded bg-secondary-container text-on-secondary-container text-[11px] font-semibold">đang diễn ra</span>
+                    </td>
+                    <td class="py-2 pr-4 text-right" th:text="${r.coDuLieu ? r.soKyThi : '—'}">0</td>
+                    <td class="py-2 pr-4 text-right" th:text="${r.coDuLieu ? r.soCaThi : '—'}">0</td>
+                    <td class="py-2 pr-4 text-right" th:text="${r.coDuLieu ? #numbers.formatInteger(r.luotThiSinh, 1, 'POINT') : '—'}">0</td>
+                    <td class="py-2 pr-4 text-right" th:text="${r.coDuLieu ? #numbers.formatInteger(r.thiSinhDuyNhat, 1, 'POINT') : '—'}">0</td>
+                    <td class="py-2 pr-4 text-right" th:text="${r.tyLeCamThi != null ? #numbers.formatDecimal(r.tyLeCamThi, 1, 'POINT', 1, 'COMMA') + '%' : '—'}">—</td>
+                    <td class="py-2 pr-4 text-right" th:text="${r.coDuLieu ? #numbers.formatInteger(r.luotCoiThi, 1, 'POINT') : '—'}">0</td>
+                    <td class="py-2 pr-4 text-right" th:text="${r.coDuLieu ? r.giangVienThamGia : '—'}">0</td>
+                    <td class="py-2 pr-4 text-right" th:text="${r.tyLeLapDayPhong != null ? #numbers.formatDecimal(r.tyLeLapDayPhong, 1, 'POINT', 1, 'COMMA') + '%' : '—'}">—</td>
+                    <td class="py-2 text-right font-semibold"
+                        th:classappend="${r.yoyLuotThiSinh != null ? (r.yoyLuotThiSinh > 0 ? 'text-green-600' : (r.yoyLuotThiSinh lt 0 ? 'text-red-600' : '')) : 'text-outline'}"
+                        th:text="${r.yoyLuotThiSinh != null ? (r.yoyLuotThiSinh > 0 ? '+' : '') + #numbers.formatDecimal(r.yoyLuotThiSinh, 1, 'POINT', 1, 'COMMA') + '%' : '—'}">—</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="text-body-sm text-outline">Năm học đang diễn ra chưa đủ dữ liệu nên không dùng để so sánh tăng/giảm.</p>
+    </div>
+
+    <!-- ============ TOP ============ -->
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-space-md">
+        <div class="tq-appear bg-surface-container-lowest rounded-xl p-space-md shadow-sm border border-outline-variant/20">
+            <h3 class="font-label-md font-semibold text-on-surface mb-space-xs">Top giảng viên coi thi</h3>
+            <div class="overflow-x-auto">
+                <table class="tq-table w-full text-sm">
+                    <tbody>
+                    <tr th:each="t, st : ${tongQuan.topGiangVien}" class="border-b border-outline-variant/20">
+                        <td class="py-1.5 pr-2 text-outline w-6" th:text="${st.count}">1</td>
+                        <td class="py-1.5 pr-2"><span th:text="${t.ten}">Tên</span> <span class="text-outline text-xs" th:text="${'(' + t.ma + ')'}"></span></td>
+                        <td class="py-1.5 text-right font-semibold" th:text="${t.soLuong}">0</td>
+                    </tr>
+                    <tr th:if="${tongQuan.topGiangVien.isEmpty()}"><td class="py-2 text-outline">Chưa có dữ liệu</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="tq-appear bg-surface-container-lowest rounded-xl p-space-md shadow-sm border border-outline-variant/20">
+            <h3 class="font-label-md font-semibold text-on-surface mb-space-xs">Top môn thi (lượt thí sinh)</h3>
+            <div class="overflow-x-auto">
+                <table class="tq-table w-full text-sm">
+                    <tbody>
+                    <tr th:each="t, st : ${tongQuan.topMonThi}" class="border-b border-outline-variant/20">
+                        <td class="py-1.5 pr-2 text-outline w-6" th:text="${st.count}">1</td>
+                        <td class="py-1.5 pr-2"><span th:text="${t.ten}">Môn</span> <span class="text-outline text-xs" th:text="${'(' + t.ma + ')'}"></span></td>
+                        <td class="py-1.5 text-right font-semibold" th:text="${#numbers.formatInteger(t.soLuong, 1, 'POINT')}">0</td>
+                    </tr>
+                    <tr th:if="${tongQuan.topMonThi.isEmpty()}"><td class="py-2 text-outline">Chưa có dữ liệu</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="tq-appear bg-surface-container-lowest rounded-xl p-space-md shadow-sm border border-outline-variant/20">
+            <h3 class="font-label-md font-semibold text-on-surface mb-space-xs">Phòng thi được dùng nhiều nhất</h3>
+            <div class="overflow-x-auto">
+                <table class="tq-table w-full text-sm">
+                    <tbody>
+                    <tr th:each="t, st : ${tongQuan.topPhong}" class="border-b border-outline-variant/20">
+                        <td class="py-1.5 pr-2 text-outline w-6" th:text="${st.count}">1</td>
+                        <td class="py-1.5 pr-2" th:text="${t.ten}">Phòng</td>
+                        <td class="py-1.5 text-right font-semibold" th:text="${t.soLuong} + ' lượt'">0</td>
+                    </tr>
+                    <tr th:if="${tongQuan.topPhong.isEmpty()}"><td class="py-2 text-outline">Chưa có dữ liệu</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ GHI CHÚ DỮ LIỆU ============ -->
+    <div class="text-body-sm text-outline flex flex-col gap-1"
+         th:if="${tongQuan.soKyThiHuy > 0 or tongQuan.soKyThiSuyNamHoc > 0 or tongQuan.soLuotThiSinhChuaCoKhoa > 0}">
+        <span th:if="${tongQuan.soKyThiHuy > 0}" th:text="'• ' + ${tongQuan.soKyThiHuy} + ' kỳ thi đã huỷ được loại khỏi số liệu.'"></span>
+        <span th:if="${tongQuan.soKyThiSuyNamHoc > 0}" th:text="'• ' + ${tongQuan.soKyThiSuyNamHoc} + ' kỳ thi chưa ghi đúng năm học: hệ thống suy ra từ ngày bắt đầu.'"></span>
+        <span th:if="${tongQuan.soLuotThiSinhChuaCoKhoa > 0}" th:text="'• ' + ${tongQuan.soLuotThiSinhChuaCoKhoa} + ' lượt thí sinh chưa gán khoa (nhóm “Chưa xác định khoa”).'"></span>
+    </div>
+
+    </th:block>
+</div>
+
+<script th:if="${tongQuan.coDuLieu}" th:inline="javascript">
+    /*<![CDATA[*/
+    (function () {
+        const TQ = /*[[${tongQuan}]]*/ {};
+        const ANIM = { duration: 1000, easing: 'easeOutQuart' };
+        const nhanNam = TQ.danhSachNam.map(function (n, i) { return TQ.theoNam[i].dangDienRa ? n + ' (đang diễn ra)' : n; });
+        // Năm học không có dữ liệu -> null để biểu đồ bỏ trống thay vì vẽ số 0 gây hiểu nhầm
+        function theoNam(fn) {
+            return TQ.theoNam.map(function (r) { return r.coDuLieu ? fn(r) : null; });
+        }
+        const MAU = ['#3f51b5', '#22c55e', '#f59e0b', '#ef4444', '#06b6d4', '#8b5cf6', '#64748b'];
+        const base = { responsive: true, maintainAspectRatio: false, animation: ANIM,
+                       plugins: { legend: { position: 'bottom' } } };
+
+        // Mỗi biểu đồ được dựng trong 1 hàm riêng có try/catch: nếu 1 biểu đồ lỗi (vd đổi phiên bản
+        // Chart.js, dữ liệu bất thường), các biểu đồ còn lại VẪN được vẽ thay vì cả khối <script> dừng
+        // giữa chừng và im lặng để trống các card phía sau. Lỗi thật in ra Console (F12) để biết ngay.
+        function veBieuDo(canvasId, dungBieuDo) {
+            const el = document.getElementById(canvasId);
+            if (!el) { return; }
+            try {
+                dungBieuDo(el.getContext('2d'));
+            } catch (err) {
+                console.error('[Tổng quan 5 năm] Lỗi khi vẽ biểu đồ #' + canvasId + ':', err);
+                const the = el.closest('.tq-appear');
+                if (the && !the.querySelector('.tq-loi-bieu-do')) {
+                    const p = document.createElement('p');
+                    p.className = 'tq-loi-bieu-do text-body-sm text-red-600 mt-1';
+                    p.textContent = 'Không vẽ được biểu đồ này — mở Console (F12) để xem chi tiết lỗi.';
+                    the.appendChild(p);
+                }
+            }
+        }
+
+        // 1. Quy mô: cột lượt thí sinh (trục trái) + đường số ca thi (trục phải)
+        veBieuDo('tqQuyMo', function (ctx) { new Chart(ctx, {
+            type: 'bar',
+            data: { labels: nhanNam, datasets: [
+                { type: 'bar', label: 'Lượt thí sinh', data: theoNam(function (r) { return r.luotThiSinh; }),
+                  backgroundColor: 'rgba(63,81,181,0.75)', borderRadius: 6, maxBarThickness: 48, yAxisID: 'y' },
+                { type: 'line', label: 'Số ca thi', data: theoNam(function (r) { return r.soCaThi; }),
+                  borderColor: '#f59e0b', backgroundColor: '#f59e0b', tension: 0.3, yAxisID: 'y1' }
+            ]},
+            options: Object.assign({}, base, { scales: {
+                y: { beginAtZero: true, title: { display: true, text: 'Lượt thí sinh' } },
+                y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Ca thi' } }
+            }})
+        }); });
+
+        // 2. Tỷ lệ %
+        veBieuDo('tqTyLe', function (ctx) { new Chart(ctx, {
+            type: 'line',
+            data: { labels: nhanNam, datasets: [
+                { label: '% cấm thi', data: TQ.theoNam.map(function (r) { return r.tyLeCamThi; }),
+                  borderColor: '#ef4444', backgroundColor: '#ef4444', tension: 0.3 },
+                { label: '% phân công hoàn thành', data: TQ.theoNam.map(function (r) { return r.tyLeHoanThanhPhanCong; }),
+                  borderColor: '#22c55e', backgroundColor: '#22c55e', tension: 0.3 }
+            ]},
+            options: Object.assign({}, base, { scales: { y: { beginAtZero: true, suggestedMax: 100,
+                ticks: { callback: function (v) { return v + '%'; } } } } })
+        }); });
+
+        // 3. Theo học kỳ (cột chồng)
+        const dsHocKy = [
+            { label: 'Học kỳ 1', key: 'luotHocKy1' }, { label: 'Học kỳ 2', key: 'luotHocKy2' },
+            { label: 'Học kỳ hè', key: 'luotHocKyHe' }
+        ];
+        if (TQ.theoNam.some(function (r) { return r.luotHocKyKhac > 0; })) {
+            dsHocKy.push({ label: 'Chưa rõ học kỳ', key: 'luotHocKyKhac' });
+        }
+        veBieuDo('tqHocKy', function (ctx) { new Chart(ctx, {
+            type: 'bar',
+            data: { labels: nhanNam, datasets: dsHocKy.map(function (h, i) {
+                return { label: h.label, data: theoNam(function (r) { return r[h.key]; }),
+                         backgroundColor: MAU[i], borderRadius: 4, maxBarThickness: 48 };
+            })},
+            options: Object.assign({}, base, { scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } })
+        }); });
+
+        // 4. Theo khoa (cột chồng)
+        veBieuDo('tqKhoa', function (ctx) { new Chart(ctx, {
+            type: 'bar',
+            data: { labels: nhanNam, datasets: TQ.theoKhoa.map(function (k, i) {
+                return { label: k.tenKhoa, backgroundColor: k.chuaXacDinh ? '#94a3b8' : MAU[i % MAU.length],
+                         data: TQ.theoNam.map(function (r, j) { return r.coDuLieu ? k.theoNam[j] : null; }),
+                         borderRadius: 4, maxBarThickness: 48 };
+            })},
+            options: Object.assign({}, base, { scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } })
+        }); });
+
+        // 5. Phân công coi thi (cột chồng)
+        veBieuDo('tqPhanCong', function (ctx) { new Chart(ctx, {
+            type: 'bar',
+            data: { labels: nhanNam, datasets: [
+                { label: 'Hoàn thành', data: theoNam(function (r) { return r.phanCongHoanThanh; }), backgroundColor: '#22c55e' },
+                { label: 'Thất bại', data: theoNam(function (r) { return r.phanCongThatBai; }), backgroundColor: '#ef4444' },
+                { label: 'Chưa xác nhận', data: theoNam(function (r) { return r.phanCongChuaXacNhan; }), backgroundColor: '#f59e0b' }
+            ]},
+            options: Object.assign({}, base, { scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } })
+        }); });
+
+        // 6. Lấp đầy phòng
+        veBieuDo('tqLapDay', function (ctx) { new Chart(ctx, {
+            type: 'line',
+            data: { labels: nhanNam, datasets: [
+                { label: '% lấp đầy phòng', data: TQ.theoNam.map(function (r) { return r.tyLeLapDayPhong; }),
+                  borderColor: '#3f51b5', backgroundColor: 'rgba(63,81,181,0.15)', fill: true, tension: 0.3 }
+            ]},
+            options: Object.assign({}, base, { scales: { y: { beginAtZero: true, suggestedMax: 100,
+                ticks: { callback: function (v) { return v + '%'; } } } } })
+        }); });
+    })();
+    /*]]>*/
+</script>
+</div>
+</body>
+</html>

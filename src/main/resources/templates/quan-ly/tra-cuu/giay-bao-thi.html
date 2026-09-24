@@ -3,99 +3,257 @@
 <head>
     <meta charset="UTF-8">
     <title th:text="'Giấy báo thi — Ca ' + ${caThi.gioBatDau} + '-' + ${caThi.gioKetThuc}">Giấy báo dự thi</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+
     <style>
-        * { box-sizing: border-box; }
-        body { font-family: 'Times New Roman', Times, serif; margin: 0; padding: 0; background: #f5f5f5; }
-        .no-print { display: block; text-align: center; padding: 16px; background: #1e40af; }
-        .no-print button {
-            background: white; color: #1e40af; border: none; padding: 10px 28px;
-            font-size: 15px; font-weight: bold; border-radius: 6px; cursor: pointer;
-            margin-right: 8px;
+        :root {
+            --primary-color: #00236f;
         }
-        .no-print button:hover { background: #e0e7ff; }
-        .page-wrap { max-width: 21cm; margin: 16px auto; }
-        .ticket-page { page-break-after: always; }
-        .ticket-page:last-child { page-break-after: auto; }
+        body { 
+            font-family: 'Be Vietnam Pro', sans-serif; 
+            margin: 0; 
+            padding: 0; 
+            background: #f1f5f9; 
+            color: #0f172a;
+        }
+        .no-print { 
+            position: sticky; top: 0; z-index: 50;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px 24px; background: #ffffff;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .page-wrap { 
+            max-width: 210mm; /* A4 width */
+            margin: 24px auto; 
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* 2 tickets side-by-side */
+            gap: 12mm;
+            padding: 0 12mm;
+        }
+        
+        /* A ticket */
         .ticket {
-            border: 2px solid #000; padding: 20px 24px; margin-bottom: 12px;
-            background: white; min-height: 160px;
+            page-break-inside: avoid;
+            background: white;
+            border: 2px solid var(--primary-color);
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
         }
+        
+        /* Watermark */
+        .ticket::after {
+            content: "EAUT";
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) rotate(-30deg);
+            font-size: 80px;
+            font-weight: 800;
+            color: rgba(0, 35, 111, 0.04);
+            pointer-events: none;
+            z-index: 1;
+        }
+        
         .ticket-header {
-            text-align: center; border-bottom: 1px solid #333; margin-bottom: 12px; padding-bottom: 8px;
+            background: var(--primary-color);
+            color: white;
+            padding: 16px 16px;
+            text-align: center;
+            position: relative;
+            z-index: 2;
         }
-        .ticket-header h3 { margin: 0 0 2px; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
-        .ticket-header h2 { margin: 0; font-size: 18px; font-weight: bold; }
-        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
-        .info-item { display: flex; gap: 4px; font-size: 14px; }
-        .info-item label { font-weight: bold; white-space: nowrap; }
-        .empty-state { text-align: center; padding: 60px; background: white; margin: 20px auto; max-width: 500px; border-radius: 8px; }
+        
+        .ticket-header h3 { 
+            margin: 0 0 4px; 
+            font-size: 11px; 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+            opacity: 0.9;
+        }
+        .ticket-header h2 { 
+            margin: 0; 
+            font-size: 18px; 
+            font-weight: 700; 
+            letter-spacing: 0.5px;
+        }
+
+        .ticket-body {
+            padding: 20px 16px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            border-bottom: 1px dashed #e2e8f0;
+            padding-bottom: 6px;
+        }
+        
+        .info-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .info-value {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0f172a;
+            text-align: right;
+        }
+        
+        .highlight-value {
+            color: var(--primary-color);
+            font-size: 16px;
+        }
+
+        .ticket-footer {
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            padding: 10px 16px;
+            text-align: center;
+            font-size: 11px;
+            color: #64748b;
+            position: relative;
+            z-index: 2;
+        }
+
+        .empty-state { text-align: center; padding: 60px; background: white; margin: 20px auto; max-width: 500px; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+
         @media print {
             body { background: none; }
             .no-print { display: none !important; }
-            .page-wrap { margin: 0; max-width: none; }
-            .ticket { border-color: #000; }
+            .page-wrap { 
+                margin: 0; 
+                padding: 0;
+                gap: 5mm;
+            }
+            .ticket { 
+                box-shadow: none; 
+                border-width: 1px; 
+                border-color: #000;
+            }
+            .ticket-header {
+                background: white !important;
+                color: black !important;
+                border-bottom: 2px solid #000;
+            }
+            .ticket-header h3 { color: #333; }
+            .highlight-value { color: black; }
+            .ticket::after { display: none; } /* hide watermark for cleaner print */
+            @page {
+                size: A4;
+                margin: 10mm;
+            }
         }
     </style>
 </head>
 <body>
 
 <div class="no-print">
-    <button onclick="window.print()">🖨️ In tất cả giấy báo</button>
-    <button onclick="history.back()" style="background:#f0f0f0; color:#333;">← Quay lại</button>
-    <span style="color:white; margin-left: 16px; font-size: 13px;"
-          th:text="${#lists.size(dsThiSinh)} + ' thí sinh'"></span>
+    <div class="flex items-center gap-4">
+        <button onclick="history.back()" class="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition-colors">
+            <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+            Quay lại
+        </button>
+        <div>
+            <h1 class="font-bold text-lg text-slate-800 tracking-tight" th:text="${caThi.kyThiMonThi.monThi.tenMon} + ' - Ca ' + ${caThi.gioBatDau} + ' đến ' + ${caThi.gioKetThuc}">Môn thi - Ca thi</h1>
+            <p class="text-sm text-slate-500 font-medium" th:text="${#temporals.format(caThi.kyThiMonThi.ngayThi, 'dd/MM/yyyy')}">01/01/2026</p>
+        </div>
+    </div>
+    
+    <div class="flex items-center gap-4">
+        <div class="flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-700 rounded-lg font-semibold">
+            <span class="material-symbols-outlined text-[20px]">groups</span>
+            <span th:text="${#lists.size(dsThiSinh)} + ' thí sinh'">0 thí sinh</span>
+        </div>
+        <button onclick="window.print()" class="flex items-center gap-2 px-6 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-semibold shadow-md transition-all active:scale-95">
+            <span class="material-symbols-outlined text-[20px]">print</span>
+            In giấy báo
+        </button>
+    </div>
 </div>
 
 <div class="page-wrap">
+    
+    <!-- Ticket Template -->
+    <div th:each="ts : ${dsThiSinh}" class="ticket">
+        <div class="ticket-header">
+            <h3>Trường Đại học Công nghệ — Khảo thí</h3>
+            <h2>GIẤY BÁO DỰ THI</h2>
+        </div>
+        <div class="ticket-body">
+            
+            <div class="info-row">
+                <span class="info-label">Môn thi</span>
+                <span class="info-value highlight-value" th:text="${caThi.kyThiMonThi.monThi.tenMon}">Cơ sở dữ liệu</span>
+            </div>
+            
+            <div class="info-row">
+                <span class="info-label">Họ và tên</span>
+                <span class="info-value" th:text="${ts.hoTen}">Nguyễn Văn A</span>
+            </div>
+            
+            <div class="info-row">
+                <span class="info-label">Mã SV</span>
+                <span class="info-value font-mono" th:text="${ts.maSv}">SV001</span>
+            </div>
+            
+            <div class="info-row">
+                <span class="info-label">Lớp</span>
+                <span class="info-value" th:text="${ts.lop != null ? ts.lop : '—'}">CNTT01</span>
+            </div>
+            
+            <div class="info-row">
+                <span class="info-label">Thời gian thi</span>
+                <div class="text-right">
+                    <div class="info-value" th:text="${#temporals.format(caThi.kyThiMonThi.ngayThi, 'dd/MM/yyyy')}">01/12/2026</div>
+                    <div class="text-xs font-semibold text-slate-500 mt-0.5" th:text="${caThi.gioBatDau + ' – ' + caThi.gioKetThuc}">07:30 – 09:00</div>
+                </div>
+            </div>
+            
+            <div class="info-row">
+                <span class="info-label">Phòng thi</span>
+                <span class="info-value highlight-value" th:text="${ts.phongThi != null ? ts.phongThi.tenPhong : 'Chưa xếp'}">A201</span>
+            </div>
+            
+            <div class="info-row">
+                <span class="info-label">Số báo danh</span>
+                <span class="info-value font-mono highlight-value" th:text="${ts.sbd != null and ts.sbd != '' ? ts.sbd : '—'}">001</span>
+            </div>
 
-    <div th:each="ts : ${dsThiSinh}" class="ticket-page">
-        <div class="ticket">
-            <div class="ticket-header">
-                <h3>Trường Đại học Công nghệ — Phòng Đào tạo</h3>
-                <h2>GIẤY BÁO DỰ THI</h2>
-            </div>
-            <div class="info-grid">
-                <div class="info-item">
-                    <label>Họ và tên:</label>
-                    <span th:text="${ts.hoTen}">Nguyễn Văn A</span>
-                </div>
-                <div class="info-item">
-                    <label>Mã SV:</label>
-                    <span th:text="${ts.maSv}">SV001</span>
-                </div>
-                <div class="info-item">
-                    <label>Môn thi:</label>
-                    <span th:text="${caThi.kyThiMonThi.monThi.tenMon}">Toán</span>
-                </div>
-                <div class="info-item">
-                    <label>Ngày thi:</label>
-                    <span th:text="${#temporals.format(caThi.kyThiMonThi.ngayThi, 'dd/MM/yyyy')}">01/12/2026</span>
-                </div>
-                <div class="info-item">
-                    <label>Giờ thi:</label>
-                    <span th:text="${caThi.gioBatDau + ' – ' + caThi.gioKetThuc}">07:30 – 09:00</span>
-                </div>
-                <div class="info-item">
-                    <label>Phòng thi:</label>
-                    <span th:text="${ts.phongThi != null ? ts.phongThi.tenPhong : 'Chưa xếp phòng'}">A201</span>
-                </div>
-                <div class="info-item">
-                    <label>Số báo danh:</label>
-                    <span th:text="${ts.sbd != null and ts.sbd != '' ? ts.sbd : '—'}">001</span>
-                </div>
-                <div class="info-item">
-                    <label>Lớp:</label>
-                    <span th:text="${ts.lop != null ? ts.lop : '—'}">CNTT01</span>
-                </div>
-            </div>
+        </div>
+        <div class="ticket-footer">
+            Vui lòng mang theo Thẻ sinh viên hoặc CCCD khi vào phòng thi.
         </div>
     </div>
 
-    <div th:if="${#lists.isEmpty(dsThiSinh)}" class="empty-state">
-        <p style="font-size: 18px; font-weight: bold; margin-bottom: 8px;">Chưa có thí sinh nào</p>
-        <p style="color: #666; font-size: 14px;">Ca thi này chưa có thí sinh được xếp vào. Hãy import danh sách thí sinh trước.</p>
-    </div>
-
 </div>
+
+<div th:if="${#lists.isEmpty(dsThiSinh)}" class="empty-state">
+    <div class="flex justify-center mb-4 text-slate-300">
+        <span class="material-symbols-outlined text-[64px]">person_off</span>
+    </div>
+    <p class="text-xl font-bold text-slate-800 mb-2">Chưa có thí sinh nào</p>
+    <p class="text-sm text-slate-500">Ca thi này chưa có thí sinh được xếp vào. Hãy quay lại và import danh sách thí sinh trước.</p>
+</div>
+
 </body>
 </html>

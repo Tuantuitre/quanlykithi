@@ -72,6 +72,7 @@ public class GiangVienService {
             if (dto.getMatKhau() == null || dto.getMatKhau().isEmpty()) {
                 throw new BusinessException("Mật khẩu không được để trống khi tạo mới");
             }
+            kiemTraDoManhMatKhau(dto.getMatKhau());
             
             NguoiDung nguoiDung = new NguoiDung();
             nguoiDung.setMaNd(dto.getMaGv());
@@ -100,6 +101,7 @@ public class GiangVienService {
                 nguoiDung.setMaNd(dto.getMaGv());
                 
                 if (dto.getMatKhau() != null && !dto.getMatKhau().isEmpty()) {
+                    kiemTraDoManhMatKhau(dto.getMatKhau());
                     nguoiDung.setMatKhau(passwordEncoder.encode(dto.getMatKhau()));
                 }
                 
@@ -116,5 +118,11 @@ public class GiangVienService {
             nguoiDungRepository.delete(gv.getNguoiDung());
         }
         giangVienRepository.deleteById(id);
+    }
+
+    private void kiemTraDoManhMatKhau(String matKhau) {
+        if (!matKhau.matches("^(?=.*[A-Z])(?=.*\\d).{8,}$")) {
+            throw new BusinessException("Mật khẩu phải có ít nhất 8 ký tự, gồm ít nhất 1 chữ hoa và 1 chữ số!");
+        }
     }
 }

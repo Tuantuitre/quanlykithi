@@ -32,11 +32,30 @@ thí sinh; chia phòng thi tự động từ file Excel và phân công giảng 
     │   ├── 3.7-xep-lich-ca-thi.md
     │   ├── 3.8-phan-cong-coi-thi-thu-cong.md
     │   ├── 3.9-tra-cuu-in-an.md
-    │   └── 3.10-thong-ke-bao-cao.md
+    │   ├── 3.10-thong-ke-bao-cao.md
+    │   ├── 3.11-quan-ly-khoa.md
+    │   └── 3.12-tong-quan-5-nam.md              # Tổng quan 5 năm cho QUẢN LÝ (mới)
     └── 04-chuc-nang-mo-rong-import-excel.md    # Chức năng nổi bật: import Excel →
                                                  # tự sắp xếp tên → chia phòng thi →
                                                  # chọn giảng viên coi thi
 ```
+
+## Tổng quan hệ thống 5 năm & dữ liệu mẫu
+
+Chức năng mới cho vai trò QUẢN LÝ: `/quan-ly/tong-quan-5-nam` (đặc tả `docs/chuc-nang/3.12-tong-quan-5-nam.md`).
+
+Nạp CSDL (chọn 1 trong 2 cách):
+```bash
+# Cách 1 — CSDL mới hoàn toàn: import bản đầy đủ (tự tạo & thay thế database quanlykythi)
+mysql -u root -p --default-character-set=utf8mb4 < sql/quanlykythi_full_5nam.sql
+
+# Cách 2 — CSDL đã ở schema 3NF (đã chạy 03 + 05): chỉ thêm phần mới
+mysql -u root -p --default-character-set=utf8mb4 quanlykythi < sql/06_backfill_nam_hoc.sql
+mysql -u root -p --default-character-set=utf8mb4 quanlykythi < sql/06_du_lieu_mau_5_nam.sql
+```
+Bỏ dữ liệu mẫu (giữ dữ liệu thật): `sql/06_xoa_du_lieu_mau_5_nam.sql`. Sinh lại dữ liệu mẫu:
+`python3 tools/gen_seed_5_nam.py > sql/06_du_lieu_mau_5_nam.sql` (chạy ở thư mục gốc dự án).
+Dữ liệu mẫu chỉ mô phỏng lịch sử để demo — đừng để lẫn vào dữ liệu thật.
 
 ## Bắt đầu phát triển với Antigravity (hoặc agent tương tự)
 

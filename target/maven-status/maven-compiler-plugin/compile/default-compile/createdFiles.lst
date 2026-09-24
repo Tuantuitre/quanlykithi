@@ -1,4 +1,5 @@
 com\truong\quanlykythi\repository\ThiSinhRepository.class
+com\truong\quanlykythi\service\TongQuan5NamService.class
 com\truong\quanlykythi\config\CustomLogoutSuccessHandler.class
 com\truong\quanlykythi\controller\KyThiController.class
 com\truong\quanlykythi\scheduler\CaThiTrangThaiScheduler.class
@@ -71,6 +72,8 @@ com\truong\quanlykythi\repository\ThongBaoRepository.class
 com\truong\quanlykythi\entity\KyThi$LoaiKyThi.class
 com\truong\quanlykythi\entity\ThongBao$LoaiThongBao.class
 com\truong\quanlykythi\dto\GiamThiThongKeDTO.class
+com\truong\quanlykythi\dto\TopItemDTO.class
+com\truong\quanlykythi\dto\KhoaNamDTO.class
 com\truong\quanlykythi\controller\MonThiSelectController.class
 com\truong\quanlykythi\entity\MonThi$MonThiBuilder.class
 com\truong\quanlykythi\service\ExportDataService$1.class
@@ -85,6 +88,7 @@ com\truong\quanlykythi\dto\KyThiSoSanhDTO.class
 com\truong\quanlykythi\entity\ThongBao$ThongBaoBuilder.class
 com\truong\quanlykythi\controller\TaiKhoanController.class
 com\truong\quanlykythi\dto\KyThiMonThiFormDTO.class
+com\truong\quanlykythi\util\NamHocUtil.class
 com\truong\quanlykythi\entity\CaThiPhongThi$CaThiPhongThiBuilder.class
 com\truong\quanlykythi\entity\CaThi.class
 com\truong\quanlykythi\entity\ThiSinh.class
@@ -101,9 +105,12 @@ com\truong\quanlykythi\controller\ThongKeController.class
 com\truong\quanlykythi\entity\NguoiDung$NguoiDungBuilder.class
 com\truong\quanlykythi\QuanLyKyThiApplication.class
 com\truong\quanlykythi\controller\BaoCaoController$PhongThiDTO.class
+com\truong\quanlykythi\dto\TongQuan5NamDTO.class
 com\truong\quanlykythi\dto\KhoaHocDTO.class
 com\truong\quanlykythi\util\VietnameseNameSortUtil$1.class
+com\truong\quanlykythi\service\TongQuan5NamExcelService.class
 com\truong\quanlykythi\dto\GiangVienDTO.class
+com\truong\quanlykythi\dto\NamHocThongKeDTO.class
 com\truong\quanlykythi\dto\ThongKeKyThiDTO.class
 com\truong\quanlykythi\controller\HomeController.class
 com\truong\quanlykythi\entity\NguoiDung$ChucVuQuanLy.class
@@ -111,6 +118,7 @@ com\truong\quanlykythi\service\TaiKhoanService.class
 com\truong\quanlykythi\aop\NhatKyAspect.class
 com\truong\quanlykythi\entity\NhatKyHeThong$NhatKyHeThongBuilder.class
 com\truong\quanlykythi\service\PhanCongCoiThiService.class
+com\truong\quanlykythi\service\MoTaTongQuanBuilder.class
 com\truong\quanlykythi\config\CustomAuthenticationFailureHandler.class
 com\truong\quanlykythi\dto\PhongThiDTO.class
 com\truong\quanlykythi\service\PhongThiAssignmentService.class
@@ -121,6 +129,7 @@ com\truong\quanlykythi\service\ExportDataService.class
 com\truong\quanlykythi\util\VietnameseNameSortUtil.class
 com\truong\quanlykythi\controller\GlobalControllerAdvice.class
 com\truong\quanlykythi\dto\QuanLyTaiKhoanDTO.class
+com\truong\quanlykythi\controller\TongQuan5NamController.class
 com\truong\quanlykythi\service\ImportExamOrchestratorService.class
 com\truong\quanlykythi\entity\Lop$LopBuilder.class
 com\truong\quanlykythi\config\CustomAuthenticationSuccessHandler.class

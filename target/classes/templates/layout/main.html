@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
@@ -17,7 +17,10 @@
     
     <style>
         @layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}
-        ::-webkit-scrollbar{display:none;}
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #c5c5d3; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #757682; }
     </style>
     
     <script src="https://cdn.tailwindcss.com"></script>
@@ -136,6 +139,11 @@
                 <a th:href="@{/quan-ly/bao-cao}" th:classappend="${currentUri.startsWith('/quan-ly/bao-cao')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors">
                     <span class="material-symbols-outlined text-[20px]">print</span>
                     <span class="font-label-md text-label-md">Tra cứu &amp; In ấn</span>
+                </a>
+
+                <a th:href="@{/quan-ly/tong-quan-5-nam}" th:classappend="${currentUri.startsWith('/quan-ly/tong-quan-5-nam')} ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg transition-colors">
+                    <span class="material-symbols-outlined text-[20px]">insights</span>
+                    <span class="font-label-md text-label-md">Tổng quan 5 năm</span>
                 </a>
 
                 <div class="px-space-xs pt-space-sm pb-space-2xs">

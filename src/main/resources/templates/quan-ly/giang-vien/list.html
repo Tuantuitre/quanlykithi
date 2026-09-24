@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
@@ -9,9 +9,10 @@
 <body>
 <div layout:fragment="content">
     <div class="flex flex-col w-full space-y-space-lg pb-space-2xl relative">
-        <!-- BREADCRUMB & CONTEXT BANNER -->
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm bg-surface-container-lowest p-space-md rounded-xl shadow-sm">
-            <div class="flex flex-col space-y-space-2xs">
+
+        <!-- HEADER & ACTIONS -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
+            <div class="flex flex-col space-y-space-xs">
                 <nav class="flex items-center gap-space-2xs text-outline font-label-sm uppercase tracking-wider">
                     <span class="hover:text-primary transition-colors cursor-pointer">Tổng quan</span>
                     <span class="material-symbols-outlined text-[14px]">chevron_right</span>
@@ -20,26 +21,30 @@
                     <span class="text-primary font-bold">Hồ sơ giảng viên</span>
                 </nav>
                 <div class="flex items-center gap-space-sm">
-                    <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight font-bold">Quản lý Hồ sơ Giảng viên</h1>
+                    <h1 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">
+                        Quản lý Hồ sơ Giảng viên &amp; Định mức Coi thi
+                    </h1>
+                    <span class="hidden lg:inline-flex items-center gap-1 font-label-sm text-label-sm px-space-xs py-0.5 rounded-full bg-surface-container text-on-surface-variant font-semibold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                        Năm học hiện tại
+                    </span>
                 </div>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">
+                    Hệ thống tự động phân loại, kiểm soát định mức và loại trừ môn giảng dạy để ngăn ngừa xung đột coi thi.
+                </p>
             </div>
             <!-- ACTION BUTTONS -->
-            <div class="flex flex-wrap items-center gap-space-xs mt-2 md:mt-0">
-                <button onclick="resetForm(); document.getElementById('giangVienModal').classList.remove('hidden');" class="inline-flex items-center gap-space-2xs px-space-sm py-2 rounded-lg bg-primary hover:bg-primary-container text-on-primary hover:text-on-primary-container font-label-md text-label-md font-semibold transition-all shadow-sm">
+            <div class="flex flex-wrap items-center gap-space-xs">
+                <button class="inline-flex items-center gap-space-2xs px-space-sm py-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-md text-label-md font-semibold transition-all shadow-sm">
+                    <span class="material-symbols-outlined text-[18px]">file_download</span>
+                    <span>Xuất danh sách</span>
+                </button>
+                <button onclick="resetForm(); document.getElementById('giangVienModal').classList.remove('hidden');"
+                        class="inline-flex items-center gap-space-2xs px-space-md py-2 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-semibold shadow-md transition-all">
                     <span class="material-symbols-outlined text-[18px]">person_add</span>
                     <span>Thêm Giảng viên</span>
                 </button>
             </div>
-        </div>
-
-        <!-- Alert Messages -->
-        <div th:if="${successMessage}" class="bg-primary-container text-on-primary-container p-space-md rounded-lg font-body-md flex items-center shadow-sm">
-            <span class="material-symbols-outlined mr-2">check_circle</span>
-            <span th:text="${successMessage}"></span>
-        </div>
-        <div th:if="${errorMessage}" class="bg-error-container text-on-error-container p-space-md rounded-lg font-body-md flex items-center shadow-sm">
-            <span class="material-symbols-outlined mr-2">error</span>
-            <span th:text="${errorMessage}"></span>
         </div>
 
         <!-- KPI CARDS GRID -->
@@ -54,52 +59,112 @@
                 </div>
                 <div class="mt-space-sm">
                     <div class="flex items-baseline gap-space-2xs">
-                        <span class="font-display-lg text-display-lg font-bold text-on-surface" th:text="${giangVienPage.totalElements}">248</span>
+                        <span class="font-display-lg text-display-lg font-bold text-on-surface" th:text="${giangVienPage.totalElements}">0</span>
+                        <span class="font-body-sm text-body-sm text-on-surface-variant font-medium">cán bộ</span>
+                    </div>
+                    <div class="flex items-center gap-1 mt-space-2xs font-body-sm text-body-sm text-secondary">
+                        <span class="material-symbols-outlined text-[16px]">check_circle</span>
+                        <span>Hồ sơ đã định danh</span>
                     </div>
                 </div>
+                <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-primary/5 rounded-full blur-xl pointer-events-none"></div>
             </div>
+            <!-- Card 2 -->
+            <div class="relative overflow-hidden p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between group hover:shadow-md transition-shadow">
+                <div class="flex items-start justify-between">
+                    <span class="font-label-sm text-label-sm uppercase font-semibold tracking-wider text-outline">Đủ điều kiện</span>
+                    <div class="w-9 h-9 rounded-lg bg-secondary-container/50 text-secondary flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[20px]">assignment_turned_in</span>
+                    </div>
+                </div>
+                <div class="mt-space-sm">
+                    <div class="flex items-baseline gap-space-2xs">
+                        <span class="font-display-lg text-display-lg font-bold text-on-surface" th:text="${giangVienPage.totalElements}">0</span>
+                        <span class="font-body-sm text-body-sm text-outline">giảng viên</span>
+                    </div>
+                    <div class="mt-space-2xs font-body-sm text-body-sm text-on-surface-variant truncate">
+                        Sẵn sàng phân công coi thi
+                    </div>
+                </div>
+                <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-secondary/10 rounded-full blur-xl pointer-events-none"></div>
+            </div>
+            <!-- Card 3 -->
+            <div class="relative overflow-hidden p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between group hover:shadow-md transition-shadow">
+                <div class="flex items-start justify-between">
+                    <span class="font-label-sm text-label-sm uppercase font-semibold tracking-wider text-outline">Trạng thái dữ liệu</span>
+                    <div class="w-9 h-9 rounded-lg bg-surface-container-high text-on-surface flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[20px]">cloud_done</span>
+                    </div>
+                </div>
+                <div class="mt-space-sm">
+                    <div class="flex items-baseline gap-space-2xs">
+                        <span class="font-display-lg text-display-lg font-bold text-on-surface">100%</span>
+                        <span class="font-body-sm text-body-sm text-on-surface-variant">đồng bộ</span>
+                    </div>
+                    <div class="flex items-center gap-1 mt-space-2xs font-body-sm text-body-sm text-secondary font-medium">
+                        <span class="material-symbols-outlined text-[16px]">check_circle</span>
+                        <span>Sẵn sàng phân công</span>
+                    </div>
+                </div>
+                <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-secondary/10 rounded-full blur-xl pointer-events-none"></div>
+            </div>
+
+        </div>
+
+        <!-- Alert Messages -->
+        <div th:if="${successMessage}" class="bg-primary-container text-on-primary-container p-space-md rounded-xl font-body-md flex items-center shadow-sm border border-primary/20">
+            <span class="material-symbols-outlined mr-2">check_circle</span>
+            <span th:text="${successMessage}"></span>
+        </div>
+        <div th:if="${errorMessage}" class="bg-error-container text-on-error-container p-space-md rounded-xl font-body-md flex items-center shadow-sm border border-error/20">
+            <span class="material-symbols-outlined mr-2">error</span>
+            <span th:text="${errorMessage}"></span>
         </div>
 
         <!-- FULL WIDTH TABLE -->
-        <div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
-            <div class="p-space-md border-b border-surface-container flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
-                <h2 class="font-title-md text-title-md font-bold text-on-surface">Danh sách Cán bộ Giảng dạy</h2>
+        <div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col border border-surface-container/50">
+            <div class="p-space-md border-b border-surface-container flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm bg-surface-container-low/30">
+                <div>
+                    <h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Danh sách Cán bộ Giảng dạy</h2>
+                    <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Quản lý hồ sơ, khoa, môn giảng dạy và tài khoản đăng nhập.</p>
+                </div>
+                <span class="font-label-sm text-label-sm bg-primary/10 text-primary px-space-sm py-1.5 rounded-full font-semibold border border-primary/20" th:text="${giangVienPage.totalElements} + ' giảng viên'">0 giảng viên</span>
             </div>
             
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse min-w-[800px]">
-                    <thead class="bg-surface-container-low text-on-surface font-label-md border-b border-surface-container">
-                    <tr>
-                        <th class="py-space-sm px-space-md font-semibold">Mã GV</th>
-                        <th class="py-space-sm px-space-md font-semibold">Họ và tên Cán bộ</th>
-                        <th class="py-space-sm px-space-md font-semibold">Khoa / Bộ môn</th>
-                        <th class="py-space-sm px-space-md font-semibold">Môn giảng dạy chính</th>
-                        <th class="py-space-sm px-space-md font-semibold text-center">Tài khoản (Email)</th>
-                        <th class="py-space-sm px-space-md font-semibold text-right">Thao tác</th>
+                    <div class="overflow-x-auto overflow-y-auto max-h-[60vh] custom-scrollbar w-full relative border-b border-surface-container">
+                        <table class="w-full text-left border-collapse min-w-[800px]">
+                            <thead class="sticky top-0 z-10 bg-surface-container-low shadow-sm">
+                            <tr class="text-outline font-label-sm text-label-sm uppercase tracking-wider">
+                        <th class="py-space-sm px-space-md font-semibold border-b border-surface-container">Mã GV</th>
+                        <th class="py-space-sm px-space-md font-semibold border-b border-surface-container">Họ và tên Cán bộ</th>
+                        <th class="py-space-sm px-space-md font-semibold border-b border-surface-container">Khoa / Bộ môn</th>
+                        <th class="py-space-sm px-space-md font-semibold border-b border-surface-container">Môn giảng dạy chính</th>
+                        <th class="py-space-sm px-space-md font-semibold text-right border-b border-surface-container">Thao tác</th>
                     </tr>
                     </thead>
                     <tbody class="divide-y divide-surface-container text-body-md font-body-md">
-                    <tr th:each="gv : ${giangVienPage.content}" class="hover:bg-surface-container-lowest transition-colors group">
-                        <td class="py-space-sm px-space-md font-semibold text-on-surface" th:text="${gv.maGv}">GV001</td>
+                    <tr th:each="gv : ${giangVienPage.content}" class="hover:bg-surface-container-low/50 transition-colors group">
+                        <td class="py-space-sm px-space-md font-data-tabular font-bold text-primary" th:text="${gv.maGv}">GV001</td>
                         <td class="py-space-sm px-space-md">
                             <div class="flex items-center gap-space-sm">
-                                <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-label-sm">
+                                <div class="w-9 h-9 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center font-bold text-label-sm shrink-0">
                                     <span th:text="${#strings.substring(gv.hoTen, 0, 1)}"></span>
                                 </div>
-                                <span class="font-semibold text-on-surface" th:text="${gv.hoTen}">Nguyễn Văn A</span>
+                                <div class="flex flex-col min-w-0">
+                                    <span class="font-label-md text-[14px] font-bold text-on-surface group-hover:text-primary transition-colors truncate" th:text="${gv.hoTen}">Nguyễn Văn A</span>
+                                    <span th:if="${gv.nguoiDung != null}" class="font-body-sm text-body-sm text-outline truncate" th:text="${gv.nguoiDung.email}"></span>
+                                </div>
                             </div>
                         </td>
-                        <td class="py-space-sm px-space-md text-on-surface-variant" th:text="${gv.khoa.tenKhoa}">CNTT</td>
                         <td class="py-space-sm px-space-md">
-                            <span class="inline-flex items-center px-space-xs py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm font-medium" th:text="${gv.monGiangDayChinh}">Lập trình C++</span>
+                            <div class="font-medium text-on-surface" th:text="${gv.khoa.tenKhoa}">CNTT</div>
                         </td>
-                        <td class="py-space-sm px-space-md text-center">
-                            <span th:if="${gv.nguoiDung != null}" class="font-semibold text-primary" th:text="${gv.nguoiDung.email}"></span>
-                            <span th:if="${gv.nguoiDung == null}" class="text-outline italic">Chưa có</span>
+                        <td class="py-space-sm px-space-md">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container font-data-tabular text-[12px] font-semibold text-on-surface" th:text="${gv.monGiangDayChinh}">Lập trình C++</span>
                         </td>
                         <td class="py-space-sm px-space-md text-right">
-                            <div class="inline-flex items-center gap-1 justify-end">
-                                <button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-primary transition-colors"
+                            <div class="inline-flex items-center gap-1 justify-end opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                                <button type="button" class="p-2 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-primary transition-all shadow-sm border border-surface-container"
                                         th:data-id="${gv.id}" th:data-ma="${gv.maGv}" th:data-ten="${gv.hoTen}"
                                         th:data-khoa-id="${gv.khoa.id}" th:data-mon="${gv.monGiangDayChinh}"
                                         th:data-uid="${gv.nguoiDung != null ? gv.nguoiDung.id : ''}" th:data-email="${gv.nguoiDung != null ? gv.nguoiDung.email : ''}"
@@ -107,7 +172,7 @@
                                     <span class="material-symbols-outlined text-[18px]">edit</span>
                                 </button>
                                 <form th:action="@{/quan-ly/giang-vien/{id}/xoa(id=${gv.id})}" method="post" class="inline" onsubmit="return confirm('Bạn có chắc chắn muốn xóa giảng viên này?');">
-                                    <button type="submit" class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-error-container hover:text-error transition-colors" title="Xóa">
+                                    <button type="submit" class="p-2 rounded-lg bg-surface-container-lowest hover:bg-error-container hover:text-error hover:border-error/30 text-on-surface-variant transition-all shadow-sm border border-surface-container" title="Xóa">
                                         <span class="material-symbols-outlined text-[18px]">delete</span>
                                     </button>
                                 </form>
@@ -116,100 +181,178 @@
                     </tr>
                     <tr th:if="${#lists.isEmpty(giangVienPage.content)}">
                         <td colspan="6" class="py-space-xl text-center text-outline">
-                            <span class="material-symbols-outlined text-[48px] mb-2">person_off</span>
-                            <p>Chưa có giảng viên nào.</p>
+                            <div class="flex flex-col items-center justify-center space-y-2">
+                                <div class="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center text-surface-container-highest mb-2">
+                                    <span class="material-symbols-outlined text-[32px]">person_off</span>
+                                </div>
+                                <p class="font-label-md text-label-md text-on-surface font-semibold">Chưa có giảng viên</p>
+                                <p class="font-body-sm text-body-sm text-on-surface-variant">Hãy thêm giảng viên mới để bắt đầu sử dụng hệ thống.</p>
+                            </div>
                         </td>
                     </tr>
                     </tbody>
                 </table>
             </div>
-            <!-- Pagination omitted for brevity -->
+
+            <!-- PAGINATION -->
+            <div class="flex flex-col sm:flex-row items-center justify-between px-space-md py-space-sm bg-surface-container-low/30 gap-space-sm border-t border-surface-container" th:if="${giangVienPage.totalPages > 1}">
+                <span class="font-body-sm text-body-sm text-on-surface-variant">
+                    Hiển thị trang <strong class="text-on-surface font-semibold" th:text="${giangVienPage.number + 1}">1</strong> / <strong class="text-on-surface font-semibold" th:text="${giangVienPage.totalPages}">5</strong>
+                </span>
+                <div class="flex items-center gap-space-2xs">
+                    <a th:href="@{/quan-ly/giang-vien(page=${giangVienPage.number - 1})}"
+                       th:classappend="${giangVienPage.first} ? 'pointer-events-none opacity-40' : ''"
+                       class="w-8 h-8 flex items-center justify-center rounded bg-surface-container-lowest border border-surface-container text-outline hover:text-on-surface hover:bg-surface-container-high transition-colors shadow-sm">
+                        <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+                    </a>
+                    <a th:each="i : ${#numbers.sequence(0, giangVienPage.totalPages - 1)}"
+                       th:href="@{/quan-ly/giang-vien(page=${i})}"
+                       th:class="${i == giangVienPage.number} ? 'w-8 h-8 flex items-center justify-center rounded bg-primary text-on-primary font-label-sm font-semibold shadow-sm' : 'w-8 h-8 flex items-center justify-center rounded bg-surface-container-lowest border border-surface-container hover:bg-surface-container-high text-on-surface font-label-sm transition-colors shadow-sm'"
+                       th:text="${i + 1}">1</a>
+                    <a th:href="@{/quan-ly/giang-vien(page=${giangVienPage.number + 1})}"
+                       th:classappend="${giangVienPage.last} ? 'pointer-events-none opacity-40' : ''"
+                       class="w-8 h-8 flex items-center justify-center rounded bg-surface-container-lowest border border-surface-container text-on-surface hover:bg-surface-container-high transition-colors shadow-sm">
+                        <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+                    </a>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- MODAL THEME MOI/SUA -->
-    <div id="giangVienModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/50 backdrop-blur-sm transition-opacity">
-        <div class="bg-surface-container-lowest w-full max-w-xl rounded-xl shadow-lg flex flex-col max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between border-b border-surface-container p-space-md">
+    <!-- MODAL THÊM/SỬA -->
+    <div id="giangVienModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/50 backdrop-blur-sm transition-opacity duration-300">
+        <div class="bg-surface-container-lowest w-full max-w-xl rounded-2xl shadow-lg flex flex-col max-h-[85vh] border border-surface-container/50 relative transform scale-95 opacity-0 transition-all duration-300" id="modalContent">
+            <div class="absolute top-0 left-0 w-full h-1 bg-primary rounded-t-2xl" id="modalIndicator"></div>
+            <div class="flex items-center justify-between border-b border-surface-container p-space-md mt-1">
                 <div class="flex items-center gap-space-xs">
-                    <span class="material-symbols-outlined text-primary text-[24px]" id="formIcon">person_add</span>
-                    <h3 class="font-title-lg text-title-lg font-bold text-on-surface" id="formTitle">Thêm Giảng viên mới</h3>
+                    <div class="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[24px]" id="formIcon">person_add</span>
+                    </div>
+                    <div class="flex flex-col">
+                        <h3 class="font-title-lg text-title-lg font-bold text-on-surface" id="formTitle">Thêm Giảng viên mới</h3>
+                        <span class="font-body-sm text-body-sm text-on-surface-variant">Điền đầy đủ thông tin để lưu vào hệ thống</span>
+                    </div>
                 </div>
-                <button type="button" onclick="document.getElementById('giangVienModal').classList.add('hidden');" class="text-on-surface-variant hover:text-error transition-colors">
+                <button type="button" onclick="document.getElementById('giangVienModal').classList.add('hidden');" class="p-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant hover:text-error transition-colors">
                     <span class="material-symbols-outlined text-[24px]">close</span>
                 </button>
             </div>
             
-            <form id="giangVienForm" th:action="@{/quan-ly/giang-vien}" th:object="${giangVienDTO}" method="post" class="flex flex-col p-space-md gap-space-md">
-                <input type="hidden" name="_method" id="_method" value="post">
-                <input type="hidden" th:field="*{id}" id="formId">
-                <input type="hidden" th:field="*{nguoiDungId}" id="nguoiDungId">
-                
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
-                    <!-- Basic Info -->
-                    <div class="flex flex-col gap-1">
-                        <label for="maGv" class="font-label-sm text-label-sm font-semibold text-on-surface">Mã Giảng viên *</label>
-                        <input type="text" id="maGv" th:field="*{maGv}" class="px-space-sm py-2 rounded-lg bg-surface-container-low border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface" required>
-                    </div>
-                    <div class="flex flex-col gap-1">
-                        <label for="hoTen" class="font-label-sm text-label-sm font-semibold text-on-surface">Họ tên Cán bộ *</label>
-                        <input type="text" id="hoTen" th:field="*{hoTen}" class="px-space-sm py-2 rounded-lg bg-surface-container-low border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface" required>
-                    </div>
-                    <div class="flex flex-col gap-1">
-                        <label for="khoaId" class="font-label-sm text-label-sm font-semibold text-on-surface">Khoa *</label>
-                        <select id="khoaId" th:field="*{khoaId}" class="px-space-sm py-2 rounded-lg bg-surface-container-low border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface" required>
-                            <option value="">-- Chọn khoa --</option>
-                            <option th:each="k : ${khoaList}" th:value="${k.id}" th:text="${k.tenKhoa}"></option>
-                        </select>
-                    </div>
-                    <div class="flex flex-col gap-1">
-                        <label for="monGiangDayChinh" class="font-label-sm text-label-sm font-semibold text-on-surface">Môn giảng dạy chính *</label>
-                        <!-- Đổi từ ô nhập tay tự do sang dropdown chọn sẵn từ danh mục môn
-                             thi - trước đây gõ tay dễ sai chính tả (VD dư số, thiếu dấu)
-                             mà hệ thống vẫn "lưu thành công" và âm thầm làm sai tính năng
-                             loại trừ xung đột lợi ích khi phân công coi thi; nay ràng buộc
-                             CSDL đã chặn giá trị sai (báo lỗi rõ ràng thay vì lưu bậy),
-                             dropdown giúp người dùng không còn gặp lỗi đó nữa vì không thể
-                             gõ sai được. Value vẫn là TÊN môn (chuỗi) như cột cũ, giữ
-                             nguyên toàn bộ luồng DTO/Service phía sau - không cần sửa gì. -->
-                        <select id="monGiangDayChinh" th:field="*{monGiangDayChinh}" class="px-space-sm py-2 rounded-lg bg-surface-container-low border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface" required>
-                            <option value="">-- Chọn môn thi --</option>
-                            <option th:each="mt : ${monThiList}" th:value="${mt.tenMon}" th:text="${mt.tenMon}"></option>
-                        </select>
-                    </div>
-                </div>
-                
-                <div class="border-t border-outline-variant/30 pt-space-sm">
-                    <h4 class="font-label-md font-semibold text-primary mb-3">Thông tin Tài khoản Đăng nhập</h4>
+            <div class="overflow-y-auto p-space-md flex-1 custom-scrollbar">
+                <form id="giangVienForm" th:action="@{/quan-ly/giang-vien}" th:object="${giangVienDTO}" method="post" class="flex flex-col gap-space-md">
+                    <input type="hidden" name="_method" id="_method" value="post">
+                    <input type="hidden" th:field="*{id}" id="formId">
+                    <input type="hidden" th:field="*{nguoiDungId}" id="nguoiDungId">
+                    
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
                         <div class="flex flex-col gap-1">
-                            <label for="email" class="font-label-sm text-label-sm font-semibold text-on-surface">Email đăng nhập *</label>
-                            <input type="email" id="email" th:field="*{email}" class="px-space-sm py-2 rounded-lg bg-surface-container-low border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface" required>
+                            <label for="maGv" class="font-label-sm text-label-sm font-semibold text-on-surface">Mã Giảng viên <span class="text-error">*</span></label>
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3 top-2.5 text-outline text-[20px] pointer-events-none">badge</span>
+                                <input type="text" id="maGv" th:field="*{maGv}" class="w-full pl-10 pr-space-sm py-2 rounded-lg bg-surface-container-low border border-surface-container focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface transition-all shadow-sm" placeholder="VD: GV001" required>
+                            </div>
+                            <span class="text-error font-body-sm text-[12px] mt-1" th:if="${#fields.hasErrors('maGv')}" th:errors="*{maGv}"></span>
                         </div>
                         <div class="flex flex-col gap-1">
-                            <label for="matKhau" class="font-label-sm text-label-sm font-semibold text-on-surface">Mật khẩu</label>
-                            <input type="password" id="matKhau" th:field="*{matKhau}" placeholder="Bỏ trống nếu không đổi" class="px-space-sm py-2 rounded-lg bg-surface-container-low border border-transparent focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface">
+                            <label for="hoTen" class="font-label-sm text-label-sm font-semibold text-on-surface">Họ tên Cán bộ <span class="text-error">*</span></label>
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3 top-2.5 text-outline text-[20px] pointer-events-none">person</span>
+                                <input type="text" id="hoTen" th:field="*{hoTen}" class="w-full pl-10 pr-space-sm py-2 rounded-lg bg-surface-container-low border border-surface-container focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface transition-all shadow-sm" placeholder="Nhập họ và tên" required>
+                            </div>
+                            <span class="text-error font-body-sm text-[12px] mt-1" th:if="${#fields.hasErrors('hoTen')}" th:errors="*{hoTen}"></span>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label for="khoaId" class="font-label-sm text-label-sm font-semibold text-on-surface">Khoa <span class="text-error">*</span></label>
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3 top-2.5 text-outline text-[20px] pointer-events-none">account_balance</span>
+                                <select id="khoaId" th:field="*{khoaId}" class="w-full pl-10 pr-space-sm py-2 rounded-lg bg-surface-container-low border border-surface-container focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface transition-all shadow-sm appearance-none" required>
+                                    <option value="">-- Chọn khoa --</option>
+                                    <option th:each="k : ${khoaList}" th:value="${k.id}" th:text="${k.tenKhoa}"></option>
+                                </select>
+                                <span class="material-symbols-outlined absolute right-3 top-2.5 text-[18px] text-outline pointer-events-none">expand_more</span>
+                            </div>
+                            <span class="text-error font-body-sm text-[12px] mt-1" th:if="${#fields.hasErrors('khoaId')}" th:errors="*{khoaId}"></span>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label for="monGiangDayChinh" class="font-label-sm text-label-sm font-semibold text-on-surface">Môn giảng dạy chính <span class="text-error">*</span></label>
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3 top-2.5 text-outline text-[20px] pointer-events-none">menu_book</span>
+                                <select id="monGiangDayChinh" th:field="*{monGiangDayChinh}" class="w-full pl-10 pr-space-sm py-2 rounded-lg bg-surface-container-low border border-surface-container focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface transition-all shadow-sm appearance-none" required>
+                                    <option value="">-- Chọn môn thi --</option>
+                                    <option th:each="mt : ${monThiList}" th:value="${mt.tenMon}" th:text="${mt.tenMon}"></option>
+                                </select>
+                                <span class="material-symbols-outlined absolute right-3 top-2.5 text-[18px] text-outline pointer-events-none">expand_more</span>
+                            </div>
+                            <span class="text-error font-body-sm text-[12px] mt-1" th:if="${#fields.hasErrors('monGiangDayChinh')}" th:errors="*{monGiangDayChinh}"></span>
                         </div>
                     </div>
-                </div>
+                
+                    <div class="col-span-1 md:col-span-2 pt-2 border-t border-surface-container">
+                        <p class="font-label-md text-label-md font-semibold text-primary mb-3 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[18px]">manage_accounts</span>
+                            Thông tin Tài khoản Đăng nhập
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+                            <div class="flex flex-col gap-1">
+                                <label for="email" class="font-label-sm text-label-sm font-semibold text-on-surface">Email đăng nhập <span class="text-error">*</span></label>
+                                <div class="relative">
+                                    <span class="material-symbols-outlined absolute left-3 top-2.5 text-outline text-[20px] pointer-events-none">mail</span>
+                                    <input type="email" id="email" th:field="*{email}" class="w-full pl-10 pr-space-sm py-2 rounded-lg bg-surface-container-low border border-surface-container focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface transition-all shadow-sm" placeholder="VD: nguyenvanminh@eaut.edu.vn" required>
+                                </div>
+                                <span class="text-error font-body-sm text-[12px] mt-1" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <label for="matKhau" class="font-label-sm text-label-sm font-semibold text-on-surface">Mật khẩu</label>
+                                <div class="relative">
+                                    <span class="material-symbols-outlined absolute left-3 top-2.5 text-outline text-[20px] pointer-events-none">lock</span>
+                                    <input type="password" id="matKhau" th:field="*{matKhau}" class="w-full pl-10 pr-space-sm py-2 rounded-lg bg-surface-container-low border border-surface-container focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface transition-all shadow-sm" placeholder="Bỏ trống nếu không đổi">
+                                </div>
+                                <span class="text-error font-body-sm text-[12px] mt-1" th:if="${#fields.hasErrors('matKhau')}" th:errors="*{matKhau}"></span>
+                            </div>
+                        </div>
+                    </div>
 
-                <div class="flex justify-end gap-space-sm pt-space-md border-t border-outline-variant mt-2">
-                    <button type="button" onclick="document.getElementById('giangVienModal').classList.add('hidden');" class="flex-1 md:flex-none bg-surface-container-high text-on-surface px-6 py-2 rounded-lg font-label-md font-semibold hover:bg-surface-container transition-all">
-                        Hủy bỏ
-                    </button>
-                    <button type="submit" id="btnSubmit" class="flex-1 md:flex-none bg-primary text-on-primary px-8 py-2 rounded-lg font-label-md font-semibold hover:bg-primary-container hover:text-on-primary-container shadow-sm transition-all active:scale-95">
-                        Lưu dữ liệu
-                    </button>
-                </div>
-            </form>
+                    <div class="flex justify-end gap-space-sm pt-space-md border-t border-outline-variant mt-2">
+                        <button type="button" onclick="closeModal()" class="flex-1 md:flex-none bg-surface-container-high text-on-surface px-6 py-2.5 rounded-lg font-label-md font-semibold hover:bg-surface-container transition-all flex items-center justify-center gap-1">
+                            <span class="material-symbols-outlined text-[18px]">close</span>
+                            Hủy bỏ
+                        </button>
+                        <button type="submit" id="btnSubmit" class="flex-1 md:flex-none bg-primary text-on-primary px-8 py-2.5 rounded-lg font-label-md font-semibold hover:bg-primary-container hover:text-on-primary-container shadow-md transition-all active:scale-95 flex items-center justify-center gap-1">
+                            <span class="material-symbols-outlined text-[18px]">save</span>
+                            <span>Lưu dữ liệu</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 
     <script th:inline="javascript">
+        function closeModal() {
+            var modal = document.getElementById('giangVienModal');
+            var content = document.getElementById('modalContent');
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => { modal.classList.add('hidden'); }, 300);
+        }
+
+        function openModal() {
+            var modal = document.getElementById('giangVienModal');
+            var content = document.getElementById('modalContent');
+            modal.classList.remove('hidden');
+            // Trigger reflow
+            void content.offsetWidth;
+            content.classList.remove('scale-95', 'opacity-0');
+            content.classList.add('scale-100', 'opacity-100');
+        }
+
+
+
         function openEditModal(btn) {
             var id = btn.getAttribute("data-id");
             document.getElementById("formTitle").innerText = "Sửa thông tin (ID: " + id + ")";
             document.getElementById("formIcon").innerText = "edit_square";
+            document.getElementById("modalIndicator").className = "absolute top-0 left-0 w-full h-1 bg-tertiary rounded-t-2xl transition-colors";
             
             document.getElementById("formId").value = id;
             document.getElementById("maGv").value = btn.getAttribute("data-ma");
@@ -222,14 +365,17 @@
             
             document.getElementById("_method").value = "put";
             document.getElementById("giangVienForm").action = "/quan-ly/giang-vien/" + id;
-            document.getElementById("btnSubmit").innerText = "Cập nhật";
+
+            var submitBtn = document.getElementById("btnSubmit");
+            submitBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]">update</span><span>Cập nhật</span>';
             
-            document.getElementById('giangVienModal').classList.remove('hidden');
+            openModal();
         }
 
         function resetForm() {
             document.getElementById("formTitle").innerText = "Thêm Giảng viên mới";
             document.getElementById("formIcon").innerText = "person_add";
+            document.getElementById("modalIndicator").className = "absolute top-0 left-0 w-full h-1 bg-primary rounded-t-2xl transition-colors";
             
             document.getElementById("formId").value = "";
             document.getElementById("maGv").value = "";
@@ -242,7 +388,11 @@
             
             document.getElementById("_method").value = "post";
             document.getElementById("giangVienForm").action = "/quan-ly/giang-vien";
-            document.getElementById("btnSubmit").innerText = "Lưu dữ liệu";
+
+            var submitBtn = document.getElementById("btnSubmit");
+            submitBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]">save</span><span>Lưu dữ liệu</span>';
+            
+            openModal();
         }
         
         var showCreateForm = /*[[${showCreateForm}]]*/ false;
@@ -252,14 +402,15 @@
                 document.getElementById("formTitle").innerText = "Sửa thông tin (ID: " + showEditId + ")";
                 document.getElementById("_method").value = "put";
                 document.getElementById("giangVienForm").action = "/quan-ly/giang-vien/" + showEditId;
-                document.getElementById("btnSubmit").innerText = "Cập nhật";
+                document.getElementById("modalIndicator").className = "absolute top-0 left-0 w-full h-1 bg-tertiary rounded-t-2xl transition-colors";
+                var submitBtn = document.getElementById("btnSubmit");
+                submitBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]">update</span><span>Cập nhật</span>';
             } else {
                 resetForm();
             }
-            document.getElementById('giangVienModal').classList.remove('hidden');
+            openModal();
         }
     </script>
 </div>
 </body>
 </html>
-

@@ -1,5 +1,8 @@
 package com.truong.quanlykythi.controller;
 
+import com.truong.quanlykythi.exception.BusinessException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.truong.quanlykythi.aop.GhiNhatKy;
 import com.truong.quanlykythi.dto.PhongThiDTO;
 import com.truong.quanlykythi.entity.NhatKyHeThong.LoaiNhatKy;
@@ -20,6 +23,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequestMapping("/quan-ly/phong-thi")
 public class PhongThiController {
+
+    private static final Logger log = LoggerFactory.getLogger(PhongThiController.class);
 
     private final PhongThiService phongThiService;
     @org.springframework.beans.factory.annotation.Autowired
@@ -59,8 +64,11 @@ public class PhongThiController {
             phongThiService.save(dto);
             thongBaoService.taoThongBaoChoAdmin("Quan ly phong thi", "Da cap nhat phong thi: " + dto.getTenPhong(), ThongBao.LoaiThongBao.HOAT_DONG_CRUD);
             redirectAttributes.addFlashAttribute("successMessage", "Thao tac thanh cong!");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",  e.getMessage());
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        log.error("Loi he thong khi xu ly request tai PhongThiController.createPhongThi", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
         }
         return "redirect:/quan-ly/phong-thi";
     }
@@ -82,8 +90,11 @@ public class PhongThiController {
             phongThiService.save(dto);
             thongBaoService.taoThongBaoChoAdmin("Quan ly phong thi", "Da cap nhat phong thi: " + dto.getTenPhong(), ThongBao.LoaiThongBao.HOAT_DONG_CRUD);
             redirectAttributes.addFlashAttribute("successMessage", "Thao tac thanh cong!");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",  e.getMessage());
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        log.error("Loi he thong khi xu ly request tai PhongThiController.updatePhongThi", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
         }
         return "redirect:/quan-ly/phong-thi";
     }
@@ -95,8 +106,11 @@ public class PhongThiController {
             phongThiService.delete(id);
             thongBaoService.taoThongBaoChoAdmin("Quan ly phong thi", "Da xoa ID: " + id, ThongBao.LoaiThongBao.HOAT_DONG_CRUD);
             redirectAttributes.addFlashAttribute("successMessage", "Thao tac thanh cong!");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",  e.getMessage());
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        log.error("Loi he thong khi xu ly request tai PhongThiController.deletePhongThi", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
         }
         return "redirect:/quan-ly/phong-thi";
     }

@@ -5,6 +5,21 @@ tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Unreleased]
 ### Added
+- **Chức năng "Tổng quan hệ thống 5 năm" cho QUẢN LÝ** (`/quan-ly/tong-quan-5-nam`, `/in`, `/xuat-excel`; đặc tả
+  `docs/chuc-nang/3.12-tong-quan-5-nam.md`): tổng hợp 5 năm học đã kết thúc gần nhất + năm học hiện tại — 6 KPI, 6 biểu đồ
+  (quy mô, % cấm thi & phân công, học kỳ, khoa, phân công, lấp đầy phòng), bảng theo năm có YoY, Top giảng viên/môn/phòng,
+  đoạn "mô tả tổng quan" tự sinh bằng luật (không gọi LLM), bản in và Excel 4 sheet (chống formula injection, ghi nhật ký).
+  Mới: `NamHocUtil`, `TongQuan5NamService`, `MoTaTongQuanBuilder`, `TongQuan5NamExcelService`, `TongQuan5NamController`, 4 DTO,
+  11 query GROUP BY (trả `List<Object[]>`, không N+1) thêm vào 4 repository, 2 view, mục menu + nút ở dashboard quản lý.
+  Năm học suy từ ngày nếu `ky_thi.nam_hoc` NULL/sai định dạng; kỳ `DA_HUY` không tính; năm hiện tại không dùng để so sánh YoY.
+  Test: `NamHocUtilTest`, `MoTaTongQuanBuilderTest`, `TongQuan5NamServiceTest`, `TongQuan5NamExcelServiceTest`,
+  `TongQuan5NamRepositoryTest` (@DataJpaTest). **Lưu ý**: 29/30 test đơn vị đã chạy thật ngoài Maven (JDK 17 + Lombok, stub
+  khung Spring; riêng test tạo workbook XSSF không chạy được vì thiếu schema POI trong sandbox); `TongQuan5NamRepositoryTest`
+  và các view Thymeleaf CHƯA chạy được trong sandbox (không có Maven Central) — cần `mvn clean test` và mở thử màn hình.
+- **Dữ liệu mẫu 5 năm học** (2021-2022 … 2025-2026): `sql/06_backfill_nam_hoc.sql`, `sql/06_du_lieu_mau_5_nam.sql` (sinh bởi
+  `tools/gen_seed_5_nam.py`, cố định seed), `sql/06_xoa_du_lieu_mau_5_nam.sql`, và bản đầy đủ `sql/quanlykythi_full_5nam.sql`
+  (CSDL hiện tại + 3NF + backfill + dữ liệu mẫu). Đã nạp 2 lần liên tiếp (không nhân đôi), xoá rồi nạp lại (về đúng trạng thái
+  ban đầu), 8 kiểm tra toàn vẹn = 0 lỗi, trên MariaDB 10.11 thật.
 - **Chuẩn hoá 3NF hoàn tất**: xoá vật lý cột chuỗi tự do `thi_sinh.lop`,
   `nguoi_dung.lop`, `giang_vien.mon_giang_day_chinh` — thay bằng khoá ngoại
   `lop_id`/`mon_giang_day_chinh_id` làm nguồn sự thật duy nhất. Thêm cột dự phòng

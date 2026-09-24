@@ -1,7 +1,15 @@
 D:\GITHUB\hethongquanlykythi\src\test\java\com\truong\quanlykythi\CheckPassword.java
 D:\GITHUB\hethongquanlykythi\src\test\java\com\truong\quanlykythi\security\ThongBaoXssEscapeTest.java
 D:\GITHUB\hethongquanlykythi\src\test\java\com\truong\quanlykythi\PasswordEncoderTest.java
+D:\GITHUB\hethongquanlykythi\src\test\java\com\truong\quanlykythi\controller\ExceptionMessageLeakTest.java
+D:\GITHUB\hethongquanlykythi\src\test\java\com\truong\quanlykythi\service\TongQuan5NamExcelServiceTest.java
+D:\GITHUB\hethongquanlykythi\src\test\java\com\truong\quanlykythi\repository\TongQuan5NamRepositoryTest.java
+D:\GITHUB\hethongquanlykythi\src\test\java\com\truong\quanlykythi\service\ThiSinhServiceCapacityTest.java
 D:\GITHUB\hethongquanlykythi\src\test\java\com\truong\quanlykythi\CheckPasswordTest.java
+D:\GITHUB\hethongquanlykythi\src\test\java\com\truong\quanlykythi\service\MoTaTongQuanBuilderTest.java
+D:\GITHUB\hethongquanlykythi\src\test\java\com\truong\quanlykythi\HashGenerator.java
+D:\GITHUB\hethongquanlykythi\src\test\java\com\truong\quanlykythi\service\TongQuan5NamServiceTest.java
+D:\GITHUB\hethongquanlykythi\src\test\java\com\truong\quanlykythi\util\NamHocUtilTest.java
+D:\GITHUB\hethongquanlykythi\src\test\java\com\truong\quanlykythi\service\ThiSinhServiceScheduleConflictTest.java
 D:\GITHUB\hethongquanlykythi\src\test\java\com\truong\quanlykythi\GenerateExcel.java
 D:\GITHUB\hethongquanlykythi\src\test\java\com\truong\quanlykythi\security\SqlInjectionProofTest.java
-D:\GITHUB\hethongquanlykythi\src\test\java\com\truong\quanlykythi\HashGenerator.java

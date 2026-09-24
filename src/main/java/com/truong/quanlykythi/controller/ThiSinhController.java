@@ -1,5 +1,8 @@
 package com.truong.quanlykythi.controller;
 
+import com.truong.quanlykythi.exception.BusinessException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.truong.quanlykythi.aop.GhiNhatKy;
 import com.truong.quanlykythi.dto.ThiSinhDTO;
 import com.truong.quanlykythi.dto.ThiSinhManualAddDTO;
@@ -31,6 +34,8 @@ import java.util.List;
 
 @Controller
 public class ThiSinhController {
+
+    private static final Logger log = LoggerFactory.getLogger(ThiSinhController.class);
 
     private final ThiSinhService thiSinhService;
     private ThongBaoService thongBaoService;
@@ -114,8 +119,11 @@ public class ThiSinhController {
         try {
             thiSinhService.them(caThiId, formDTO);
             redirectAttributes.addFlashAttribute("successMessage", "Thêm thí sinh thành công!");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",  e.getMessage());
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        log.error("Loi he thong khi xu ly request tai ThiSinhController.themThiSinh", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
         }
         return "redirect:/quan-ly/ca-thi/" + caThiId + "/thi-sinh";
     }
@@ -138,8 +146,11 @@ public class ThiSinhController {
             editDTO.setId(id);
             thiSinhService.sua(id, editDTO);
             redirectAttributes.addFlashAttribute("successMessage", "Cập nhật thí sinh thành công!");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",  e.getMessage());
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        log.error("Loi he thong khi xu ly request tai ThiSinhController.suaThiSinh", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
         }
         return "redirect:/quan-ly/ca-thi/" + caThiId + "/thi-sinh";
     }
@@ -155,8 +166,11 @@ public class ThiSinhController {
         try {
             thiSinhService.xoa(id);
             redirectAttributes.addFlashAttribute("successMessage", "Xoá thí sinh thành công!");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",  e.getMessage());
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        log.error("Loi he thong khi xu ly request tai ThiSinhController.xoaThiSinh", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
         }
         return "redirect:/quan-ly/ca-thi/" + caThiId + "/thi-sinh";
     }
@@ -208,8 +222,11 @@ public class ThiSinhController {
         try {
             int count = thiSinhService.autoAssignRooms(kyThiId);
             redirectAttributes.addFlashAttribute("successMessage", "Đã tự động xếp phòng thành công cho " + count + " thí sinh!");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",  e.getMessage());
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        log.error("Loi he thong khi xu ly request tai ThiSinhController.autoAssign", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
         }
         return "redirect:/quan-ly/thi-sinh";
     }
@@ -230,8 +247,11 @@ public class ThiSinhController {
             List<ThiSinh> daTao = thiSinhService.themThuCongNhieuCaThi(dto);
             redirectAttributes.addFlashAttribute("successMessage",
                     "Đã thêm sinh viên '" + dto.getMaSv() + "' vào " + daTao.size() + " môn thi!");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",  e.getMessage());
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        log.error("Loi he thong khi xu ly request tai ThiSinhController.themThuCong", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
         }
         return "redirect:/quan-ly/thi-sinh";
     }

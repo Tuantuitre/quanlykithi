@@ -41,6 +41,7 @@ public class KyThi {
     @Column(name = "ngay_ket_thuc", nullable = false)
     private LocalDate ngayKetThuc;
 
+    @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(name = "trang_thai", nullable = false)
     private TrangThai trangThai = TrangThai.NHAP;

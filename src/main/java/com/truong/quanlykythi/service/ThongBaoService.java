@@ -26,12 +26,10 @@ public class ThongBaoService {
         nguoiDungRepository.findById(nguoiDungId).ifPresent(nd -> {
             ThongBao tb = ThongBao.builder()
                     .nguoiDung(nd)
-                    // Escape HTML tại nguồn ghi (chống Stored XSS): tieuDe/noiDung thường
-                    // ghép từ dữ liệu người dùng nhập (tên phòng, mã giảng viên...). Nếu
-                    // không escape, một chuỗi như "<img src=x onerror=...>" sẽ chạy được
-                    // khi hiển thị lại cho người nhận thông báo (xem layout/main.html).
-                    .tieuDe(HtmlUtils.htmlEscape(tieuDe))
-                    .noiDung(HtmlUtils.htmlEscape(noiDung))
+                    // Không escape HTML tại đây để tránh lỗi double-escape khi frontend 
+                    // hiển thị bằng textContent. textContent đã tự động chống XSS.
+                    .tieuDe(tieuDe)
+                    .noiDung(noiDung)
                     .loaiThongBao(loai)
                     .daDoc(false)
                     .build();
@@ -41,13 +39,11 @@ public class ThongBaoService {
 
     public void taoThongBaoChoAdmin(String tieuDe, String noiDung, ThongBao.LoaiThongBao loai) {
         List<NguoiDung> admins = nguoiDungRepository.findByVaiTro(NguoiDung.VaiTro.ADMIN);
-        String tieuDeAnToan = HtmlUtils.htmlEscape(tieuDe);
-        String noiDungAnToan = HtmlUtils.htmlEscape(noiDung);
         for (NguoiDung admin : admins) {
             ThongBao tb = ThongBao.builder()
                     .nguoiDung(admin)
-                    .tieuDe(tieuDeAnToan)
-                    .noiDung(noiDungAnToan)
+                    .tieuDe(tieuDe)
+                    .noiDung(noiDung)
                     .loaiThongBao(loai)
                     .daDoc(false)
                     .build();
@@ -69,10 +65,12 @@ public class ThongBaoService {
         thongBaoRepository.saveAll(unreadList);
     }
 
-    public void danhDauDaDoc(Long id) {
+    public void danhDauDaDoc(Long id, Long nguoiDungId) {
         thongBaoRepository.findById(id).ifPresent(tb -> {
-            tb.setDaDoc(true);
-            thongBaoRepository.save(tb);
+            if (tb.getNguoiDung().getId().equals(nguoiDungId)) {
+                tb.setDaDoc(true);
+                thongBaoRepository.save(tb);
+            }
         });
     }
 }

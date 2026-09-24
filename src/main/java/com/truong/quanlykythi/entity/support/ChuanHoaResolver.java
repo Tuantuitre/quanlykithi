@@ -89,9 +89,6 @@ public class ChuanHoaResolver {
      * với sai lệch tên lớp.
      */
     public static MonThi resolveMonThiBatBuoc(String tenMon) {
-        if (tenMon == null || tenMon.isBlank()) {
-            throw new IllegalArgumentException("mon_giang_day_chinh không được để trống");
-        }
         return monThiRepository.findByTenMon(tenMon)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "mon_giang_day_chinh phải khớp đúng tên 1 môn thi đã có trong bảng mon_thi: \"" + tenMon + "\""));

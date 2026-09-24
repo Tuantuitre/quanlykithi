@@ -1,5 +1,8 @@
 package com.truong.quanlykythi.controller;
 
+import com.truong.quanlykythi.exception.BusinessException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.truong.quanlykythi.aop.GhiNhatKy;
 import com.truong.quanlykythi.dto.ImportResultDTO;
 import com.truong.quanlykythi.dto.PreviewImportResponseDTO;
@@ -33,6 +36,8 @@ import java.util.stream.Collectors;
 
 @Controller
 public class ImportExcelController {
+
+    private static final Logger log = LoggerFactory.getLogger(ImportExcelController.class);
 
     private final CaThiService caThiService;
     private final ExcelImportService excelImportService;
@@ -152,8 +157,12 @@ public class ImportExcelController {
             model.addAttribute("activeMenu", "ky-thi");
             return "quan-ly/import/import-preview";
             
-        } catch (Exception e) {
+        } catch (BusinessException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Lỗi đọc file Excel: " + e.getMessage());
+            return "redirect:/quan-ly/ca-thi/" + id + "/import";
+        } catch (Exception e) {
+        log.error("Loi he thong khi xu ly request tai ImportExcelController.previewImport", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
             return "redirect:/quan-ly/ca-thi/" + id + "/import";
         }
     }
@@ -180,8 +189,13 @@ public class ImportExcelController {
             session.setAttribute("import_result_" + id, result);
 
             return "redirect:/quan-ly/ca-thi/" + id + "/import/ket-qua";
-        } catch (Exception e) {
+        } catch (BusinessException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Lỗi khi xử lý chia phòng/gán giám thị: " + e.getMessage());
+            // Quay lại preview (nhưng vì dùng POST nên redirect về GET)
+            return "redirect:/quan-ly/ca-thi/" + id + "/import";
+        } catch (Exception e) {
+        log.error("Loi he thong khi xu ly request tai ImportExcelController.confirmImport", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
             // Quay lại preview (nhưng vì dùng POST nên redirect về GET)
             return "redirect:/quan-ly/ca-thi/" + id + "/import";
         }

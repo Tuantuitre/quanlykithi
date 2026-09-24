@@ -1,5 +1,6 @@
 package com.truong.quanlykythi.repository;
 
+import java.util.Collection;
 import com.truong.quanlykythi.entity.CaThi;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -44,4 +45,22 @@ public interface CaThiRepository extends JpaRepository<CaThi, Long> {
 
     // Dùng cho màn "Phân công giám thị tổng thể" khi đã chọn 1 kỳ thi cụ thể.
     org.springframework.data.domain.Page<CaThi> findByKyThiMonThiKyThiId(Long kyThiId, org.springframework.data.domain.Pageable pageable);
+
+    // =====================================================================
+    // Báo cáo tổng quan nhiều năm (TongQuan5NamService) — GROUP BY theo kỳ thi, KHÔNG lặp N+1.
+    // Trả List<Object[]> để không phụ thuộc kiểu số (Long/Integer) mà Hibernate trả về cho SUM/COUNT.
+    // =====================================================================
+
+    /**
+     * Mỗi dòng: [kyThiId, tổng ca thi, số ca ĐÃ DIỄN RA]. Ca đã diễn ra = đã đánh dấu HOAN_THANH
+     * hoặc ngày thi đã qua (không tin hoàn toàn cột trạng thái tĩnh).
+     */
+    @Query("SELECT ktmt.kyThi.id, COUNT(ct), "
+         + "SUM(CASE WHEN ct.trangThai = :hoanThanh OR ktmt.ngayThi < :homNay THEN 1 ELSE 0 END) "
+         + "FROM CaThi ct JOIN ct.kyThiMonThi ktmt "
+         + "WHERE ktmt.kyThi.id IN :kyThiIds "
+         + "GROUP BY ktmt.kyThi.id")
+    List<Object[]> thongKeCaThiTheoKyThi(@Param("kyThiIds") java.util.Collection<Long> kyThiIds,
+                                         @Param("hoanThanh") CaThi.TrangThaiCaThi hoanThanh,
+                                         @Param("homNay") java.time.LocalDate homNay);
 }

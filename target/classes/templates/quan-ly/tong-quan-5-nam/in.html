@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="'Tổng quan hệ thống ' + ${tongQuan.soNam} + ' năm học'">Tổng quan hệ thống 5 năm học</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Times New Roman', Times, serif; margin: 0; background: #f5f5f5; color: #111; }
+        .no-print { text-align: center; padding: 14px; background: #1e40af; }
+        .no-print button, .no-print a {
+            background: white; color: #1e40af; border: none; padding: 9px 22px; font-size: 14px; font-weight: bold;
+            border-radius: 6px; cursor: pointer; margin: 0 4px; text-decoration: none; display: inline-block;
+        }
+        .page { max-width: 21cm; margin: 16px auto; background: white; padding: 1.6cm 1.5cm; }
+        h1 { font-size: 20px; text-align: center; margin: 0 0 4px; text-transform: uppercase; }
+        h2 { font-size: 15px; margin: 18px 0 6px; border-bottom: 1px solid #333; padding-bottom: 3px; }
+        .sub { text-align: center; font-size: 13px; color: #333; margin-bottom: 4px; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 4px; }
+        th, td { border: 1px solid #555; padding: 4px 6px; }
+        th { background: #e5e7eb; }
+        td.num { text-align: right; }
+        p { font-size: 13.5px; line-height: 1.5; margin: 6px 0; text-align: justify; }
+        .kpi { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px 14px; font-size: 13px; }
+        .kpi div { border: 1px solid #555; padding: 6px 8px; }
+        .kpi b { display: block; font-size: 16px; }
+        .ghichu { font-size: 12px; color: #333; }
+        .note-print { font-size: 12px; font-style: italic; margin-top: 12px; }
+        @media print {
+            body { background: none; }
+            .no-print { display: none !important; }
+            .page { margin: 0; max-width: none; padding: 0; }
+            table { page-break-inside: auto; }
+            tr { page-break-inside: avoid; }
+            h2 { page-break-after: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="no-print">
+    <button onclick="window.print()">🖨️ In báo cáo</button>
+    <a th:href="@{/quan-ly/tong-quan-5-nam(soNam=${tongQuan.soNam},khoaId=${tongQuan.khoaId})}">← Quay lại</a>
+</div>
+
+<div class="page">
+    <h1 th:text="'Báo cáo tổng quan hệ thống ' + ${tongQuan.soNam} + ' năm học gần nhất'">Báo cáo tổng quan</h1>
+    <div class="sub" th:if="${!tongQuan.danhSachNam.isEmpty()}"
+         th:text="'Giai đoạn ' + ${tongQuan.danhSachNam[0]} + ' → ' + ${tongQuan.danhSachNam[tongQuan.danhSachNam.size() - 1]}">Giai đoạn</div>
+    <div class="sub" th:if="${tongQuan.tenKhoaLoc != null}"
+         th:text="'Số liệu thí sinh và giảng viên: khoa ' + ${tongQuan.tenKhoaLoc}"></div>
+    <div class="sub" th:text="'Ngày lập: ' + ${#temporals.format(ngayIn, 'dd/MM/yyyy')}">Ngày lập</div>
+
+    <th:block th:if="${tongQuan.coDuLieu}">
+        <h2>1. Chỉ số chính</h2>
+        <div class="kpi">
+            <div>Kỳ thi<b th:text="${#numbers.formatInteger(tongQuan.tongKyThi, 1, 'POINT')}">0</b></div>
+            <div>Ca thi (đã diễn ra)<b th:text="${#numbers.formatInteger(tongQuan.tongCaThi, 1, 'POINT')} + ' (' + ${#numbers.formatInteger(tongQuan.tongCaDaDienRa, 1, 'POINT')} + ')'">0</b></div>
+            <div>Lượt thí sinh<b th:text="${#numbers.formatInteger(tongQuan.tongLuotThiSinh, 1, 'POINT')}">0</b></div>
+            <div>Thí sinh duy nhất<b th:text="${#numbers.formatInteger(tongQuan.thiSinhDuyNhat, 1, 'POINT')}">0</b></div>
+            <div>Lượt coi thi / GV tham gia<b th:text="${#numbers.formatInteger(tongQuan.tongLuotCoiThi, 1, 'POINT')} + ' / ' + ${tongQuan.giangVienThamGia}">0</b></div>
+            <div>Tỷ lệ cấm thi<b th:text="${tongQuan.tyLeCamThi != null ? #numbers.formatDecimal(tongQuan.tyLeCamThi, 1, 'POINT', 1, 'COMMA') + '%' : '—'}">—</b></div>
+        </div>
+    </th:block>
+
+    <h2>2. Mô tả tổng quan</h2>
+    <p th:each="doan : ${tongQuan.moTa}" th:text="${doan}">…</p>
+
+    <th:block th:if="${tongQuan.coDuLieu}">
+        <h2>3. Số liệu theo năm học</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>Năm học</th><th>Kỳ thi</th><th>Ca thi</th><th>Lượt TS</th><th>TS duy nhất</th>
+                <th>% cấm thi</th><th>Lượt coi thi</th><th>GV</th><th>% lấp đầy phòng</th><th>So năm trước</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${tongQuan.theoNam}">
+                <td><span th:text="${r.namHoc}">2025-2026</span><span th:if="${r.dangDienRa}"> (đang diễn ra)</span></td>
+                <td class="num" th:text="${r.coDuLieu ? r.soKyThi : '—'}">0</td>
+                <td class="num" th:text="${r.coDuLieu ? r.soCaThi : '—'}">0</td>
+                <td class="num" th:text="${r.coDuLieu ? #numbers.formatInteger(r.luotThiSinh, 1, 'POINT') : '—'}">0</td>
+                <td class="num" th:text="${r.coDuLieu ? #numbers.formatInteger(r.thiSinhDuyNhat, 1, 'POINT') : '—'}">0</td>
+                <td class="num" th:text="${r.tyLeCamThi != null ? #numbers.formatDecimal(r.tyLeCamThi, 1, 'POINT', 1, 'COMMA') + '%' : '—'}">—</td>
+                <td class="num" th:text="${r.coDuLieu ? #numbers.formatInteger(r.luotCoiThi, 1, 'POINT') : '—'}">0</td>
+                <td class="num" th:text="${r.coDuLieu ? r.giangVienThamGia : '—'}">0</td>
+                <td class="num" th:text="${r.tyLeLapDayPhong != null ? #numbers.formatDecimal(r.tyLeLapDayPhong, 1, 'POINT', 1, 'COMMA') + '%' : '—'}">—</td>
+                <td class="num" th:text="${r.yoyLuotThiSinh != null ? (r.yoyLuotThiSinh > 0 ? '+' : '') + #numbers.formatDecimal(r.yoyLuotThiSinh, 1, 'POINT', 1, 'COMMA') + '%' : '—'}">—</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <h2>4. Lượt thí sinh theo khoa</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>Khoa</th>
+                <th th:each="n : ${tongQuan.danhSachNam}" th:text="${n}">2025-2026</th>
+                <th>Tổng</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="k : ${tongQuan.theoKhoa}">
+                <td th:text="${k.tenKhoa}">Khoa</td>
+                <td class="num" th:each="v : ${k.theoNam}" th:text="${v}">0</td>
+                <td class="num" th:text="${k.tong}">0</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <h2>5. Giảng viên coi thi nhiều nhất</h2>
+        <table>
+            <thead><tr><th>#</th><th>Mã</th><th>Họ tên</th><th>Lượt coi thi</th></tr></thead>
+            <tbody>
+            <tr th:each="t, st : ${tongQuan.topGiangVien}">
+                <td class="num" th:text="${st.count}">1</td><td th:text="${t.ma}">GV001</td>
+                <td th:text="${t.ten}">Tên</td><td class="num" th:text="${t.soLuong}">0</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <h2>6. Môn thi đông thí sinh nhất</h2>
+        <table>
+            <thead><tr><th>#</th><th>Mã môn</th><th>Tên môn</th><th>Lượt thí sinh</th></tr></thead>
+            <tbody>
+            <tr th:each="t, st : ${tongQuan.topMonThi}">
+                <td class="num" th:text="${st.count}">1</td><td th:text="${t.ma}">CSDL</td>
+                <td th:text="${t.ten}">Môn</td><td class="num" th:text="${#numbers.formatInteger(t.soLuong, 1, 'POINT')}">0</td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="note-print">Biểu đồ xem trên màn hình “Tổng quan hệ thống 5 năm”. Năm học đang diễn ra chưa đủ dữ liệu nên không dùng để so sánh tăng/giảm.</p>
+    </th:block>
+</div>
+
+</body>
+</html>

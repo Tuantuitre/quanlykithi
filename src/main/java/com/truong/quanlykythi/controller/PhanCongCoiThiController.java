@@ -1,5 +1,8 @@
 package com.truong.quanlykythi.controller;
 
+import com.truong.quanlykythi.exception.BusinessException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.truong.quanlykythi.aop.GhiNhatKy;
 import com.truong.quanlykythi.entity.CaThi;
 import com.truong.quanlykythi.entity.CaThiPhongThi;
@@ -23,6 +26,8 @@ import java.util.List;
 @Controller
 @RequestMapping("/quan-ly")
 public class PhanCongCoiThiController {
+
+    private static final Logger log = LoggerFactory.getLogger(PhanCongCoiThiController.class);
     // ===================== DANH SÁCH PHÂN CÔNG TỔNG =====================
     // Lọc 3 tầng bắt buộc: Năm học -> Học kỳ -> Đợt, rồi mới tới danh sách kỳ thi khớp
     // cả 3 tiêu chí (mục 3.4 ke-hoach-mo-rong-dot-2.md). Mỗi tầng chỉ hiện sau khi tầng
@@ -128,8 +133,11 @@ public class PhanCongCoiThiController {
         try {
             phanCongCoiThiService.savePhanCong(caThiId, phongThiId, giangVienId, vaiTro);
             redirectAttributes.addFlashAttribute("successMessage", "Đã phân công giảng viên thành công!");
-        } catch (Exception e) {
+        } catch (BusinessException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Lỗi phân công: " + e.getMessage());
+        } catch (Exception e) {
+        log.error("Loi he thong khi xu ly request tai PhanCongCoiThiController.savePhanCong", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
         }
         return "redirect:/quan-ly/ca-thi/" + caThiId + "/phan-cong";
     }
@@ -140,8 +148,11 @@ public class PhanCongCoiThiController {
         try {
             phanCongCoiThiService.deletePhanCong(id);
             redirectAttributes.addFlashAttribute("successMessage", "Đã gỡ phân công giảng viên!");
-        } catch (Exception e) {
+        } catch (BusinessException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Lỗi khi xoá: " + e.getMessage());
+        } catch (Exception e) {
+        log.error("Loi he thong khi xu ly request tai PhanCongCoiThiController.deletePhanCong", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
         }
         return "redirect:/quan-ly/ca-thi/" + caThiId + "/phan-cong";
     }

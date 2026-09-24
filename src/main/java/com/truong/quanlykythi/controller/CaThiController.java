@@ -1,5 +1,8 @@
 package com.truong.quanlykythi.controller;
 
+import com.truong.quanlykythi.exception.BusinessException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.truong.quanlykythi.aop.GhiNhatKy;
 import com.truong.quanlykythi.entity.CaThi;
 import com.truong.quanlykythi.entity.CaThiPhongThi;
@@ -22,6 +25,8 @@ import java.util.List;
 
 @Controller
 public class CaThiController {
+
+    private static final Logger log = LoggerFactory.getLogger(CaThiController.class);
 
     private final CaThiService caThiService;
     @org.springframework.beans.factory.annotation.Autowired
@@ -83,8 +88,11 @@ public class CaThiController {
         try {
             caThiService.createCaThi(kyThiMonThiId, gioBatDau, gioKetThuc);
             redirectAttributes.addFlashAttribute("successMessage", "Tạo ca thi thành công!");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",  e.getMessage());
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        log.error("Loi he thong khi xu ly request tai CaThiController.createCaThi", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
         }
         return "redirect:/quan-ly/ky-thi-mon-thi/" + kyThiMonThiId + "/ca-thi";
     }
@@ -100,8 +108,11 @@ public class CaThiController {
         try {
             caThiService.deleteCaThi(caThiId);
             redirectAttributes.addFlashAttribute("successMessage", "Xoá ca thi thành công!");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",  e.getMessage());
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        log.error("Loi he thong khi xu ly request tai CaThiController.deleteCaThi", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
         }
         return "redirect:/quan-ly/ky-thi-mon-thi/" + kyThiMonThiId + "/ca-thi";
     }
@@ -119,8 +130,11 @@ public class CaThiController {
             caThi.setTrangThai(CaThi.TrangThaiCaThi.HOAN_THANH);
             caThiService.save(caThi);
             redirectAttributes.addFlashAttribute("successMessage", "Đã chốt hoàn thành ca thi!");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",  e.getMessage());
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        log.error("Loi he thong khi xu ly request tai CaThiController.chotCaThi", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
         }
         return "redirect:/quan-ly/ky-thi-mon-thi/" + kyThiMonThiId + "/ca-thi";
     }
@@ -180,8 +194,11 @@ public class CaThiController {
         try {
             caThiService.ganPhongThi(caThiId, phongThiId);
             redirectAttributes.addFlashAttribute("successMessage", "Gán phòng thi thành công!");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",  e.getMessage());
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        log.error("Loi he thong khi xu ly request tai CaThiController.ganPhong", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
         }
         return "redirect:/quan-ly/ca-thi/" + caThiId + "/phong-thi";
     }
@@ -198,8 +215,11 @@ public class CaThiController {
         try {
             caThiService.goPhongThi(ctptId);
             redirectAttributes.addFlashAttribute("successMessage", "Gỡ phòng thi thành công!");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",  e.getMessage());
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        log.error("Loi he thong khi xu ly request tai CaThiController.goPhong", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
         }
         return "redirect:/quan-ly/ca-thi/" + caThiId + "/phong-thi";
     }

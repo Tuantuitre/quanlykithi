@@ -25,10 +25,12 @@ public class PhanCongCoiThi {
     @JoinColumn(name = "phong_thi_id", nullable = false)
     private PhongThi phongThi;
 
+    @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(name = "vai_tro", nullable = false, columnDefinition = "VARCHAR(50)")
     private VaiTroGiamThi vaiTro = VaiTroGiamThi.GIAM_THI_1;
 
+    @Builder.Default
     @Column(name = "trang_thai", nullable = false, columnDefinition = "VARCHAR(50)")
     private TrangThaiGiamThi trangThai = TrangThaiGiamThi.CHUA_XAC_NHAN;
 

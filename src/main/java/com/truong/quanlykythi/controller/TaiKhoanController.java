@@ -1,5 +1,8 @@
 package com.truong.quanlykythi.controller;
 
+import com.truong.quanlykythi.exception.BusinessException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.truong.quanlykythi.aop.GhiNhatKy;
 import com.truong.quanlykythi.dto.QuanLyTaiKhoanDTO;
 import com.truong.quanlykythi.entity.NguoiDung;
@@ -28,6 +31,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequestMapping("/admin/tai-khoan")
 public class TaiKhoanController {
+
+    private static final Logger log = LoggerFactory.getLogger(TaiKhoanController.class);
 
     private final NguoiDungRepository nguoiDungRepository;
     private final PasswordEncoder passwordEncoder;
@@ -76,8 +81,11 @@ public class TaiKhoanController {
         try {
             NguoiDung nd = taiKhoanService.saveQuanLy(dto);
             redirectAttributes.addFlashAttribute("successMessage", "Đã tạo tài khoản Quản lý: " + nd.getHoTen());
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",  e.getMessage());
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        log.error("Loi he thong khi xu ly request tai TaiKhoanController.create", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
         }
         return "redirect:/admin/tai-khoan";
     }
@@ -96,8 +104,11 @@ public class TaiKhoanController {
         try {
             taiKhoanService.saveQuanLy(dto);
             redirectAttributes.addFlashAttribute("successMessage", "Đã cập nhật tài khoản.");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",  e.getMessage());
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        log.error("Loi he thong khi xu ly request tai TaiKhoanController.update", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
         }
         return "redirect:/admin/tai-khoan";
     }
@@ -109,8 +120,11 @@ public class TaiKhoanController {
             NguoiDung nd = taiKhoanService.toggleKichHoat(id);
             redirectAttributes.addFlashAttribute("successMessage",
                     nd.isKichHoat() ? "Đã mở khoá tài khoản." : "Đã khoá tài khoản.");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",  e.getMessage());
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        log.error("Loi he thong khi xu ly request tai TaiKhoanController.toggleKichHoat", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
         }
         return "redirect:/admin/tai-khoan";
     }
@@ -121,8 +135,11 @@ public class TaiKhoanController {
         try {
             taiKhoanService.deleteById(id);
             redirectAttributes.addFlashAttribute("successMessage", "Đã xoá tài khoản.");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",  e.getMessage());
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        log.error("Loi he thong khi xu ly request tai TaiKhoanController.delete", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
         }
         return "redirect:/admin/tai-khoan";
     }

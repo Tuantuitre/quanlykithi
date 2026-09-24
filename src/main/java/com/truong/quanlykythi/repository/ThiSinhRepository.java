@@ -5,6 +5,8 @@ import com.truong.quanlykythi.entity.ThiSinh;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
@@ -24,10 +26,49 @@ public interface ThiSinhRepository extends JpaRepository<ThiSinh, Long> {
     Page<ThiSinh> findByCaThi_TrangThaiNot(CaThi.TrangThaiCaThi trangThai, Pageable pageable);
 
     // Kiá»ƒm tra maSV trÃ¹ng trong cÃ¹ng 1 CaThi (quy táº¯c nghiá»‡p vá»¥ 3.5)
+    @Query("SELECT t.caThi.kyThiMonThi.kyThi.id, COUNT(t), SUM(CASE WHEN t.trangThai = :trangThai THEN 1 ELSE 0 END) " +
+           "FROM ThiSinh t WHERE t.caThi.kyThiMonThi.kyThi.id IN :kyThiIds " +
+           "AND (:khoaId IS NULL OR t.khoa.id = :khoaId) " +
+           "GROUP BY t.caThi.kyThiMonThi.kyThi.id")
+    List<Object[]> thongKeThiSinhTheoKyThi(@Param("kyThiIds") List<Long> kyThiIds, 
+                                           @Param("khoaId") Long khoaId, 
+                                           @Param("trangThai") ThiSinh.TrangThaiThiSinh trangThai);
+
+    @Query("SELECT t.caThi.kyThiMonThi.kyThi.id, COUNT(t) FROM ThiSinh t " +
+           "WHERE t.caThi.kyThiMonThi.kyThi.id IN :kyThiIds AND t.phongThi IS NOT NULL " +
+           "GROUP BY t.caThi.kyThiMonThi.kyThi.id")
+    List<Object[]> thongKeThiSinhCoPhongTheoKyThi(@Param("kyThiIds") List<Long> kyThiIds);
+
+    @Query("SELECT COUNT(DISTINCT t.maSv) FROM ThiSinh t " +
+           "WHERE t.caThi.kyThiMonThi.kyThi.id IN :kyThiIds " +
+           "AND (:khoaId IS NULL OR t.khoa.id = :khoaId)")
+    long demThiSinhDuyNhat(@Param("kyThiIds") List<Long> kyThiIds, @Param("khoaId") Long khoaId);
+
+    @Query("SELECT m.id, m.tenMon, COUNT(t) FROM ThiSinh t " +
+           "JOIN t.caThi.kyThiMonThi.monThi m " +
+           "WHERE t.caThi.kyThiMonThi.kyThi.id IN :kyThiIds " +
+           "AND (:khoaId IS NULL OR t.khoa.id = :khoaId) " +
+           "GROUP BY m.id, m.tenMon " +
+           "ORDER BY COUNT(t) DESC")
+    List<Object[]> topMonThiTheoLuotThiSinh(@Param("kyThiIds") List<Long> kyThiIds, 
+                                            @Param("khoaId") Long khoaId, 
+                                            Pageable pageable);
+
+    @Query("SELECT k.id, k.tenKhoa, COUNT(t) FROM ThiSinh t " +
+           "JOIN t.khoa k " +
+           "WHERE t.caThi.kyThiMonThi.kyThi.id IN :kyThiIds " +
+           "GROUP BY k.id, k.tenKhoa " +
+           "ORDER BY COUNT(t) DESC")
+    List<Object[]> thongKeThiSinhTheoKhoa(@Param("kyThiIds") List<Long> kyThiIds);
+
+    // ============================================
+
     boolean existsByCaThiIdAndMaSv(Long caThiId, String maSv);
 
     // Kiá»ƒm tra khi sá»­a: trá»« chÃ­nh báº£n ghi Ä‘ang sá»­a ra
     boolean existsByCaThiIdAndMaSvAndIdNot(Long caThiId, String maSv, Long id);
+
+    long countByCaThiIdAndPhongThiIdAndIdNot(Long caThiId, Long phongThiId, Long id);
 
     long countByCaThiId(Long caThiId);
 

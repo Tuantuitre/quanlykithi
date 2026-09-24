@@ -1,7 +1,15 @@
 com\truong\quanlykythi\HashGenerator.class
 com\truong\quanlykythi\security\ThongBaoXssEscapeTest.class
+com\truong\quanlykythi\service\TongQuan5NamExcelServiceTest.class
+com\truong\quanlykythi\controller\ExceptionMessageLeakTest.class
 com\truong\quanlykythi\security\SqlInjectionProofTest.class
 CheckPassword.class
 com\truong\quanlykythi\GenerateExcel.class
-com\truong\quanlykythi\CheckPasswordTest.class
+com\truong\quanlykythi\service\ThiSinhServiceScheduleConflictTest.class
+com\truong\quanlykythi\service\MoTaTongQuanBuilderTest.class
+com\truong\quanlykythi\service\TongQuan5NamServiceTest.class
 com\truong\quanlykythi\PasswordEncoderTest.class
+com\truong\quanlykythi\repository\TongQuan5NamRepositoryTest.class
+com\truong\quanlykythi\service\ThiSinhServiceCapacityTest.class
+com\truong\quanlykythi\CheckPasswordTest.class
+com\truong\quanlykythi\util\NamHocUtilTest.class

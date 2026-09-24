@@ -1,5 +1,8 @@
 package com.truong.quanlykythi.controller;
 
+import com.truong.quanlykythi.exception.BusinessException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.truong.quanlykythi.aop.GhiNhatKy;
 import com.truong.quanlykythi.dto.KyThiMonThiFormDTO;
 import com.truong.quanlykythi.entity.KyThi;
@@ -27,6 +30,8 @@ import java.util.List;
 @Controller
 @RequestMapping("/quan-ly/ky-thi/{kyThiId}/mon-thi")
 public class KyThiMonThiController {
+
+    private static final Logger log = LoggerFactory.getLogger(KyThiMonThiController.class);
 
     private final KyThiMonThiService kyThiMonThiService;
     private final KyThiService kyThiService;
@@ -90,8 +95,12 @@ public class KyThiMonThiController {
         try {
             kyThiMonThiService.addMonThiToKyThi(kyThiId, formDTO);
             redirectAttributes.addFlashAttribute("successMessage", "Thêm môn thi thành công!");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",  e.getMessage());
+            redirectAttributes.addFlashAttribute("formDTO", formDTO);
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        log.error("Loi he thong khi xu ly request tai KyThiMonThiController.addMonThi", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
             redirectAttributes.addFlashAttribute("formDTO", formDTO);
         }
         return "redirect:/quan-ly/ky-thi/" + kyThiId + "/mon-thi";
@@ -105,8 +114,11 @@ public class KyThiMonThiController {
         try {
             kyThiMonThiService.deleteKyThiMonThi(ktmtId);
             redirectAttributes.addFlashAttribute("successMessage", "Xoá môn thi khỏi kỳ thi thành công!");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",  e.getMessage());
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        log.error("Loi he thong khi xu ly request tai KyThiMonThiController.deleteMonThi", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
         }
         return "redirect:/quan-ly/ky-thi/" + kyThiId + "/mon-thi";
     }

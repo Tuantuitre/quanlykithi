@@ -113,7 +113,18 @@ public class ThiSinhService {
             if (!phongDaCauHinh) {
                 throw new BusinessException("Phòng '" + phongThi.getTenPhong() + "' chưa được cấu hình cho ca thi này. Vui lòng cấu hình phòng trước.");
             }
+            long daXep = thiSinhRepository.countByCaThiIdAndPhongThiId(caThiId, phongThi.getId());
+            if (daXep >= phongThi.getSucChua()) {
+                throw new BusinessException("Phòng '" + phongThi.getTenPhong() + "' đã đủ sức chứa ("
+                    + daXep + "/" + phongThi.getSucChua() + "), vui lòng chọn phòng khác.");
+            }
         }
+
+        java.util.List<ThiSinh> daDangKyTruocDo = thiSinhRepository.findByMaSvOrderByCaThiIdDesc(dto.getMaSv());
+        java.util.List<CaThi> canKiemTra = new java.util.ArrayList<>();
+        canKiemTra.add(caThi);
+        for (ThiSinh ts : daDangKyTruocDo) { canKiemTra.add(ts.getCaThi()); }
+        kiemTraTrungGio(canKiemTra);
 
         ThiSinh thiSinh = new ThiSinh();
         thiSinh.setCaThi(caThi);
@@ -149,6 +160,12 @@ public class ThiSinhService {
                     thiSinh.getCaThi().getId(), dto.getPhongThiId());
             if (!phongDaCauHinh) {
                 throw new BusinessException("Phòng '" + phongThi.getTenPhong() + "' chưa được cấu hình cho ca thi này.");
+            }
+            long daXep = thiSinhRepository.countByCaThiIdAndPhongThiIdAndIdNot(
+                    thiSinh.getCaThi().getId(), dto.getPhongThiId(), thiSinhId);
+            if (daXep >= phongThi.getSucChua()) {
+                throw new BusinessException("Phòng '" + phongThi.getTenPhong() + "' đã đủ sức chứa ("
+                    + daXep + "/" + phongThi.getSucChua() + "), vui lòng chọn phòng khác.");
             }
         }
 
@@ -298,21 +315,7 @@ public class ThiSinhService {
         }
 
         // Kiểm tra trùng giờ theo cặp (cùng ngày thi, khoảng giờ giao nhau)
-        for (int i = 0; i < tatCaCaThiCanKiemTra.size(); i++) {
-            for (int j = i + 1; j < tatCaCaThiCanKiemTra.size(); j++) {
-                CaThi a = tatCaCaThiCanKiemTra.get(i);
-                CaThi b = tatCaCaThiCanKiemTra.get(j);
-                if (a.getId().equals(b.getId())) continue;
-                if (biTrungGio(a, b)) {
-                    String tenMonA = a.getKyThiMonThi() != null && a.getKyThiMonThi().getMonThi() != null
-                            ? a.getKyThiMonThi().getMonThi().getTenMon() : ("ca thi #" + a.getId());
-                    String tenMonB = b.getKyThiMonThi() != null && b.getKyThiMonThi().getMonThi() != null
-                            ? b.getKyThiMonThi().getMonThi().getTenMon() : ("ca thi #" + b.getId());
-                    throw new BusinessException("Không thể đăng ký: môn '" + tenMonA + "' và môn '" + tenMonB
-                            + "' bị trùng ca thi (cùng ngày, giao giờ thi) cho sinh viên " + maSv + ".");
-                }
-            }
-        }
+        kiemTraTrungGio(tatCaCaThiCanKiemTra);
 
         java.util.List<ThiSinh> daTao = new java.util.ArrayList<>();
         for (CaThi caThi : caThiDuocChon) {
@@ -328,6 +331,24 @@ public class ThiSinhService {
             daTao.add(thiSinhRepository.save(thiSinh));
         }
         return daTao;
+    }
+
+    private void kiemTraTrungGio(java.util.List<CaThi> caThiCanKiemTra) {
+        for (int i = 0; i < caThiCanKiemTra.size(); i++) {
+            for (int j = i + 1; j < caThiCanKiemTra.size(); j++) {
+                CaThi a = caThiCanKiemTra.get(i);
+                CaThi b = caThiCanKiemTra.get(j);
+                if (a.getId().equals(b.getId())) continue;
+                if (biTrungGio(a, b)) {
+                    String tenMonA = a.getKyThiMonThi() != null && a.getKyThiMonThi().getMonThi() != null
+                            ? a.getKyThiMonThi().getMonThi().getTenMon() : ("ca thi #" + a.getId());
+                    String tenMonB = b.getKyThiMonThi() != null && b.getKyThiMonThi().getMonThi() != null
+                            ? b.getKyThiMonThi().getMonThi().getTenMon() : ("ca thi #" + b.getId());
+                    throw new BusinessException("Không thể đăng ký: môn '" + tenMonA + "' và môn '" + tenMonB
+                            + "' bị trùng ca thi (cùng ngày, giao giờ thi).");
+                }
+            }
+        }
     }
 
     private boolean biTrungGio(CaThi a, CaThi b) {

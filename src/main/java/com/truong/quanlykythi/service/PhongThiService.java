@@ -23,6 +23,14 @@ public class PhongThiService {
     }
 
     public Page<PhongThi> findAll(Pageable pageable) {
+        // Đảm bảo luôn có sort cố định theo ID giảm dần để tránh lỗi nhảy trang sau khi update (bản ghi bị đẩy xuống cuối)
+        if (pageable.getSort().isUnsorted()) {
+            pageable = org.springframework.data.domain.PageRequest.of(
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "id")
+            );
+        }
         return phongThiRepository.findAll(pageable);
     }
 

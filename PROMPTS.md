@@ -160,3 +160,27 @@ Sau khi sửa xong TỪNG hạng mục trong danh sách yêu cầu, cập nhật
 dồn lại cập nhật 1 lần ở cuối) để tránh quên mục đã làm khi danh sách yêu cầu dài.
 ```
 
+
+## 11. Chức năng "Tổng quan hệ thống 5 năm" cho QUẢN LÝ (đã triển khai — dùng khi cần mở rộng/sửa)
+
+Đặc tả: `docs/chuc-nang/3.12-tong-quan-5-nam.md`. Quy trình Specify → Plan → duyệt → Implement → Verify.
+
+```
+Đọc AGENTS.md, docs/chuc-nang/3.12-tong-quan-5-nam.md và CHANGELOG.md (mục Unreleased).
+
+Bối cảnh: chức năng /quan-ly/tong-quan-5-nam đã có (TongQuan5NamService, MoTaTongQuanBuilder,
+TongQuan5NamExcelService, TongQuan5NamController, view quan-ly/tong-quan-5-nam/). Giáo viên yêu cầu dữ liệu
+phải phủ kín 5 năm (đã có dữ liệu mẫu 2021-2022 … 2025-2026, đánh dấu '[DEMO-5NAM]').
+
+Việc cần làm: <mô tả thay đổi>. TRƯỚC KHI code: rà lại tên field/getter thật của entity (đừng đoán), nêu
+plan các file sẽ sửa, và chờ tôi duyệt.
+
+Ràng buộc bắt buộc (giữ nguyên):
+- Route dưới /quan-ly/** (ADMIN/GIANG_VIEN phải 403); tham số nhận dạng chuỗi rồi chuẩn hoá (soNam 3..5, khoaId
+  không hợp lệ -> bỏ lọc); JPQL tham số hoá; không th:utext; dữ liệu xuống Chart.js bằng th:inline="javascript".
+- Query GROUP BY theo tập kỳ thi, không N+1; kỳ DA_HUY không tính; năm học suy từ ngày nếu nam_hoc NULL/sai.
+- Ca "đã diễn ra" = HOAN_THANH hoặc ngay_thi < hôm nay. Năm hiện tại không dùng để so sánh YoY.
+- Mẫu số 0 -> "—", không hiện 0%/NaN. Excel: ô bắt đầu = + - @ phải có tiền tố '.
+- Dữ liệu mẫu: sửa tools/gen_seed_5_nam.py rồi sinh lại (không sửa tay file SQL); chạy 2 lần không nhân đôi.
+Cập nhật CHANGELOG.md sau từng hạng mục; chạy mvn clean test và báo kết quả thật.
+```

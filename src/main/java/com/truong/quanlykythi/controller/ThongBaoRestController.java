@@ -50,7 +50,9 @@ public class ThongBaoRestController {
 
     @PostMapping("/mark-read/{id}")
     public ResponseEntity<?> danhDauDaDoc(@PathVariable Long id) {
-        thongBaoService.danhDauDaDoc(id);
+        Optional<NguoiDung> userOpt = getCurrentUser();
+        if (userOpt.isEmpty()) return ResponseEntity.status(401).build();
+        thongBaoService.danhDauDaDoc(id, userOpt.get().getId());
         return ResponseEntity.ok().build();
     }
 

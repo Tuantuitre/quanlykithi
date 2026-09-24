@@ -107,7 +107,7 @@ public class KyThiController {
         }
     }
 
-    @GetMapping("/{id}/delete")
+    @PostMapping("/{id}/delete")
     @GhiNhatKy(loai = LoaiNhatKy.HANH_VI_QUAN_LY, hanhDong = "Xóa kỳ thi")
     public String deleteKyThi(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {

@@ -35,6 +35,11 @@ public class NguoiDung {
     @Transient
     private String lop;
 
+    public void setLop(String lop) {
+        this.lop = lop;
+        dongBoLopRef();
+    }
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "lop_id")
     private Lop lopRef;
@@ -60,6 +65,12 @@ public class NguoiDung {
     @JoinColumn(name = "khoa_id")
     private Khoa khoa;
 
+    public void setKhoa(Khoa khoa) {
+        this.khoa = khoa;
+        dongBoLopRef();
+    }
+
+    @Builder.Default
     @Column(name = "kich_hoat", nullable = false)
     private boolean kichHoat = true;
 
@@ -86,13 +97,11 @@ public class NguoiDung {
     protected void onCreate() {
         createdAt = LocalDateTime.now();
         updatedAt = LocalDateTime.now();
-        dongBoLopRef();
     }
 
     @PreUpdate
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
-        dongBoLopRef();
     }
 
     @PostLoad

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
@@ -6,155 +6,208 @@
 <head><title>Quản lý Môn thi — Hệ thống Quản lý Kỳ thi</title></head>
 <body>
 <div layout:fragment="content">
-  <div class="flex flex-col w-full gap-space-lg">
+  <div class="flex flex-col w-full gap-space-lg pb-space-2xl">
     
-    <!-- Top banner with back button to Ky Thi -->
-    <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
-      <div class="flex flex-col gap-space-2xs">
-        <div class="flex items-center gap-2 mb-2">
-            <a th:href="@{/quan-ly/ky-thi}" class="flex items-center text-outline hover:text-primary transition-colors font-label-md font-medium">
-                <span class="material-symbols-outlined text-[18px]">arrow_back</span>
-                Danh sách kỳ thi
-            </a>
+    <!-- HEADER -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
+        <div class="flex flex-col space-y-space-xs">
+            <div class="flex items-center gap-2 mb-1">
+                <a th:href="@{/quan-ly/ky-thi}" class="inline-flex items-center gap-1 text-outline hover:text-primary transition-colors font-label-md font-medium px-space-sm py-1 rounded-lg bg-surface-container-low hover:bg-surface-container shadow-sm">
+                    <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                    Danh sách kỳ thi
+                </a>
+            </div>
+            <h1 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight" th:text="${'Môn thi trong: ' + kyThi.tenKyThi}">
+              Môn thi trong Kỳ thi
+            </h1>
+            <p class="font-body-sm text-body-sm text-on-surface-variant" th:text="${'Thời gian: ' + #temporals.format(kyThi.ngayBatDau, 'dd/MM/yyyy') + ' đến ' + #temporals.format(kyThi.ngayKetThuc, 'dd/MM/yyyy')}"></p>
         </div>
-        <h1 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight" th:text="${'Môn thi trong: ' + kyThi.tenKyThi}">
-          Môn thi trong Kỳ thi
-        </h1>
-        <p class="font-body-md text-outline" th:text="${'Thời gian: ' + #temporals.format(kyThi.ngayBatDau, 'dd/MM/yyyy') + ' đến ' + #temporals.format(kyThi.ngayKetThuc, 'dd/MM/yyyy')}"></p>
-      </div>
     </div>
 
     <!-- Alert Messages -->
-    <div th:if="${successMessage}" class="bg-primary-container text-on-primary-container p-space-md rounded-lg font-body-md">
-        <span class="material-symbols-outlined align-middle mr-2">check_circle</span>
+    <div th:if="${successMessage}" class="bg-primary-container text-on-primary-container p-space-md rounded-xl font-body-md flex items-center shadow-sm border border-primary/20">
+        <span class="material-symbols-outlined mr-2">check_circle</span>
         <span th:text="${successMessage}"></span>
     </div>
-    <div th:if="${errorMessage}" class="bg-error-container text-on-error-container p-space-md rounded-lg font-body-md">
-        <span class="material-symbols-outlined align-middle mr-2">error</span>
+    <div th:if="${errorMessage}" class="bg-error-container text-on-error-container p-space-md rounded-xl font-body-md flex items-center shadow-sm border border-error/20">
+        <span class="material-symbols-outlined mr-2">error</span>
         <span th:text="${errorMessage}"></span>
     </div>
 
-    <div class="flex flex-col xl:flex-row gap-space-md items-start">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
         
-        <!-- Cột trái: Danh sách môn thi đã gán -->
-        <div class="w-full xl:w-2/3 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
-            <h2 class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight mb-space-md">Danh sách Môn thi</h2>
+        <!-- LEFT: TABLE (8 COLS) -->
+        <div class="xl:col-span-8 flex flex-col space-y-space-md">
+            <div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col border border-surface-container/50">
+                <div class="p-space-md border-b border-surface-container flex justify-between items-center bg-surface-container-low/30">
+                    <div>
+                        <h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Danh sách Môn thi</h2>
+                        <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Các môn thi đã gán cho kỳ thi này.</p>
+                    </div>
+                    <span class="font-label-sm text-label-sm bg-primary/10 text-primary px-space-sm py-1.5 rounded-full font-semibold border border-primary/20" th:text="${ktmtPage.totalElements} + ' môn'">0 môn</span>
+                </div>
             
-            <div class="overflow-x-auto w-full">
-                <table class="w-full text-left font-body-md text-body-md">
-                    <thead>
-                    <tr class="bg-surface-container-low text-outline font-label-sm text-label-sm uppercase tracking-wider">
-                        <th class="py-space-xs px-space-sm rounded-l-lg">Mã môn</th>
-                        <th class="py-space-xs px-space-sm">Tên môn</th>
-                        <th class="py-space-xs px-space-sm">Ngày thi</th>
-                        <th class="py-space-xs px-space-sm">Thời lượng</th>
-                        <th class="py-space-xs px-space-sm">Ca thi</th>
-                        <th class="py-space-xs px-space-sm text-right rounded-r-lg">Thao tác</th>
-                    </tr>
-                    </thead>
-                    <tbody class="divide-y-0 font-body-md">
-                    <tr th:each="ktmt : ${ktmtPage.content}" class="hover:bg-surface-container-low/50 transition-colors">
-                        <td class="py-space-sm px-space-sm font-data-tabular font-semibold" th:text="${ktmt.monThi.maMon}">CSDL</td>
-                        <td class="py-space-sm px-space-sm font-semibold text-primary" th:text="${ktmt.monThi.tenMon}">Cơ sở dữ liệu</td>
-                        <td class="py-space-sm px-space-sm font-data-tabular" th:text="${ktmt.ngayThi != null ? #temporals.format(ktmt.ngayThi, 'dd/MM/yyyy') : 'Chưa có'}">15/12/2026</td>
-                        <td class="py-space-sm px-space-sm" th:text="${ktmt.monThi.thoiLuongPhut + ' phút'}">90 phút</td>
-                        <td class="py-space-sm px-space-sm">
-                            <div class="flex items-center gap-2">
-                                <a th:href="@{'/quan-ly/ky-thi-mon-thi/' + ${ktmt.id} + '/ca-thi'}"
-                                   class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-label-sm font-semibold bg-primary text-on-primary hover:opacity-90 shadow-sm transition-opacity">
-                                    <span class="material-symbols-outlined text-[16px]">schedule</span>
-                                    Ca thi
-                                </a>
-                                <a th:href="@{'/quan-ly/ky-thi/' + ${kyThi.id} + '/mon-thi/' + ${ktmt.id} + '/chi-tiet'}"
-                                   class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-label-sm font-semibold bg-surface-container hover:bg-tertiary hover:text-on-tertiary text-on-surface shadow-sm transition-opacity">
-                                    <span class="material-symbols-outlined text-[16px]">analytics</span>
-                                    Chi tiết
-                                </a>
-                            </div>
-                        </td>
-                        <td class="py-space-sm px-space-sm text-right flex justify-end gap-2">
-                            <span th:if="${hoanThanhMap.get(ktmt.id)}"
-                                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary text-on-primary text-xs font-semibold whitespace-nowrap"
-                                  title="Môn thi đã có ca thi Hoàn thành, không thể xoá khỏi kỳ thi">
-                                <span class="material-symbols-outlined text-[13px]">lock</span>
-                                Đã hoàn thành
-                            </span>
-                            <form th:unless="${hoanThanhMap.get(ktmt.id)}"
-                                  th:action="@{/quan-ly/ky-thi/{kId}/mon-thi/{id}/xoa(kId=${kyThi.id}, id=${ktmt.id})}" method="post" onsubmit="return confirm('Bạn có chắc chắn muốn gỡ môn thi này khỏi kỳ thi?');">
-                                <button type="submit" class="p-1 text-on-surface-variant hover:text-error rounded hover:bg-surface-container" title="Xoá">
-                                    <span class="material-symbols-outlined text-[18px]">delete</span>
-                                </button>
-                            </form>
-                        </td>
-                    </tr>
-                    <tr th:if="${#lists.isEmpty(ktmtPage.content)}">
-                        <td colspan="6" class="py-space-lg text-center text-outline">Kỳ thi này chưa có môn thi nào.</td>
-                    </tr>
-                    </tbody>
-                </table>
-            </div>
+                <div class="overflow-x-auto w-full">
+                    <table class="w-full text-left font-body-md text-body-md border-collapse">
+                        <thead>
+                        <tr class="bg-surface-container-low/50 text-outline font-label-sm text-label-sm uppercase tracking-wider">
+                            <th class="py-space-sm px-space-md font-semibold border-b border-surface-container">Mã môn</th>
+                            <th class="py-space-sm px-space-md font-semibold border-b border-surface-container">Tên môn</th>
+                            <th class="py-space-sm px-space-md font-semibold border-b border-surface-container">Ngày thi</th>
+                            <th class="py-space-sm px-space-md font-semibold border-b border-surface-container">Thời lượng</th>
+                            <th class="py-space-sm px-space-md font-semibold border-b border-surface-container">Ca thi</th>
+                            <th class="py-space-sm px-space-md font-semibold text-right border-b border-surface-container">Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody class="divide-y divide-surface-container font-body-md">
+                        <tr th:each="ktmt : ${ktmtPage.content}" class="hover:bg-surface-container-low/50 transition-colors group">
+                            <td class="py-space-sm px-space-md">
+                                <span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container font-data-tabular text-[12px] font-bold text-on-surface" th:text="${ktmt.monThi.maMon}">CSDL</span>
+                            </td>
+                            <td class="py-space-sm px-space-md font-label-md font-bold text-primary group-hover:text-on-surface transition-colors" th:text="${ktmt.monThi.tenMon}">Cơ sở dữ liệu</td>
+                            <td class="py-space-sm px-space-md font-data-tabular text-on-surface-variant" th:text="${ktmt.ngayThi != null ? #temporals.format(ktmt.ngayThi, 'dd/MM/yyyy') : 'Chưa có'}">15/12/2026</td>
+                            <td class="py-space-sm px-space-md">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-high font-label-sm text-label-sm font-semibold text-on-surface" th:text="${ktmt.monThi.thoiLuongPhut + ' phút'}">90 phút</span>
+                            </td>
+                            <td class="py-space-sm px-space-md">
+                                <div class="flex items-center gap-2">
+                                    <a th:href="@{'/quan-ly/ky-thi-mon-thi/' + ${ktmt.id} + '/ca-thi'}"
+                                       class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-label-sm font-semibold bg-primary text-on-primary hover:opacity-90 shadow-sm transition-opacity">
+                                        <span class="material-symbols-outlined text-[16px]">schedule</span>
+                                        Ca thi
+                                    </a>
+                                    <a th:href="@{'/quan-ly/ky-thi/' + ${kyThi.id} + '/mon-thi/' + ${ktmt.id} + '/chi-tiet'}"
+                                       class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-label-sm font-semibold bg-surface-container hover:bg-tertiary hover:text-on-tertiary text-on-surface shadow-sm transition-all">
+                                        <span class="material-symbols-outlined text-[16px]">analytics</span>
+                                        Chi tiết
+                                    </a>
+                                </div>
+                            </td>
+                            <td class="py-space-sm px-space-md text-right">
+                                <div class="flex items-center justify-end gap-2">
+                                    <span th:if="${hoanThanhMap.get(ktmt.id)}"
+                                          class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-primary/10 text-primary text-xs font-semibold whitespace-nowrap border border-primary/20"
+                                          title="Môn thi đã có ca thi Hoàn thành, không thể xoá khỏi kỳ thi">
+                                        <span class="material-symbols-outlined text-[13px]">lock</span>
+                                        Đã hoàn thành
+                                    </span>
+                                    <form th:unless="${hoanThanhMap.get(ktmt.id)}"
+                                          th:action="@{/quan-ly/ky-thi/{kId}/mon-thi/{id}/xoa(kId=${kyThi.id}, id=${ktmt.id})}" method="post" onsubmit="return confirm('Bạn có chắc chắn muốn gỡ môn thi này khỏi kỳ thi?');">
+                                        <button type="submit" class="p-2 rounded-lg bg-surface-container-lowest hover:bg-error-container hover:text-error text-on-surface-variant transition-all shadow-sm border border-surface-container" title="Xoá">
+                                            <span class="material-symbols-outlined text-[18px]">delete</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(ktmtPage.content)}">
+                            <td colspan="6" class="py-space-xl text-center text-outline">
+                                <div class="flex flex-col items-center justify-center space-y-2">
+                                    <div class="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center mb-2">
+                                        <span class="material-symbols-outlined text-[32px] text-surface-container-highest">menu_book</span>
+                                    </div>
+                                    <p class="font-label-md text-label-md text-on-surface font-semibold">Chưa có môn thi</p>
+                                    <p class="font-body-sm text-body-sm text-on-surface-variant">Thêm môn thi từ form bên phải.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
 
-            <!-- Phân trang -->
-            <div class="mt-space-md flex justify-center gap-space-xs font-label-md" th:if="${ktmtPage.totalPages > 1}">
-                <a th:each="i : ${#numbers.sequence(0, ktmtPage.totalPages - 1)}"
-                   th:href="@{/quan-ly/ky-thi/{id}/mon-thi(id=${kyThi.id}, page=${i})}"
-                   th:text="${i + 1}"
-                   th:classappend="${currentPage == i ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface'}"
-                   class="w-8 h-8 rounded flex items-center justify-center hover:bg-primary-container hover:text-on-primary-container transition-colors">
-                </a>
+                <!-- Pagination -->
+                <div class="flex flex-col sm:flex-row items-center justify-between px-space-md py-space-sm bg-surface-container-low/30 gap-space-sm border-t border-surface-container" th:if="${ktmtPage.totalPages > 1}">
+                    <span class="font-body-sm text-body-sm text-on-surface-variant">
+                        Trang <strong class="text-on-surface font-semibold" th:text="${currentPage + 1}">1</strong> / <strong class="text-on-surface font-semibold" th:text="${ktmtPage.totalPages}">5</strong>
+                    </span>
+                    <div class="flex items-center gap-space-2xs">
+                        <a th:each="i : ${#numbers.sequence(0, ktmtPage.totalPages - 1)}"
+                           th:href="@{/quan-ly/ky-thi/{id}/mon-thi(id=${kyThi.id}, page=${i})}"
+                           th:text="${i + 1}"
+                           th:class="${currentPage == i} ? 'w-8 h-8 flex items-center justify-center rounded bg-primary text-on-primary font-label-sm font-semibold shadow-sm' : 'w-8 h-8 flex items-center justify-center rounded bg-surface-container-lowest border border-surface-container hover:bg-surface-container-high text-on-surface font-label-sm transition-colors shadow-sm'">
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <!-- Cột phải: Form thêm môn thi -->
-        <div class="w-full xl:w-1/3 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
-            <h2 class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight mb-space-md">Thêm Môn thi</h2>
+        <!-- RIGHT: FORM (4 COLS) -->
+        <div class="xl:col-span-4 flex flex-col space-y-space-md">
+            <div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col border border-surface-container/50 sticky top-24 relative">
+                <div class="absolute top-0 left-0 w-full h-1 bg-primary"></div>
+                <div class="p-space-md border-b border-surface-container bg-surface-container-low/30 mt-1">
+                    <div class="flex items-center gap-space-xs">
+                        <div class="w-8 h-8 rounded bg-primary/10 text-primary flex items-center justify-center">
+                            <span class="material-symbols-outlined text-[20px]">add_circle</span>
+                        </div>
+                        <h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Thêm Môn thi</h2>
+                    </div>
+                </div>
             
-            <form th:action="@{/quan-ly/ky-thi/{id}/mon-thi(id=${kyThi.id})}" th:object="${formDTO}" method="post" class="flex flex-col gap-space-md">
-                
-                <!-- Toggle switch / Tabs for Existing vs New -->
-                <div class="flex p-1 bg-surface-container-low rounded-lg">
-                    <button type="button" id="tabExisting" onclick="switchTab('existing')" class="flex-1 py-1.5 font-label-sm font-semibold rounded-md bg-surface text-on-surface shadow-sm">Chọn môn có sẵn</button>
-                    <button type="button" id="tabNew" onclick="switchTab('new')" class="flex-1 py-1.5 font-label-sm font-semibold rounded-md text-outline hover:text-on-surface transition-colors">Tạo môn mới</button>
-                </div>
-
-                <!-- Section: Existing -->
-                <div id="secExisting" class="flex flex-col gap-space-2xs">
-                    <label for="monThiId" class="font-label-sm text-label-sm font-semibold text-on-surface">Môn thi</label>
-                    <select id="monThiId" th:field="*{monThiId}" class="px-space-sm py-2 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary outline-none font-body-md text-on-surface">
-                        <option value="">-- Chọn môn thi --</option>
-                        <option th:each="mt : ${allMonThi}" th:value="${mt.id}" th:text="${mt.maMon + ' - ' + mt.tenMon + ' (' + mt.thoiLuongPhut + 'p)'}"></option>
-                    </select>
-                </div>
-
-                <!-- Section: New -->
-                <div id="secNew" class="hidden flex-col gap-space-md">
-                    <div class="flex flex-col gap-space-2xs">
-                        <label for="maMonMoi" class="font-label-sm text-label-sm font-semibold text-on-surface">Mã môn học</label>
-                        <input type="text" id="maMonMoi" th:field="*{maMonMoi}" class="px-space-sm py-2 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary outline-none font-body-md text-on-surface" placeholder="VD: INT1234">
+                <form th:action="@{/quan-ly/ky-thi/{id}/mon-thi(id=${kyThi.id})}" th:object="${formDTO}" method="post" class="flex flex-col gap-space-md p-space-md">
+                    
+                    <!-- Toggle switch / Tabs for Existing vs New -->
+                    <div class="flex p-1 bg-surface-container-low rounded-lg shadow-inner">
+                        <button type="button" id="tabExisting" onclick="switchTab('existing')" class="flex-1 py-1.5 font-label-sm font-semibold rounded-md bg-surface text-on-surface shadow-sm transition-all">Chọn môn có sẵn</button>
+                        <button type="button" id="tabNew" onclick="switchTab('new')" class="flex-1 py-1.5 font-label-sm font-semibold rounded-md text-outline hover:text-on-surface transition-all">Tạo môn mới</button>
                     </div>
-                    <div class="flex flex-col gap-space-2xs">
-                        <label for="tenMonMoi" class="font-label-sm text-label-sm font-semibold text-on-surface">Tên môn học</label>
-                        <input type="text" id="tenMonMoi" th:field="*{tenMonMoi}" class="px-space-sm py-2 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary outline-none font-body-md text-on-surface" placeholder="VD: Lập trình Java">
-                    </div>
-                    <div class="flex flex-col gap-space-2xs">
-                        <label for="thoiLuongPhutMoi" class="font-label-sm text-label-sm font-semibold text-on-surface">Thời lượng (phút)</label>
-                        <input type="number" id="thoiLuongPhutMoi" th:field="*{thoiLuongPhutMoi}" class="px-space-sm py-2 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary outline-none font-body-md text-on-surface" placeholder="90">
-                    </div>
-                </div>
 
-                <!-- Common Date -->
-                <div class="flex flex-col gap-space-2xs border-t border-outline-variant pt-space-md">
-                    <label for="ngayThi" class="font-label-sm text-label-sm font-semibold text-on-surface">Ngày thi *</label>
-                    <input type="date" id="ngayThi" th:field="*{ngayThi}" class="px-space-sm py-2 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary outline-none font-body-md text-on-surface" required>
-                    <span th:if="${#fields.hasErrors('ngayThi')}" th:errors="*{ngayThi}" class="text-error font-body-sm"></span>
-                </div>
+                    <!-- Section: Existing -->
+                    <div id="secExisting" class="flex flex-col gap-space-2xs">
+                        <label for="monThiId" class="font-label-sm text-label-sm font-semibold text-on-surface">Môn thi <span class="text-error">*</span></label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-3 top-2.5 text-outline text-[20px] pointer-events-none">menu_book</span>
+                            <select id="monThiId" th:field="*{monThiId}" class="w-full pl-10 pr-space-sm py-2 rounded-lg bg-surface-container-low border border-surface-container focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface transition-all shadow-sm appearance-none">
+                                <option value="">-- Chọn môn thi --</option>
+                                <option th:each="mt : ${allMonThi}" th:value="${mt.id}" th:text="${mt.maMon + ' - ' + mt.tenMon + ' (' + mt.thoiLuongPhut + 'p)'}"></option>
+                            </select>
+                            <span class="material-symbols-outlined absolute right-3 top-2.5 text-[18px] text-outline pointer-events-none">expand_more</span>
+                        </div>
+                    </div>
 
-                <div class="flex mt-space-xs">
-                    <button type="submit" class="flex-1 bg-primary text-on-primary py-2 rounded-lg font-label-md font-semibold hover:opacity-90 transition-opacity">
-                        Thêm vào kỳ thi
-                    </button>
-                </div>
-            </form>
+                    <!-- Section: New -->
+                    <div id="secNew" class="hidden flex-col gap-space-md">
+                        <div class="flex flex-col gap-space-2xs">
+                            <label for="maMonMoi" class="font-label-sm text-label-sm font-semibold text-on-surface">Mã môn học</label>
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3 top-2.5 text-outline text-[20px] pointer-events-none">tag</span>
+                                <input type="text" id="maMonMoi" th:field="*{maMonMoi}" class="w-full pl-10 pr-space-sm py-2 rounded-lg bg-surface-container-low border border-surface-container focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface transition-all shadow-sm" placeholder="VD: INT1234">
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-space-2xs">
+                            <label for="tenMonMoi" class="font-label-sm text-label-sm font-semibold text-on-surface">Tên môn học</label>
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3 top-2.5 text-outline text-[20px] pointer-events-none">menu_book</span>
+                                <input type="text" id="tenMonMoi" th:field="*{tenMonMoi}" class="w-full pl-10 pr-space-sm py-2 rounded-lg bg-surface-container-low border border-surface-container focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface transition-all shadow-sm" placeholder="VD: Lập trình Java">
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-space-2xs">
+                            <label for="thoiLuongPhutMoi" class="font-label-sm text-label-sm font-semibold text-on-surface">Thời lượng (phút)</label>
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3 top-2.5 text-outline text-[20px] pointer-events-none">timer</span>
+                                <input type="number" id="thoiLuongPhutMoi" th:field="*{thoiLuongPhutMoi}" class="w-full pl-10 pr-space-sm py-2 rounded-lg bg-surface-container-low border border-surface-container focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface transition-all shadow-sm" placeholder="90">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Common Date -->
+                    <div class="flex flex-col gap-space-2xs border-t border-outline-variant pt-space-md">
+                        <label for="ngayThi" class="font-label-sm text-label-sm font-semibold text-on-surface">Ngày thi <span class="text-error">*</span></label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-3 top-2.5 text-outline text-[20px] pointer-events-none">calendar_today</span>
+                            <input type="date" id="ngayThi" th:field="*{ngayThi}" class="w-full pl-10 pr-space-sm py-2 rounded-lg bg-surface-container-low border border-surface-container focus:border-primary focus:bg-surface-container-lowest outline-none font-body-md text-on-surface transition-all shadow-sm" required>
+                        </div>
+                        <span th:if="${#fields.hasErrors('ngayThi')}" th:errors="*{ngayThi}" class="text-error font-body-sm"></span>
+                    </div>
+
+                    <div class="flex mt-space-xs pt-space-md border-t border-surface-container">
+                        <button type="submit" class="flex-1 bg-primary text-on-primary py-2.5 rounded-lg font-label-md font-semibold hover:bg-primary-container hover:text-on-primary-container shadow-md transition-all active:scale-95 flex items-center justify-center gap-1">
+                            <span class="material-symbols-outlined text-[18px]">add</span>
+                            <span>Thêm vào kỳ thi</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
   </div>
@@ -169,8 +222,8 @@
         var iptMa = document.getElementById('maMonMoi');
         
         if (mode === 'existing') {
-            tabEx.className = "flex-1 py-1.5 font-label-sm font-semibold rounded-md bg-surface text-on-surface shadow-sm";
-            tabNew.className = "flex-1 py-1.5 font-label-sm font-semibold rounded-md text-outline hover:text-on-surface transition-colors";
+            tabEx.className = "flex-1 py-1.5 font-label-sm font-semibold rounded-md bg-surface text-on-surface shadow-sm transition-all";
+            tabNew.className = "flex-1 py-1.5 font-label-sm font-semibold rounded-md text-outline hover:text-on-surface transition-all";
             secEx.classList.remove("hidden");
             secEx.classList.add("flex");
             secNew.classList.remove("flex");
@@ -180,8 +233,8 @@
             document.getElementById('tenMonMoi').value = "";
             document.getElementById('thoiLuongPhutMoi').value = "";
         } else {
-            tabNew.className = "flex-1 py-1.5 font-label-sm font-semibold rounded-md bg-surface text-on-surface shadow-sm";
-            tabEx.className = "flex-1 py-1.5 font-label-sm font-semibold rounded-md text-outline hover:text-on-surface transition-colors";
+            tabNew.className = "flex-1 py-1.5 font-label-sm font-semibold rounded-md bg-surface text-on-surface shadow-sm transition-all";
+            tabEx.className = "flex-1 py-1.5 font-label-sm font-semibold rounded-md text-outline hover:text-on-surface transition-all";
             secNew.classList.remove("hidden");
             secNew.classList.add("flex");
             secEx.classList.remove("flex");
@@ -194,4 +247,3 @@
 </div>
 </body>
 </html>
-

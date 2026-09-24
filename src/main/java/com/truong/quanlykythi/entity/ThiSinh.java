@@ -91,6 +91,7 @@ public class ThiSinh {
     @JoinColumn(name = "phong_thi_id")
     private PhongThi phongThi;
 
+    @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(name = "trang_thai", nullable = false)
     private TrangThaiThiSinh trangThai = TrangThaiThiSinh.BINH_THUONG;
@@ -108,16 +109,11 @@ public class ThiSinh {
     protected void onCreate() {
         createdAt = LocalDateTime.now();
         updatedAt = LocalDateTime.now();
-        // Lưới an toàn - bình thường setLop()/setKhoa() ở trên đã đồng bộ xong từ lúc
-        // gọi setter; dòng này chỉ đảm bảo đúng cho trường hợp field bị set trực tiếp
-        // (Builder, phản chiếu) bỏ qua setter.
-        dongBoLopRef();
     }
 
     @PreUpdate
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
-        dongBoLopRef();
     }
 
     @PostLoad

@@ -27,6 +27,7 @@ public class ThongBao {
     @Column(name = "loai_thong_bao", nullable = false, length = 50)
     private LoaiThongBao loaiThongBao;
 
+    @Builder.Default
     @Column(name = "da_doc", nullable = false)
     private Boolean daDoc = false;
 

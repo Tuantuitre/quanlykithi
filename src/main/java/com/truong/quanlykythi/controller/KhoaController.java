@@ -1,5 +1,8 @@
 package com.truong.quanlykythi.controller;
 
+import com.truong.quanlykythi.exception.BusinessException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.truong.quanlykythi.aop.GhiNhatKy;
 import com.truong.quanlykythi.dto.KhoaDTO;
 import com.truong.quanlykythi.dto.KhoaHocDTO;
@@ -31,6 +34,8 @@ import java.util.Map;
 @Controller
 @RequestMapping("/quan-ly/khoa")
 public class KhoaController {
+
+    private static final Logger log = LoggerFactory.getLogger(KhoaController.class);
 
     private final KhoaService khoaService;
     private final KhoaHocService khoaHocService;
@@ -80,8 +85,11 @@ public class KhoaController {
         try {
             Khoa khoa = khoaService.save(dto);
             redirectAttributes.addFlashAttribute("successMessage", "Đã tạo khoa: " + khoa.getTenKhoa());
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",  e.getMessage());
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        log.error("Loi he thong khi xu ly request tai KhoaController.create", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
         }
         return "redirect:/quan-ly/khoa";
     }
@@ -100,8 +108,11 @@ public class KhoaController {
         try {
             khoaService.save(dto);
             redirectAttributes.addFlashAttribute("successMessage", "Đã cập nhật khoa.");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",  e.getMessage());
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        log.error("Loi he thong khi xu ly request tai KhoaController.update", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
         }
         return "redirect:/quan-ly/khoa";
     }
@@ -112,8 +123,11 @@ public class KhoaController {
         try {
             khoaService.deleteById(id);
             redirectAttributes.addFlashAttribute("successMessage", "Đã xóa khoa.");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",  e.getMessage());
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        log.error("Loi he thong khi xu ly request tai KhoaController.delete", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
         }
         return "redirect:/quan-ly/khoa";
     }
@@ -132,8 +146,11 @@ public class KhoaController {
         try {
             KhoaHoc khoaHoc = khoaHocService.save(dto);
             redirectAttributes.addFlashAttribute("successMessage", "Đã tạo khóa học: " + khoaHoc.getTenKhoaHoc());
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",  e.getMessage());
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        log.error("Loi he thong khi xu ly request tai KhoaController.createKhoaHoc", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
         }
         return "redirect:/quan-ly/khoa";
     }
@@ -152,8 +169,11 @@ public class KhoaController {
         try {
             khoaHocService.save(dto);
             redirectAttributes.addFlashAttribute("successMessage", "Đã cập nhật khóa học.");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",  e.getMessage());
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        log.error("Loi he thong khi xu ly request tai KhoaController.updateKhoaHoc", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
         }
         return "redirect:/quan-ly/khoa";
     }
@@ -164,8 +184,11 @@ public class KhoaController {
         try {
             khoaHocService.deleteById(id);
             redirectAttributes.addFlashAttribute("successMessage", "Đã xóa khóa học.");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",  e.getMessage());
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        log.error("Loi he thong khi xu ly request tai KhoaController.deleteKhoaHoc", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
         }
         return "redirect:/quan-ly/khoa";
     }
@@ -199,8 +222,11 @@ public class KhoaController {
         try {
             Lop lop = lopService.save(dto);
             redirectAttributes.addFlashAttribute("successMessage", "Đã tạo lớp: " + lop.getTenLop());
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",  e.getMessage());
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        log.error("Loi he thong khi xu ly request tai KhoaController.taoLop", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
         }
         return "redirect:/quan-ly/khoa/" + khoaId + "/lop";
     }
@@ -221,8 +247,11 @@ public class KhoaController {
         try {
             lopService.save(dto);
             redirectAttributes.addFlashAttribute("successMessage", "Đã cập nhật lớp.");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",  e.getMessage());
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        log.error("Loi he thong khi xu ly request tai KhoaController.suaLop", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
         }
         return "redirect:/quan-ly/khoa/" + khoaId + "/lop";
     }
@@ -234,8 +263,11 @@ public class KhoaController {
         try {
             lopService.deleteById(id);
             redirectAttributes.addFlashAttribute("successMessage", "Đã xóa lớp.");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",  e.getMessage());
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        log.error("Loi he thong khi xu ly request tai KhoaController.xoaLop", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi hệ thống xảy ra khi lưu dữ liệu. Vui lòng thử lại!");
         }
         return "redirect:/quan-ly/khoa/" + khoaId + "/lop";
     }

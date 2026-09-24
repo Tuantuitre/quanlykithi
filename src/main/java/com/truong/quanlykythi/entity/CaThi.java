@@ -24,6 +24,7 @@ public class CaThi {
     @Column(name = "gio_ket_thuc", nullable = false)
     private LocalTime gioKetThuc;
 
+    @Builder.Default
     @Enumerated(EnumType.STRING)
     @org.hibernate.annotations.JdbcTypeCode(java.sql.Types.VARCHAR)
     @Column(name = "trang_thai", nullable = false, columnDefinition = "varchar(30)")
