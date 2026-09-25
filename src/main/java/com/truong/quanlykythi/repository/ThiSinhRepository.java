@@ -44,21 +44,25 @@ public interface ThiSinhRepository extends JpaRepository<ThiSinh, Long> {
            "AND (:khoaId IS NULL OR t.khoa.id = :khoaId)")
     long demThiSinhDuyNhat(@Param("kyThiIds") List<Long> kyThiIds, @Param("khoaId") Long khoaId);
 
-    @Query("SELECT m.id, m.tenMon, COUNT(t) FROM ThiSinh t " +
-           "JOIN t.caThi.kyThiMonThi.monThi m " +
-           "WHERE t.caThi.kyThiMonThi.kyThi.id IN :kyThiIds " +
+    /** Mỗi dòng: [monThiId, maMon, tenMon, số lượt thí sinh], giảm dần. Truyền Pageable để lấy Top N. */
+    @Query("SELECT m.id, m.maMon, m.tenMon, COUNT(t) FROM ThiSinh t " +
+           "JOIN t.caThi ct JOIN ct.kyThiMonThi ktmt JOIN ktmt.monThi m " +
+           "WHERE ktmt.kyThi.id IN :kyThiIds " +
            "AND (:khoaId IS NULL OR t.khoa.id = :khoaId) " +
-           "GROUP BY m.id, m.tenMon " +
-           "ORDER BY COUNT(t) DESC")
+           "GROUP BY m.id, m.maMon, m.tenMon " +
+           "ORDER BY COUNT(t) DESC, m.tenMon ASC")
     List<Object[]> topMonThiTheoLuotThiSinh(@Param("kyThiIds") List<Long> kyThiIds, 
                                             @Param("khoaId") Long khoaId, 
                                             Pageable pageable);
 
-    @Query("SELECT k.id, k.tenKhoa, COUNT(t) FROM ThiSinh t " +
-           "JOIN t.khoa k " +
-           "WHERE t.caThi.kyThiMonThi.kyThi.id IN :kyThiIds " +
-           "GROUP BY k.id, k.tenKhoa " +
-           "ORDER BY COUNT(t) DESC")
+    /**
+     * Mỗi dòng: [kyThiId, khoaId, tenKhoa, số lượt thí sinh]. LEFT JOIN để thí sinh CHƯA gán khoa vẫn được đếm
+     * (khoaId và tenKhoa = null -> service gom vào nhóm "Chưa xác định khoa").
+     */
+    @Query("SELECT ktmt.kyThi.id, k.id, k.tenKhoa, COUNT(t) FROM ThiSinh t " +
+           "JOIN t.caThi ct JOIN ct.kyThiMonThi ktmt LEFT JOIN t.khoa k " +
+           "WHERE ktmt.kyThi.id IN :kyThiIds " +
+           "GROUP BY ktmt.kyThi.id, k.id, k.tenKhoa")
     List<Object[]> thongKeThiSinhTheoKhoa(@Param("kyThiIds") List<Long> kyThiIds);
 
     // ============================================

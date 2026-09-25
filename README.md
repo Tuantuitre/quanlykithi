@@ -40,22 +40,24 @@ thí sinh; chia phòng thi tự động từ file Excel và phân công giảng 
                                                  # chọn giảng viên coi thi
 ```
 
-## Tổng quan hệ thống 5 năm & dữ liệu mẫu
+## Tổng quan hệ thống 5 năm (dữ liệu thật)
 
-Chức năng mới cho vai trò QUẢN LÝ: `/quan-ly/tong-quan-5-nam` (đặc tả `docs/chuc-nang/3.12-tong-quan-5-nam.md`).
+Chức năng cho vai trò QUẢN LÝ: `/quan-ly/tong-quan-5-nam` (đặc tả `docs/chuc-nang/3.12-tong-quan-5-nam.md`).
+Màn hình **chỉ đọc dữ liệu thật đang có trong CSDL** — không còn dữ liệu mô phỏng, không có script sinh dữ liệu.
+Năm học nào chưa có kỳ thi nào thì hiện "—" (biểu đồ để trống), không tự điền số.
 
-Nạp CSDL (chọn 1 trong 2 cách):
 ```bash
-# Cách 1 — CSDL mới hoàn toàn: import bản đầy đủ (tự tạo & thay thế database quanlykythi)
-mysql -u root -p --default-character-set=utf8mb4 < sql/quanlykythi_full_5nam.sql
-
-# Cách 2 — CSDL đã ở schema 3NF (đã chạy 03 + 05): chỉ thêm phần mới
+# CSDL mới: import bản CSDL gốc (đã chuẩn hoá 3NF) rồi chuẩn hoá cột năm học (chạy lại nhiều lần an toàn)
+mysql -u root -p --default-character-set=utf8mb4 < sql/quanlykythi_full_3nf.sql
 mysql -u root -p --default-character-set=utf8mb4 quanlykythi < sql/06_backfill_nam_hoc.sql
-mysql -u root -p --default-character-set=utf8mb4 quanlykythi < sql/06_du_lieu_mau_5_nam.sql
+
+# CSDL cũ từng nạp dữ liệu mô phỏng (06_du_lieu_mau_5_nam / quanlykythi_full_5nam): gỡ phần mô phỏng, giữ dữ liệu thật
+mysqldump -u root -p quanlykythi > backup_truoc_khi_go.sql
+mysql -u root -p --default-character-set=utf8mb4 quanlykythi < sql/07_go_du_lieu_mau_5_nam.sql
 ```
-Bỏ dữ liệu mẫu (giữ dữ liệu thật): `sql/06_xoa_du_lieu_mau_5_nam.sql`. Sinh lại dữ liệu mẫu:
-`python3 tools/gen_seed_5_nam.py > sql/06_du_lieu_mau_5_nam.sql` (chạy ở thư mục gốc dự án).
-Dữ liệu mẫu chỉ mô phỏng lịch sử để demo — đừng để lẫn vào dữ liệu thật.
+
+Muốn màn hình phủ đủ 5 năm thì CSDL phải có **lịch sử thật** của 5 năm đó. Lưu ý: ứng dụng chặn thêm thí sinh vào
+ca thi đã qua, nên hồ sơ các kỳ thi cũ không nhập được qua giao diện/Excel — phải nạp bằng SQL từ danh sách thật của khoa.
 
 ## Bắt đầu phát triển với Antigravity (hoặc agent tương tự)
 

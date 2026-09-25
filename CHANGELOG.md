@@ -4,6 +4,20 @@
 tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Unreleased]
+### Fixed
+- **Màn hình "Tổng quan hệ thống 5 năm" báo lỗi 500 khi CSDL có thí sinh**: 2 câu JPQL trong `ThiSinhRepository` trả thiếu
+  cột so với chỗ đọc trong `TongQuan5NamService` (đọc `row[3]` trên mảng 3 phần tử → `ArrayIndexOutOfBoundsException`).
+  `thongKeThiSinhTheoKhoa` giờ trả `[kyThiId, khoaId, tenKhoa, lượt]` và dùng `LEFT JOIN` (thí sinh chưa gán khoa vào nhóm
+  "Chưa xác định khoa" thay vì bị bỏ rơi); `topMonThiTheoLuotThiSinh` giờ trả `[id, maMon, tenMon, lượt]`. Khớp với
+  `TongQuan5NamRepositoryTest` / `TongQuan5NamServiceTest` đã viết sẵn. **Chưa chạy `mvn test`** (sandbox không có Maven Central).
+
+### Removed
+- **Dữ liệu mô phỏng 5 năm học**: xoá `tools/gen_seed_5_nam.py`, `tools/existing_students.tsv`,
+  `sql/06_du_lieu_mau_5_nam.sql`, `sql/06_xoa_du_lieu_mau_5_nam.sql`, `sql/quanlykythi_full_5nam.sql`. Màn hình chỉ đọc dữ liệu
+  thật trong CSDL. Thêm `sql/07_go_du_lieu_mau_5_nam.sql` để gỡ phần mô phỏng khỏi CSDL đã nạp trước đó (đã thử trên
+  MariaDB 10.11: từ bản có mô phỏng → về đúng dữ liệu thật; chạy 2 lần không đổi). Khôi phục `sql/quanlykythi_full_3nf.sql`
+  và `sql/06_backfill_nam_hoc.sql` (dữ liệu thật).
+
 ### Added
 - **Chức năng "Tổng quan hệ thống 5 năm" cho QUẢN LÝ** (`/quan-ly/tong-quan-5-nam`, `/in`, `/xuat-excel`; đặc tả
   `docs/chuc-nang/3.12-tong-quan-5-nam.md`): tổng hợp 5 năm học đã kết thúc gần nhất + năm học hiện tại — 6 KPI, 6 biểu đồ
@@ -16,10 +30,7 @@ tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
   `TongQuan5NamRepositoryTest` (@DataJpaTest). **Lưu ý**: 29/30 test đơn vị đã chạy thật ngoài Maven (JDK 17 + Lombok, stub
   khung Spring; riêng test tạo workbook XSSF không chạy được vì thiếu schema POI trong sandbox); `TongQuan5NamRepositoryTest`
   và các view Thymeleaf CHƯA chạy được trong sandbox (không có Maven Central) — cần `mvn clean test` và mở thử màn hình.
-- **Dữ liệu mẫu 5 năm học** (2021-2022 … 2025-2026): `sql/06_backfill_nam_hoc.sql`, `sql/06_du_lieu_mau_5_nam.sql` (sinh bởi
-  `tools/gen_seed_5_nam.py`, cố định seed), `sql/06_xoa_du_lieu_mau_5_nam.sql`, và bản đầy đủ `sql/quanlykythi_full_5nam.sql`
-  (CSDL hiện tại + 3NF + backfill + dữ liệu mẫu). Đã nạp 2 lần liên tiếp (không nhân đôi), xoá rồi nạp lại (về đúng trạng thái
-  ban đầu), 8 kiểm tra toàn vẹn = 0 lỗi, trên MariaDB 10.11 thật.
+- ~~**Dữ liệu mẫu 5 năm học**~~ — **đã gỡ**, xem mục Removed bên dưới.
 - **Chuẩn hoá 3NF hoàn tất**: xoá vật lý cột chuỗi tự do `thi_sinh.lop`,
   `nguoi_dung.lop`, `giang_vien.mon_giang_day_chinh` — thay bằng khoá ngoại
   `lop_id`/`mon_giang_day_chinh_id` làm nguồn sự thật duy nhất. Thêm cột dự phòng
